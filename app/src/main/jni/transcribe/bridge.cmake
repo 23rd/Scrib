@@ -85,3 +85,7 @@ if (SCRIB_MAX)
             "-Wl,--exclude-libs,ALL")
     endif ()
 endif ()
+
+if (SCRIB_TINY_ASR)
+    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../tinyasr" tinyasr-build)
+endif ()

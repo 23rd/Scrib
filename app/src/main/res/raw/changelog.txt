@@ -1,3 +1,5 @@
+# 0.34
+• Added downloadable tinyasr model for offline English, Russian, and Ukrainian transcription in supported builds.
 # 0.33
 • Added optional automatic listening to the voice keyboard with a local model. It stays off in passwords and other sensitive fields.
 • Added SRT, VTT and LRC exports for recordings saved with timestamps.

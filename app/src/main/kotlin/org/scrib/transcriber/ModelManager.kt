@@ -54,22 +54,30 @@ object ModelManager {
     private fun valid(file: File, minSize: Long = MIN_VALID_SIZE): Boolean =
         file.exists() && file.length() > minSize
 
-    fun fileFor(context: Context, fileName: String): File = File(modelsDir(context), fileName)
+    fun fileFor(context: Context, fileName: String): File =
+        if (TinyAsrAssets.isSelectedName(fileName)) TinyAsrAssets.file(context, TinyAsrAssets.weights)
+        else File(modelsDir(context), fileName)
 
-    fun isInstalled(context: Context, model: WhisperModel): Boolean = valid(fileFor(context, model.fileName))
+    private fun isInstalledName(context: Context, fileName: String): Boolean = when (fileName) {
+        TinyAsrAssets.MODEL_NAME -> TinyAsrAssets.ready(context)
+        else -> valid(fileFor(context, fileName))
+    }
+
+    fun isInstalled(context: Context, model: WhisperModel): Boolean = isInstalledName(context, model.fileName)
 
     // The VAD model sits in the same directory but transcribes nothing, so it is kept out of every
     // list: left in, it would be offered as a model to switch to and, on a fresh install, would be
     // picked as the active one.
     fun installedFileNames(context: Context): List<String> =
-        modelsDir(context).listFiles()
+        (modelsDir(context).listFiles()
             ?.filter {
                 it.isFile && (it.name.endsWith(".bin") || it.name.endsWith(".gguf")) &&
                     it.name != ModelCatalog.VAD_FILE && valid(it)
             }
             ?.map { it.name }
-            ?.sorted()
-            ?: emptyList()
+            ?: emptyList()).let {
+                if (TinyAsrAssets.ready(context)) it + TinyAsrAssets.MODEL_NAME else it
+            }.sorted()
 
     fun installedCustomFileNames(context: Context): List<String> =
         installedFileNames(context).filter { ModelCatalog.byFileName(it) == null }
@@ -88,7 +96,7 @@ object ModelManager {
                 if (externalModel(context) != null) {
                     return stored
                 }
-            } else if (valid(fileFor(context, stored))) {
+            } else if (isInstalledName(context, stored)) {
                 return stored
             }
         }
@@ -261,7 +269,7 @@ object ModelManager {
         EndpointPlugins.plugin?.let { if (it.isActive(context)) it.setActive(context, false) }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(KEY_ACTIVE, fileName).apply()
-        if (skipSilence(context)) {
+        if (skipSilence(context) && !TinyAsrAssets.isSelectedName(fileName)) {
             val installed = if (SherpaPlugins.plugin?.selectedId(context) != null) {
                 isSherpaVadInstalled(context)
             } else {
@@ -281,7 +289,8 @@ object ModelManager {
             clearExternalModel(context)
             return
         }
-        fileFor(context, fileName).delete()
+        if (TinyAsrAssets.isSelectedName(fileName)) TinyAsrAssets.delete(context)
+        else fileFor(context, fileName).delete()
         clearActiveSelection(context, fileName)
     }
 
@@ -292,14 +301,16 @@ object ModelManager {
         onProgress: (downloaded: Long, total: Long) -> Unit,
         isCancelled: () -> Boolean
     ): File {
+        if (TinyAsrAssets.isSelectedName(model.fileName)) {
+            val hadActiveModel = activeFileName(context) != null
+            val downloaded = TinyAsrAssets.download(context, onProgress, isCancelled)
+            if (!hadActiveModel && !isCancelled()) setActive(context, model.fileName)
+            return downloaded
+        }
         val dest = fileFor(context, model.fileName)
-        if (valid(dest)) {
-            return dest
-        }
+        if (valid(dest)) return dest
         downloadUrl(model.url, dest, onProgress, isCancelled)
-        if (activeFileName(context) == null) {
-            setActive(context, model.fileName)
-        }
+        if (activeFileName(context) == null) setActive(context, model.fileName)
         return dest
     }
 

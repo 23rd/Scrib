@@ -66,7 +66,7 @@ object ModelCatalog {
         gguf("gigaam-v3-ctc-gguf", "GigaAM v3", "gigaam-v3-ctc-Q4_K_M.gguf", 182_200_000, false, 4),
         gguf("parakeet-tdt-0.6b-v3-gguf", "Parakeet Multilingual", "parakeet-tdt-0.6b-v3-Q4_K_M.gguf", 485_400_000, true, 4),
         gguf("nemotron-3.5-asr-streaming-0.6b-gguf", "Nemotron Streaming", "nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf", 495_800_000, true, 5)
-    )
+    ) + if (BuildConfig.TINY_ASR) listOf(TinyAsrAssets.catalogEntry) else emptyList()
 
     val PARAKEET_LANGUAGES: List<String> = listOf(
         "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hr", "hu", "it",

@@ -12,6 +12,7 @@ if (max && remote) {
     throw new GradleException('withSherpa and withRemote are two different apps, not one. Pick one.')
 }
 def local = !remote
+def tinyAsr = local && project.hasProperty('withTinyAsr')
 def suffix = max ? '.max' : remote ? '.remote' : ''
 def appName = max ? 'Scrib Max' : remote ? 'Scrib Remote' : 'Scrib'
 def launcher = max ? 'ic_launcher_max' : remote ? 'ic_launcher_remote' : 'ic_launcher'
@@ -36,6 +37,7 @@ android {
         // source set that also carries libtranscribe.so, so the UI asks the flag rather than the
         // plugin whether there are models to show.
         buildConfigField 'boolean', 'LOCAL_MODELS', local.toString()
+        buildConfigField 'boolean', 'TINY_ASR', tinyAsr.toString()
         // Remote is the one build where every recording goes to a server, which the About screen
         // and the first-run card have to say out loud rather than imply.
         buildConfigField 'boolean', 'ENDPOINTS_ONLY', remote.toString()
@@ -63,6 +65,7 @@ android {
                               '-DTRANSCRIBE_INSTALL=OFF',
                               '-DTRANSCRIBE_USE_OPENMP=OFF',
                               '-DTRANSCRIBE_USE_SYSTEM_BLAS=OFF',
+                              '-DSCRIB_TINY_ASR=' + (tinyAsr ? 'ON' : 'OFF'),
                               // The vendored Opus decoder is a Scrib Max feature; the lean
                               // F-Droid build does not compile or ship it.
                               '-DSCRIB_MAX=' + (max ? 'ON' : 'OFF')

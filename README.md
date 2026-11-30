@@ -95,7 +95,22 @@ library, so no NDK, no submodule and no AAR.
 ./gradlew :app:assembleRelease -PwithRemote
 ```
 
-Omit both flags and you get the lean Scrib that F-Droid builds. `-Pabis=` picks
+The GitHub Scrib and Scrib Max builds include the optional [tinyasr][] engine.
+Its English, Russian, and Ukrainian model appears under Models: Scrib downloads
+and verifies the model and its companion speech detector (about 35 MB total)
+only when you ask. The audio never leaves the phone.
+
+To build with this engine, install Rust 1.96.1 with the Android standard
+library for each requested ABI and pass `-PwithTinyAsr`:
+
+```sh
+rustup toolchain install 1.96.1 --profile minimal --target aarch64-linux-android
+RUSTUP_TOOLCHAIN=1.96.1 ./gradlew :app:assembleRelease -PwithTinyAsr
+```
+
+Builds without the flag do not offer this model. The vendored runtime is built
+offline from GPL-3.0-or-later sources; weights are not shipped in the APK.
+`-Pabis=` picks
 the architectures to compile and `-PabiSplits` adds one apk per architecture next
 to the universal one; the release workflow passes both.
 
@@ -125,3 +140,5 @@ Scrib is free software under the
 
 It bundles [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT,
 © The ggml authors), which runs the Whisper speech models.
+
+[tinyasr]: https://github.com/dkaraush/tinyasr

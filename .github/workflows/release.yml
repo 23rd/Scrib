@@ -61,10 +61,10 @@ jobs:
         include:
           - id: scrib
             name: Scrib
-            flags: ''
+            flags: '-PwithTinyAsr'
           - id: max
             name: Scrib-Max
-            flags: '-PwithSherpa'
+            flags: '-PwithSherpa -PwithTinyAsr'
           - id: remote
             name: Scrib-Remote
             flags: '-PwithRemote'
@@ -81,6 +81,12 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Rust Android targets for tinyasr
+        if: matrix.id != 'remote'
+        run: |
+          rustup toolchain install 1.96.1 --profile minimal --target aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+          echo 'RUSTUP_TOOLCHAIN=1.96.1' >> "$GITHUB_ENV"
 
       - name: Fetch the sherpa-onnx runtime
         if: matrix.id == 'max'
@@ -157,7 +163,7 @@ jobs:
 
           Three separate apps with three separate application ids. They install side by side and none of them replaces another.
 
-          **Scrib** — the lean build, the same one F-Droid ships. Every ggml model family, from Whisper to Parakeet and SenseVoice; nothing leaves the phone.
+          **Scrib** — the lean build. Runs Whisper, Parakeet, SenseVoice, and the downloadable tinyasr model for English, Russian, and Ukrainian entirely on device.
 
           **Scrib Max** — the extended build, and by far the largest download of the three. Whisper plus every model family sherpa-onnx adds on top — SenseVoice, Canary, streaming Zipformer, Parakeet, Moonshine — and custom OpenAI-compatible endpoints.
 

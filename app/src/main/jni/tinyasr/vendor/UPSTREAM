@@ -1,0 +1,2 @@
+Source: https://github.com/dkaraush/tinyasr/tree/5a2c07675873c822163529cd90cdb9afadfebd7f
+The upstream Rust sources, C header and GPL-3.0-or-later license are unmodified. Model weights are not included.

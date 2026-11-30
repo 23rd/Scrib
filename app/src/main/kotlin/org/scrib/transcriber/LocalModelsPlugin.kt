@@ -8,6 +8,7 @@ import android.content.Context
 interface LocalModelsPlugin {
 
     fun engine(context: Context): TranscriptionEngine
+    fun releaseModels()
 
     // Whether the silence-skipping model is worth handing to this file: a family that finds the
     // speech in the audio itself has no use for a second model doing the same job in front of it.

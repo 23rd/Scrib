@@ -29,7 +29,9 @@ internal object ResumableModelDownload {
         dest: File,
         minSize: Long,
         onProgress: (Long, Long) -> Unit,
-        isCancelled: () -> Boolean
+        isCancelled: () -> Boolean,
+        expectedSize: Long? = null,
+        expectedSha256: String? = null
     ) {
         dest.parentFile?.mkdirs()
         // Distinct from the staging file used when importing a model from local storage.
@@ -72,6 +74,12 @@ internal object ResumableModelDownload {
                     val identity = connection.getHeaderField("Content-Encoding")
                         ?.equals("identity", ignoreCase = true) ?: true
                     val length = connection.contentLengthLong
+                    if (expectedSize != null && code == HttpURLConnection.HTTP_OK &&
+                        length >= 0 && length != expectedSize
+                    ) {
+                        discard()
+                        throw IOException("Model response has unexpected length")
+                    }
                     val body = when {
                         code == HttpURLConnection.HTTP_OK && identity -> {
                             discard()
@@ -117,7 +125,9 @@ internal object ResumableModelDownload {
                                     }
                                     if (count < 0) break
                                     checkCancelled()
-                                    if (body.total >= 0 && count > body.total - written) {
+                                    if ((body.total >= 0 && count > body.total - written) ||
+                                        (expectedSize != null && count > expectedSize - written)
+                                    ) {
                                         throw IOException("Model response exceeded its declared length")
                                     }
                                     output.write(buffer, 0, count)
@@ -132,6 +142,12 @@ internal object ResumableModelDownload {
                         }
                         if (written <= minSize || part.length() != written) {
                             throw IOException("Invalid downloaded model size")
+                        }
+                        if (expectedSize != null && written != expectedSize) {
+                            throw IOException("Downloaded model size does not match its manifest")
+                        }
+                        if (expectedSha256 != null && sha256(part) != expectedSha256) {
+                            throw IOException("Downloaded model checksum does not match its manifest")
                         }
                         // Same directory, atomic promotion only. Don't expose an incomplete model by copying.
                         checkCancelled()

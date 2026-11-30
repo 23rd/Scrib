@@ -13,6 +13,7 @@ import java.io.File
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.security.MessageDigest
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.concurrent.thread
 
@@ -23,6 +24,32 @@ class ResumableModelDownloadTest {
     private val offset = 2048
     private val tag = "\"v1\""
     private val nextTag = "\"v2\""
+
+    @Test fun pinnedModelInstallsOnlyAfterSizeAndHashMatch() = scripted(full(payload, tag)) { server, dest ->
+        downloadPinned(server, dest)
+        assertComplete(dest, payload)
+    }
+
+    @Test fun sameLengthWrongHashNeverReplacesInstalledModel() = scripted(full(updated, tag)) { server, dest ->
+        dest.writeBytes(payload)
+        assertThrows(IOException::class.java) { downloadPinned(server, dest) }
+        assertComplete(dest, payload)
+    }
+
+    @Test fun unexpectedPinnedSizeIsNeverInstalled() = scripted(full(payload + 0.toByte(), tag)) { server, dest ->
+        assertThrows(IOException::class.java) { downloadPinned(server, dest) }
+        assertFalse(dest.exists())
+        assertFalse(filePart(dest).exists())
+        assertFalse(metadata(dest).exists())
+    }
+
+    private fun downloadPinned(server: Fixture, dest: File) {
+        val sha = MessageDigest.getInstance("SHA-256").digest(payload).joinToString("") { "%02x".format(it) }
+        ResumableModelDownload.download(
+            server.url, dest, 64, { _, _ -> }, { false },
+            expectedSize = payload.size.toLong(), expectedSha256 = sha
+        )
+    }
 
     @Test fun retryAppendsExactSuffixAfterSocketClosesEarly() = scripted(
         cut(), suffix()

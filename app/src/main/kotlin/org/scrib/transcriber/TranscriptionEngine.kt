@@ -63,7 +63,7 @@ interface TranscriptionEngine {
 
         fun releaseAll(context: Context) {
             val app = context.applicationContext
-            runCatching { LocalModelsPlugins.plugin?.engine(app)?.releaseModel() }
+            runCatching { LocalModelsPlugins.plugin?.releaseModels() }
             runCatching { SherpaPlugins.plugin?.engine(app)?.releaseModel() }
             runCatching { EndpointPlugins.plugin?.engine(app)?.releaseModel() }
         }
