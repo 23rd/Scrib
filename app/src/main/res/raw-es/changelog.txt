@@ -1,4 +1,4 @@
-# Unreleased
+# 0.35
 • Lista de modelos más compacta, con filtros Todos, Instalados y Recomendados.
 # 0.33
 • Añadida la escucha automática opcional al teclado de voz, solo con un modelo local y nunca en campos de contraseña u otros campos sensibles.

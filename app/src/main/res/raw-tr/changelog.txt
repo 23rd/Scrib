@@ -1,4 +1,4 @@
-# Unreleased
+# 0.35
 • Model listesi daha kompakt; Tümü, Yüklü ve Önerilen filtreleri eklendi.
 # 0.33
 • Sesli klavyeye isteğe bağlı otomatik dinleme eklendi. Yalnızca yerel modelle çalışır; parola alanlarında ve diğer hassas alanlarda devreye girmez.

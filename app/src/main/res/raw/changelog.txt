@@ -1,4 +1,4 @@
-# Unreleased
+# 0.35
 • Made model rows more compact and added All, Installed and Recommended filters.
 # 0.34
 • Added downloadable tinyasr model for offline English, Russian, and Ukrainian transcription in supported builds.

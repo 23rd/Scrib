@@ -1,4 +1,4 @@
-# Unreleased
+# 0.35
 • Elenco dei modelli più compatto con i filtri Tutti, Installati e Consigliati.
 # 0.33
 • Aggiunto l’ascolto automatico facoltativo nella tastiera vocale, solo con un modello locale e non nei campi per password o in altri campi sensibili.

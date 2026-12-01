@@ -1,4 +1,4 @@
-# Unreleased
+# 0.35
 • Bardziej zwarta lista modeli z filtrami Wszystkie, Zainstalowane i Polecane.
 # 0.33
 • Dodano opcjonalne automatyczne nasłuchiwanie w klawiaturze głosowej, tylko z modelem lokalnym i poza polami haseł oraz innymi polami wrażliwymi.

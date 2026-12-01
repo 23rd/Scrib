@@ -1,4 +1,4 @@
-# Unreleased
+# 0.35
 • Kompaktere Modellliste mit den Filtern Alle, Installiert und Empfohlen.
 # 0.33
 • Automatisches Zuhören für die Sprachtastatur hinzugefügt: optional, nur mit lokalem Modell und nicht in Passwortfeldern oder anderen sensiblen Feldern.
