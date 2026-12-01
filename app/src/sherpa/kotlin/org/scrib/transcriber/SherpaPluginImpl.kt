@@ -151,6 +151,7 @@ class SherpaPluginImpl : SherpaPlugin {
         busy: Boolean,
         onUse: (String) -> Unit,
         onDelete: (String) -> Unit,
+        onTogglePinned: (String) -> Unit,
         onRequestDelete: (String) -> Unit,
         onImportSherpa: (String, String, List<String>?, Map<String, Uri>, (Throwable?) -> Unit) -> Unit
     ) {
@@ -177,12 +178,12 @@ class SherpaPluginImpl : SherpaPlugin {
             )
         }
         rows.forEach { row ->
-            ModelRowCard(
+            CompactModelRow(
                 row,
                 Actions(
                     onDownload = {}, onCancel = {}, onUse = onUse, onDelete = onDelete,
                     onAddUrl = {}, onImport = { _, _ -> }, onSelfTest = {},
-                    onTogglePinned = {}
+                    onTogglePinned = onTogglePinned
                 ),
                 onRequestDelete = onRequestDelete
             )

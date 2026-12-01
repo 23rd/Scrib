@@ -143,6 +143,11 @@
     <string name="badge_custom">özel</string>
     <string name="badge_external">paylaşılan</string>
     <string name="size_mb">≈%1$d MB</string>
+    <string name="catalog_all">Tümü</string>
+    <string name="catalog_installed">Yüklü</string>
+    <string name="catalog_recommended">Önerilen</string>
+    <string name="catalog_empty">Bu filtreyle eşleşen model yok.</string>
+    <string name="catalog_model_actions">%1$s için işlemler</string>
     <string name="recommended">önerilen</string>
     <string name="active_pill">✓ ETKİN</string>
     <string name="row_download_failed">İndirme başarısız — bağlantınızı kontrol edin.</string>

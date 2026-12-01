@@ -1,3 +1,5 @@
+# Unreleased
+• Compactere modellenlijst met filters Alle, Geïnstalleerd en Aanbevolen.
 # 0.33
 • Optioneel automatisch luisteren toegevoegd aan het spraaktoetsenbord, alleen met een lokaal model en niet in wachtwoordvelden of andere gevoelige velden.
 • Opnamen met tijdcodes kunnen worden geëxporteerd als SRT, VTT en LRC.

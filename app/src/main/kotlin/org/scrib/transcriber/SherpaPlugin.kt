@@ -36,6 +36,7 @@ interface SherpaPlugin {
         busy: Boolean,
         onUse: (String) -> Unit,
         onDelete: (String) -> Unit,
+        onTogglePinned: (String) -> Unit,
         onRequestDelete: (String) -> Unit,
         onImportSherpa: (String, String, List<String>?, Map<String, Uri>, (Throwable?) -> Unit) -> Unit
     )

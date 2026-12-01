@@ -143,6 +143,11 @@
     <string name="badge_custom">власна</string>
     <string name="badge_external">спільна</string>
     <string name="size_mb">≈%1$d МБ</string>
+    <string name="catalog_all">Усі</string>
+    <string name="catalog_installed">Встановлені</string>
+    <string name="catalog_recommended">Рекомендовані</string>
+    <string name="catalog_empty">Немає моделей, що відповідають цьому фільтру.</string>
+    <string name="catalog_model_actions">Дії для моделі %1$s</string>
     <string name="recommended">рекомендовано</string>
     <string name="active_pill">✓ АКТИВНА</string>
     <string name="row_download_failed">Помилка завантаження — перевірте з’єднання.</string>

@@ -143,6 +143,11 @@
     <string name="badge_custom">personale</string>
     <string name="badge_external">condiviso</string>
     <string name="size_mb">≈%1$d MB</string>
+    <string name="catalog_all">Tutti</string>
+    <string name="catalog_installed">Installati</string>
+    <string name="catalog_recommended">Consigliati</string>
+    <string name="catalog_empty">Nessun modello corrisponde a questo filtro.</string>
+    <string name="catalog_model_actions">Azioni per %1$s</string>
     <string name="recommended">consigliato</string>
     <string name="active_pill">✓ ATTIVO</string>
     <string name="row_download_failed">Download non riuscito — controlla la connessione.</string>

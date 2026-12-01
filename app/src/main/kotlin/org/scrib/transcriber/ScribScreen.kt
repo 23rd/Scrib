@@ -174,6 +174,7 @@ fun ScribScreen(
     var showWhatsNew by rememberSaveable { mutableStateOf(false) }
 
     val context = LocalContext.current
+    var modelFilter by rememberSaveable { mutableStateOf(ModelCatalogFilter.All) }
     var modelsExpanded by remember { mutableStateOf(SectionState.standardModels(context)) }
     var customExpanded by remember { mutableStateOf(SectionState.customModels(context)) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -271,6 +272,8 @@ fun ScribScreen(
                 ScribTab.Settings -> SettingsTab(
                     state = state,
                     actions = actions,
+                    modelFilter = modelFilter,
+                    onModelFilter = { modelFilter = it },
                     modelsExpanded = modelsExpanded,
                     customExpanded = customExpanded,
                     onToggleStandard = {
@@ -970,6 +973,8 @@ private fun KeyboardTab(
 private fun SettingsTab(
     state: ScribUiState,
     actions: Actions,
+    modelFilter: ModelCatalogFilter,
+    onModelFilter: (ModelCatalogFilter) -> Unit,
     modelsExpanded: Boolean,
     customExpanded: Boolean,
     onToggleStandard: () -> Unit,
@@ -1014,18 +1019,35 @@ private fun SettingsTab(
                 )
             }
             item { LanguageEntry(onPickLanguage) }
-            item { StandardHeader(expanded = modelsExpanded, onToggle = onToggleStandard) }
-            if (modelsExpanded) {
-                items(state.standard.size) { i -> ModelRowCard(state.standard[i], actions, onRequestDelete) }
+            item { ModelCatalogFilters(modelFilter, onModelFilter) }
+            if (modelFilter == ModelCatalogFilter.All) {
+                item { StandardHeader(expanded = modelsExpanded, onToggle = onToggleStandard) }
+                if (modelsExpanded) {
+                    items(state.standard, key = { "catalog:" + it.id }) { CompactModelRow(it, actions, onRequestDelete) }
+                }
+            } else {
+                val matches = (state.standard + state.custom + state.sherpaRows).filter(modelFilter::matches)
+                if (matches.isEmpty()) {
+                    item {
+                        Text(
+                            stringResource(R.string.catalog_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)
+                        )
+                    }
+                }
+                items(matches, key = { "catalog:" + it.id }) { CompactModelRow(it, actions, onRequestDelete) }
             }
         }
-        if (sherpaPlugin != null) {
+        if (sherpaPlugin != null && modelFilter == ModelCatalogFilter.All) {
             item {
                 sherpaPlugin.SettingsBlocks(
                     rows = state.sherpaRows,
                     busy = state.sherpaBusy,
                     onUse = actions.onUse,
                     onDelete = actions.onDelete,
+                    onTogglePinned = actions.onTogglePinned,
                     onRequestDelete = onRequestDelete,
                     onImportSherpa = onImportSherpa
                 )
@@ -1035,18 +1057,20 @@ private fun SettingsTab(
             item { endpointPlugin.SettingsBlocks(onChanged = onEndpointChanged) }
         }
         if (BuildConfig.LOCAL_MODELS) {
-            item { CustomHeader(expanded = customExpanded, onToggle = onToggleCustom) }
-            if (customExpanded) {
-                if (state.custom.isEmpty()) {
-                    item {
-                        Text(
-                            stringResource(R.string.custom_empty),
-                            fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant,
-                            lineHeight = 19.sp, modifier = Modifier.padding(horizontal = 4.dp)
-                        )
+            if (modelFilter == ModelCatalogFilter.All) {
+                item { CustomHeader(expanded = customExpanded, onToggle = onToggleCustom) }
+                if (customExpanded) {
+                    if (state.custom.isEmpty()) {
+                        item {
+                            Text(
+                                stringResource(R.string.custom_empty),
+                                fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant,
+                                lineHeight = 19.sp, modifier = Modifier.padding(horizontal = 4.dp)
+                            )
+                        }
+                    } else {
+                        items(state.custom, key = { "catalog:" + it.id }) { CompactModelRow(it, actions, onRequestDelete) }
                     }
-                } else {
-                    items(state.custom.size) { i -> ModelRowCard(state.custom[i], actions, onRequestDelete) }
                 }
             }
             item {
@@ -1405,17 +1429,10 @@ internal fun SectionHeader(
 
 @Composable
 private fun StandardHeader(expanded: Boolean, onToggle: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
     SectionHeader(
         title = stringResource(R.string.standard_models),
         expanded = expanded,
-        onToggle = onToggle,
-        trailing = {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                listOf(5, 8, 11, 14).forEach { Box(Modifier.width(3.dp).height(it.dp).clip(RoundedCornerShape(1.dp)).background(cs.outline)) }
-            }
-            Text(stringResource(R.string.size), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
-        }
+        onToggle = onToggle
     )
 }
 
@@ -1447,114 +1464,6 @@ internal fun Chevron(expanded: Boolean, color: Color) {
             }
         }
         drawPath(path, color, style = stroke)
-    }
-}
-
-@Composable
-private fun QualityBars(tier: Int, active: Boolean) {
-    val cs = MaterialTheme.colorScheme
-    val on = cs.primary
-    val off = if (active) cs.onPrimaryContainer.copy(alpha = 0.25f) else cs.outlineVariant
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        for (i in 0 until 5) {
-            val h = (5 + i * 3.2f).dp
-            Box(Modifier.width(3.dp).height(h).clip(RoundedCornerShape(1.5.dp)).background(if (i < tier) on else off))
-        }
-    }
-}
-
-@Composable
-internal fun ModelRowCard(row: ModelRow, actions: Actions, onRequestDelete: (String) -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val active = row.state == RowState.Active
-    val bg = if (active) cs.primaryContainer else cs.surface
-    val onBg = if (active) cs.onPrimaryContainer else cs.onSurface
-    val onBgVar = if (active) cs.onPrimaryContainer.copy(alpha = 0.75f) else cs.onSurfaceVariant
-    val sizePart = if (row.custom) stringResource(R.string.badge_custom) else stringResource(R.string.size_mb, row.sizeMb)
-    Surface(
-        color = bg,
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(if (active) 1.5.dp else 1.dp, if (active) cs.primary else cs.outlineVariant),
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column(Modifier.weight(1f)) {
-                    @OptIn(ExperimentalLayoutApi::class)
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            row.name,
-                            fontSize = 16.5.sp, fontWeight = FontWeight.Bold, color = onBg,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.align(Alignment.CenterVertically)
-                        )
-                        if (active) Pill(stringResource(R.string.active_pill), cs.primary, cs.onPrimary, Modifier.align(Alignment.CenterVertically))
-                        if (row.recommended && !active) Pill(stringResource(R.string.recommended).uppercase(), cs.primary, cs.onPrimary, Modifier.align(Alignment.CenterVertically))
-                    }
-                    Text("${row.badge} · $sizePart", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = onBgVar, modifier = Modifier.padding(top = 4.dp))
-                    if (row.state == RowState.Failed) {
-                        Text(stringResource(R.string.row_download_failed), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = cs.error, modifier = Modifier.padding(top = 5.dp))
-                    }
-                }
-                if (row.state != RowState.Downloading) {
-                    Spacer(Modifier.width(12.dp))
-                    QualityBars(row.tier, active)
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            ActionZone(row, actions, onRequestDelete)
-        }
-    }
-}
-
-@Composable
-private fun ActionZone(row: ModelRow, actions: Actions, onRequestDelete: (String) -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    when (row.state) {
-        RowState.NotDownloaded -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Chip(stringResource(R.string.action_download), cs.primaryContainer, cs.onPrimaryContainer) { actions.onDownload(row.id) }
-        }
-        RowState.Failed -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Chip(stringResource(R.string.action_retry), cs.errorContainer, cs.onErrorContainer) { actions.onDownload(row.id) }
-        }
-        RowState.Downloading -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.downloading_pct, row.progress), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = cs.primary, modifier = Modifier.padding(bottom = 6.dp))
-                LinearProgressIndicator(
-                    progress = { (row.progress.coerceIn(0, 100)) / 100f },
-                    drawStopIndicator = {},
-                    modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
-                    color = cs.primary, trackColor = cs.outlineVariant
-                )
-            }
-            TextButton(onClick = { actions.onCancel(row.id) }) { Text(stringResource(R.string.action_cancel), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = cs.onSurfaceVariant) }
-        }
-        RowState.Installed -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            PinToggle(row.pinned, row.id, actions)
-            TextButton(onClick = { onRequestDelete(row.id) }) { Text(stringResource(R.string.action_delete), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = cs.onSurfaceVariant) }
-            Spacer(Modifier.width(6.dp))
-            Chip(stringResource(R.string.action_use), cs.primaryContainer, cs.onPrimaryContainer) { actions.onUse(row.id) }
-        }
-        RowState.Active -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            PinToggle(row.pinned, row.id, actions)
-            TextButton(onClick = { onRequestDelete(row.id) }) { Text(stringResource(R.string.action_delete), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = cs.onPrimaryContainer.copy(alpha = 0.85f)) }
-        }
-    }
-}
-
-@Composable
-private fun PinToggle(pinned: Boolean, id: String, actions: Actions) {
-    val cs = MaterialTheme.colorScheme
-    IconButton(onClick = { actions.onTogglePinned(id) }) {
-        Icon(
-            painterResource(if (pinned) R.drawable.ic_star_filled else R.drawable.ic_star_outline),
-            contentDescription = stringResource(if (pinned) R.string.quick_access_remove else R.string.quick_access_add),
-            tint = if (pinned) cs.primary else cs.onSurfaceVariant,
-            modifier = Modifier.size(20.dp)
-        )
     }
 }
 

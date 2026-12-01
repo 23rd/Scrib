@@ -143,6 +143,11 @@
     <string name="badge_custom">своя</string>
     <string name="badge_external">общая</string>
     <string name="size_mb">≈%1$d МБ</string>
+    <string name="catalog_all">Все</string>
+    <string name="catalog_installed">Установленные</string>
+    <string name="catalog_recommended">Рекомендованные</string>
+    <string name="catalog_empty">Нет моделей, подходящих под этот фильтр.</string>
+    <string name="catalog_model_actions">Действия для модели %1$s</string>
     <string name="recommended">рекомендуется</string>
     <string name="active_pill">✓ АКТИВНА</string>
     <string name="row_download_failed">Ошибка загрузки — проверьте соединение.</string>

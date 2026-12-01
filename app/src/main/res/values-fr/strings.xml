@@ -143,6 +143,11 @@
     <string name="badge_custom">perso</string>
     <string name="badge_external">partagé</string>
     <string name="size_mb">≈%1$d Mo</string>
+    <string name="catalog_all">Tous</string>
+    <string name="catalog_installed">Installés</string>
+    <string name="catalog_recommended">Recommandés</string>
+    <string name="catalog_empty">Aucun modèle ne correspond à ce filtre.</string>
+    <string name="catalog_model_actions">Actions pour %1$s</string>
     <string name="recommended">recommandé</string>
     <string name="active_pill">✓ ACTIF</string>
     <string name="row_download_failed">Échec du téléchargement — vérifiez votre connexion.</string>

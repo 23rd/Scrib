@@ -1,0 +1,1 @@
+Made model rows more compact and added All, Installed and Recommended filters.

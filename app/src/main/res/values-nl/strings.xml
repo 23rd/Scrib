@@ -143,6 +143,11 @@
     <string name="badge_custom">eigen</string>
     <string name="badge_external">gedeeld</string>
     <string name="size_mb">≈%1$d MB</string>
+    <string name="catalog_all">Alle</string>
+    <string name="catalog_installed">Geïnstalleerd</string>
+    <string name="catalog_recommended">Aanbevolen</string>
+    <string name="catalog_empty">Geen modellen voldoen aan dit filter.</string>
+    <string name="catalog_model_actions">Acties voor %1$s</string>
     <string name="recommended">aanbevolen</string>
     <string name="active_pill">✓ ACTIEF</string>
     <string name="row_download_failed">Download mislukt — controleer je verbinding.</string>
