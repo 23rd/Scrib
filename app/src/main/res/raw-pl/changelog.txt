@@ -1,3 +1,6 @@
+# 0.36
+• Naprawiono puste transkrypcje wybranych fragmentów dźwięku w Moonshine Streaming.
+• Naprawiono awarie przy długich nagraniach na 32-bitowym Androidzie.
 # 0.35
 • Bardziej zwarta lista modeli z filtrami Wszystkie, Zainstalowane i Polecane.
 # 0.33

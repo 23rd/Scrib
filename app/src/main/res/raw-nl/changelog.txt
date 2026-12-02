@@ -1,3 +1,6 @@
+# 0.36
+• Lege transcripties van geselecteerde audiofragmenten in Moonshine Streaming verholpen.
+• Crashes bij lange opnamen op 32-bits Android verholpen.
 # 0.35
 • Compactere modellenlijst met filters Alle, Geïnstalleerd en Aanbevolen.
 # 0.33

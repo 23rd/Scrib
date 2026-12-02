@@ -1,0 +1,2 @@
+Correction des transcriptions vides pour les extraits audio sélectionnés dans Moonshine Streaming.
+Correction des plantages sur les longs enregistrements sous Android 32 bits.

@@ -1,3 +1,6 @@
+# 0.36
+• Se corrigieron las transcripciones vacías de fragmentos de audio seleccionados en Moonshine Streaming.
+• Se corrigieron los cierres inesperados con grabaciones largas en Android de 32 bits.
 # 0.35
 • Lista de modelos más compacta, con filtros Todos, Instalados y Recomendados.
 # 0.33

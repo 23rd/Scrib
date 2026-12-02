@@ -1,0 +1,2 @@
+Lege transcripties van geselecteerde audiofragmenten in Moonshine Streaming verholpen.
+Crashes bij lange opnamen op 32-bits Android verholpen.

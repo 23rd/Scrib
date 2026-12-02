@@ -1,3 +1,6 @@
+# 0.36
+• Fixed empty transcripts for selected audio ranges in Moonshine Streaming.
+• Fixed crashes on long Moonshine Streaming recordings on 32-bit Android.
 # 0.35
 • Made model rows more compact and added All, Installed and Recommended filters.
 # 0.34

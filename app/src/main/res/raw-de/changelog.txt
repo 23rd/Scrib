@@ -1,3 +1,6 @@
+# 0.36
+• Leere Transkripte für ausgewählte Audioabschnitte in Moonshine Streaming behoben.
+• Abstürze bei langen Moonshine-Streaming-Aufnahmen unter 32-Bit-Android behoben.
 # 0.35
 • Kompaktere Modellliste mit den Filtern Alle, Installiert und Empfohlen.
 # 0.33

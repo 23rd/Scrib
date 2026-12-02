@@ -1,0 +1,2 @@
+Fixed empty transcripts for selected audio ranges in Moonshine Streaming.
+Fixed crashes on long Moonshine Streaming recordings on 32-bit Android.

@@ -1,0 +1,2 @@
+Moonshine Streaming’de seçili ses aralıklarının boş döküm vermesi düzeltildi.
+32 bit Android’de uzun kayıtlarda yaşanan çökmeler düzeltildi.

@@ -1,0 +1,2 @@
+Corrigidas as transcrições vazias de trechos de áudio selecionados no Moonshine Streaming.
+Corrigidos os travamentos com gravações longas no Android de 32 bits.

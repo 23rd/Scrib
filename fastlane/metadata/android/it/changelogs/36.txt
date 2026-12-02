@@ -1,0 +1,2 @@
+Corrette le trascrizioni vuote per gli intervalli audio selezionati in Moonshine Streaming.
+Corretti i crash con registrazioni lunghe su Android a 32 bit.
