@@ -415,7 +415,9 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
                 return emptyList()
             }
             val segments = result.segments.filter { it.text.isNotBlank() }
-            if (segments.isEmpty()) {
+            // Text-only engines can return a segment with both timestamps set to zero.
+            // Use the decoded window bounds so range filtering does not discard its text.
+            if (segments.all { it.startMs == 0L && it.endMs == 0L }) {
                 return listOf(TranscriptSegment(originalMs(offset), originalMs(offset + length), replace(result.text)))
             }
             return segments.map { segment ->

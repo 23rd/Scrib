@@ -70,6 +70,23 @@ class AudioRangeTest {
     }
 
     @Test
+    fun textOnlyNativeSegmentSurvivesSelectedRangeFiltering() {
+        val range = AudioRange(60_000L, 70_000L)
+        val audio = GgmlTranscriptionEngine.RunAudio.whole(pcm(10 * 16_000), 10 * 16_000, range.startMs)
+        val result = GgmlTranscriptionEngine.RunResult(
+            "full moonshine text",
+            listOf(TranscribeSegmentData(0L, 0L, "full moonshine text"))
+        )
+
+        val segment = audio.segmentsOf(result, 0, audio.sampleCount) { it }
+            .filterOverlapping(range).single()
+        assertEquals(range.startMs, segment.startMs)
+        assertEquals(range.endMs, segment.endMs)
+        assertEquals("full moonshine text", segment.text)
+        assertTrue(segment.words.isEmpty())
+    }
+
+    @Test
     fun vadCompactedAudioWithRangeMapsSpansFirstAndAddsRangeStartOnce() {
         // Ten seconds with two speech stretches, packed into six seconds of buffer; the range
         // starts two minutes into the original file.
