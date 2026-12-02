@@ -222,7 +222,7 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
     }
 
     private fun windowSamples(info: TranscribeModelInfo): Int =
-        if (info.longForm || info.streaming) 0 else WINDOW_SAMPLES
+        fileWindowSamples(info, android.os.Process.is64Bit())
 
     private fun transcribeWindows(
         live: TranscribeSession,
@@ -502,12 +502,21 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
         }
     }
 
-    private companion object {
+    internal companion object {
         const val ENGINE_ID = "transcribe.cpp"
 
         const val SAMPLE_RATE = 16000
 
         const val WINDOW_SAMPLES = SAMPLE_RATE * 30
+
+        internal fun fileWindowSamples(info: TranscribeModelInfo, is64Bit: Boolean): Int {
+            // A single long Moonshine Streaming run can abort inside GGML on 32-bit Android.
+            // Bound native inference; leave live streams and other architectures unchanged.
+            if (!is64Bit && info.arch.replace('-', '_') == "moonshine_streaming") {
+                return SAMPLE_RATE * 10
+            }
+            return if (info.longForm || info.streaming) 0 else WINDOW_SAMPLES
+        }
 
         const val MIN_TRANSCRIBABLE_WINDOW_SAMPLES = SAMPLE_RATE
     }

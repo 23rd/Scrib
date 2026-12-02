@@ -6,6 +6,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AudioRangeTest {
+    @Test
+    fun moonshineStreamingFilesUseBoundedWindowsIn32BitProcess() {
+        val moonshine = TranscribeModelInfo(
+            "moonshine_streaming", "tiny", listOf("en"), true, false, false, false, true, 0L
+        )
+        val other = TranscribeModelInfo(
+            "other", "tiny", listOf("en"), true, false, false, false, true, 0L
+        )
+        assertEquals(10 * 16000, GgmlTranscriptionEngine.fileWindowSamples(moonshine, false))
+        assertEquals(0, GgmlTranscriptionEngine.fileWindowSamples(moonshine, true))
+        assertEquals(0, GgmlTranscriptionEngine.fileWindowSamples(other, false))
+    }
+
 
     private fun pcm(samples: Int) = pcmBuffer(FloatArray(samples) { it.toFloat() })
 
