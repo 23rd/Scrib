@@ -258,6 +258,7 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="theme_black">Negro</string>
+    <string name="theme_material_you">Colores de Material You</string>
     <string name="keyboard_auto_listen_title">Escuchar al abrir el teclado</string>
     <string name="keyboard_auto_listen_sub">Empieza automáticamente en campos de texto normales si hay un modelo local activo.</string>
     <string name="run_stats_title">Estadísticas</string>

@@ -258,6 +258,7 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="theme_black">Чёрная</string>
+    <string name="theme_material_you">Цвета Material You</string>
     <string name="keyboard_auto_listen_title">Слушать при открытии клавиатуры</string>
     <string name="keyboard_auto_listen_sub">Запись включается автоматически в обычных текстовых полях, если выбрана локальная модель.</string>
     <string name="run_stats_title">Статистика</string>

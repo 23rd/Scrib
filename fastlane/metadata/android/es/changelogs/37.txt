@@ -1,0 +1,1 @@
+Se añadieron colores opcionales de Material You a partir de Android 12.

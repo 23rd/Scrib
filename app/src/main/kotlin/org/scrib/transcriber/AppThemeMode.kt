@@ -1,6 +1,7 @@
 package org.scrib.transcriber
 
 import android.content.Context
+import android.os.Build
 
 internal enum class AppThemeMode(val storageValue: String, val title: Int) {
     SYSTEM("system", R.string.theme_system),
@@ -19,10 +20,20 @@ internal enum class AppThemeMode(val storageValue: String, val title: Int) {
     }
 }
 
+internal fun supportsMaterialYou(sdkInt: Int): Boolean = sdkInt >= Build.VERSION_CODES.S
+
+internal fun usesMaterialYou(enabled: Boolean, sdkInt: Int): Boolean =
+    enabled && supportsMaterialYou(sdkInt)
+
 internal object AppThemePreferences {
     const val KEY = "theme"
+    const val MATERIAL_YOU_KEY = "material_you"
 
     fun get(context: Context) = context.getSharedPreferences("app_appearance", Context.MODE_PRIVATE)
+
+    fun setMaterialYou(context: Context, enabled: Boolean) {
+        get(context).edit().putBoolean(MATERIAL_YOU_KEY, enabled).apply()
+    }
 
     fun set(context: Context, mode: AppThemeMode) {
         val editor = get(context).edit()

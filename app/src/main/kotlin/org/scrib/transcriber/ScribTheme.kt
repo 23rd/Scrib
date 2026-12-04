@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.view.WindowCompat
 
 internal val LocalAppThemeMode = staticCompositionLocalOf { AppThemeMode.SYSTEM }
+internal val LocalMaterialYouEnabled = staticCompositionLocalOf { false }
 
 private val LightScheme = lightColorScheme(
     primary = Color(0xFF006A6A),
@@ -72,26 +73,27 @@ private val DarkScheme = darkColorScheme(
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun ScribTheme(
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
+fun ScribTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val view = LocalView.current
     val prefs = remember(context) { AppThemePreferences.get(context) }
     fun readMode() = AppThemeMode.fromStorage(prefs.getString(AppThemePreferences.KEY, null))
+    fun readMaterialYou() = prefs.getBoolean(AppThemePreferences.MATERIAL_YOU_KEY, false)
     var mode by remember(prefs) { mutableStateOf(readMode()) }
+    var materialYou by remember(prefs) { mutableStateOf(readMaterialYou()) }
     DisposableEffect(prefs) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == null || key == AppThemePreferences.KEY) mode = readMode()
+            if (key == null || key == AppThemePreferences.MATERIAL_YOU_KEY) materialYou = readMaterialYou()
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         mode = readMode()
+        materialYou = readMaterialYou()
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
     val dark = mode.usesDarkColors(isSystemInDarkTheme())
     val palette = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+        usesMaterialYou(materialYou, Build.VERSION.SDK_INT) ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         dark -> DarkScheme
         else -> LightScheme
@@ -114,7 +116,10 @@ fun ScribTheme(
             }
         }
     }
-    CompositionLocalProvider(LocalAppThemeMode provides mode) {
+    CompositionLocalProvider(
+        LocalAppThemeMode provides mode,
+        LocalMaterialYouEnabled provides materialYou,
+    ) {
         MaterialTheme(colorScheme = scheme) {
             Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
                 content()

@@ -22,4 +22,14 @@ class AppThemeModeTest {
         assertTrue(AppThemeMode.DARK.usesDarkColors(false))
         assertTrue(AppThemeMode.BLACK.usesDarkColors(false))
     }
+
+    @Test
+    fun materialYouRequiresAndroid12AndOptIn() {
+        assertFalse(supportsMaterialYou(30))
+        assertTrue(supportsMaterialYou(31))
+        assertFalse(usesMaterialYou(enabled = true, sdkInt = 30))
+        assertFalse(usesMaterialYou(enabled = false, sdkInt = 31))
+        assertTrue(usesMaterialYou(enabled = true, sdkInt = 31))
+        assertTrue(usesMaterialYou(enabled = true, sdkInt = 36))
+    }
 }

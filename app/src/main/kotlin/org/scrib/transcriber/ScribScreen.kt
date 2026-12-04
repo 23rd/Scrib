@@ -1,5 +1,6 @@
 package org.scrib.transcriber
 
+import android.os.Build
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -22,6 +23,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1138,6 +1140,7 @@ private fun SettingsTab(
 private fun AppThemeEntry() {
     val context = LocalContext.current
     val selected = LocalAppThemeMode.current
+    val materialYou = LocalMaterialYouEnabled.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -1160,20 +1163,36 @@ private fun AppThemeEntry() {
             onDismissRequest = { expanded = false },
             title = { Text(stringResource(R.string.app_theme)) },
             text = {
-                Column(Modifier.selectableGroup()) {
-                    AppThemeMode.entries.forEach { item ->
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Column(Modifier.selectableGroup()) {
+                        AppThemeMode.entries.forEach { item ->
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .selectable(selected = item == selected, role = Role.RadioButton) {
+                                        AppThemePreferences.set(context, item)
+                                        expanded = false
+                                    },
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = item == selected, onClick = null)
+                                Text(stringResource(item.title))
+                            }
+                        }
+                    }
+                    if (supportsMaterialYou(Build.VERSION.SDK_INT)) {
                         Row(
                             Modifier.fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .selectable(selected = item == selected, role = Role.RadioButton) {
-                                    AppThemePreferences.set(context, item)
-                                    expanded = false
+                                .toggleable(value = materialYou, role = Role.Switch) {
+                                    AppThemePreferences.setMaterialYou(context, it)
                                 },
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            RadioButton(selected = item == selected, onClick = null)
-                            Text(stringResource(item.title))
+                            Text(stringResource(R.string.theme_material_you), modifier = Modifier.weight(1f))
+                            Switch(checked = materialYou, onCheckedChange = null)
                         }
                     }
                 }
