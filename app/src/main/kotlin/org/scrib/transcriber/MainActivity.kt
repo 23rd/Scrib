@@ -124,12 +124,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // The platform hands a backgrounded app silence instead of the microphone, so a take that
-    // would go on filling with nothing is finished here — a rotation is not leaving the app.
+    // Remote recording keeps its existing record-then-upload flow. Local live recording
+    // belongs to a microphone foreground service and outlives this activity.
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) {
-            sharedVm.stopRecording()
+            sharedVm.stopFileRecording()
         }
     }
 

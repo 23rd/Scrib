@@ -1,5 +1,6 @@
 # 0.37
 • Added optional Material You colors on Android 12 and newer.
+• Added background recording and live transcription with on-device models.
 # 0.36
 • Fixed empty transcripts for selected audio ranges in Moonshine Streaming.
 • Fixed crashes on long Moonshine Streaming recordings on 32-bit Android.

@@ -216,7 +216,7 @@ fun ScribScreen(
     // Asked for at the first run, where the shade is about to become the only place the progress
     // shows. A refusal costs the notification, not the run.
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    val started = transcription != null && !state.benchmarkBatch.running
+    val started = recording?.live == true || (transcription != null && !state.benchmarkBatch.running)
     LaunchedEffect(started) {
         if (started && android.os.Build.VERSION.SDK_INT >= 33) {
             notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -362,7 +362,7 @@ fun ScribScreen(
             }
         )
     }
-    if (transcription != null && !state.benchmarkBatch.running) {
+    if (recording == null && transcription != null && !state.benchmarkBatch.running) {
         transcription?.let { t ->
         TranscriptionDialog(
             t, showStats = state.liveStats, onCancel = onCancelTranscription, onClose = onDismissTranscription,
@@ -1555,7 +1555,7 @@ private fun RecordingDialog(r: RecordingUi, remoteHost: String?, onStop: () -> U
     AlertDialog(
         // Neither a tap outside nor Back may drop a take by accident: the two buttons are the way out.
         onDismissRequest = {},
-        title = { Text(stringResource(R.string.recording)) },
+        title = { Text(stringResource(if (r.finishing) R.string.notif_transcribing else R.string.recording)) },
         text = {
             Column {
                 Text(
@@ -1566,12 +1566,19 @@ private fun RecordingDialog(r: RecordingUi, remoteHost: String?, onStop: () -> U
                 LevelMeter(r.levels)
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    stringResource(if (remoteHost != null) R.string.record_hint_remote else R.string.record_hint),
+                    if (remoteHost != null) stringResource(R.string.record_hint_remote, remoteHost)
+                    else stringResource(if (r.live) R.string.record_hint_background else R.string.record_hint),
                     fontSize = 12.5.sp, color = cs.onSurfaceVariant, lineHeight = 17.sp
                 )
+                if (r.text.isNotBlank()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(r.text.takeLast(800), maxLines = 8, overflow = TextOverflow.Ellipsis)
+                }
             }
         },
-        confirmButton = { TextButton(onClick = onStop) { Text(stringResource(R.string.action_stop)) } },
+        confirmButton = {
+            TextButton(onClick = onStop, enabled = !r.finishing) { Text(stringResource(R.string.action_stop)) }
+        },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } }
     )
 }

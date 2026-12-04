@@ -86,6 +86,7 @@
     <string name="notif_transcribing">Transcription</string>
     <string name="recording">Enregistrement</string>
     <string name="record_hint">Parlez dans le micro. L\'enregistrement est transcrit sur ce téléphone, puis supprimé.</string>
+    <string name="record_hint_background">L’enregistrement et la transcription continuent lorsque vous changez d’application. Arrêtez-les depuis la notification ou revenez dans Scrib.</string>
     <string name="record_hint_remote">Parlez dans le micro. L\'enregistrement est envoyé à %1$s, transcrit là-bas, puis supprimé.</string>
     <string name="record_name">Enregistrement %1$s</string>
     <string name="record_denied">L\'accès au micro est nécessaire pour enregistrer.</string>

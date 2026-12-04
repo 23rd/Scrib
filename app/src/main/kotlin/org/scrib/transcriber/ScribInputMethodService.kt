@@ -201,7 +201,7 @@ class ScribInputMethodService : InputMethodService() {
     }
 
     private fun listen(automatic: Boolean = false) {
-        if (BenchmarkBatchGate.isActive) return
+        if (BenchmarkBatchGate.isActive || RecordingForegroundService.state.value != null) return
         val id = session
         notice = null
         inserted = ""

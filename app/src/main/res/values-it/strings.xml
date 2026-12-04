@@ -86,6 +86,7 @@
     <string name="notif_transcribing">Trascrizione</string>
     <string name="recording">Registrazione</string>
     <string name="record_hint">Parla nel microfono. La registrazione viene trascritta su questo telefono e poi eliminata.</string>
+    <string name="record_hint_background">Registrazione e trascrizione continuano quando cambi app. Interrompile dalla notifica o torna a Scrib.</string>
     <string name="record_hint_remote">Parla nel microfono. La registrazione viene caricata su %1$s, trascritta lì e poi scartata.</string>
     <string name="record_name">Registrazione %1$s</string>
     <string name="record_denied">Per registrare serve l\'accesso al microfono.</string>

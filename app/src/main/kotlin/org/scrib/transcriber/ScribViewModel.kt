@@ -14,6 +14,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,7 +70,13 @@ data class ScribUiState(
 
 // A take in progress: how long it has been running and the recent microphone levels the meter
 // draws, newest last.
-data class RecordingUi(val elapsedMs: Long, val levels: List<Float>)
+data class RecordingUi(
+    val elapsedMs: Long,
+    val levels: List<Float>,
+    val text: String = "",
+    val finishing: Boolean = false,
+    val live: Boolean = false
+)
 
 data class TranscribeUi(
     val fileName: String,
@@ -566,15 +575,22 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
     private val recorder = VoiceRecorder(ctx)
 
     private val _recording = MutableStateFlow<RecordingUi?>(null)
-    val recording: StateFlow<RecordingUi?> = _recording
+    val recording: StateFlow<RecordingUi?> =
+        combine(RecordingForegroundService.state, _recording) { live, file -> live ?: file }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, RecordingForegroundService.state.value)
 
     private var recordJob: Job? = null
     private var recordFile: File? = null
 
     fun startRecording() {
-        if (_recording.value != null || TranscriptionRun.running || BenchmarkBatchGate.isActive) return
+        if (_recording.value != null || RecordingForegroundService.state.value != null ||
+            TranscriptionRun.running || BenchmarkBatchGate.isActive) return
         if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             toast(R.string.record_denied); return
+        }
+        if (RecordingForegroundService.localRecording(ctx)) {
+            RecordingForegroundService.start(ctx)
+            return
         }
         val file = File(recordingsDir(), str(R.string.record_name, stamp()) + RECORDING_EXTENSION)
         try {
@@ -600,6 +616,14 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
 
     // Stopping hands the take straight to transcription — that is the only reason it was recorded.
     fun stopRecording() {
+        if (RecordingForegroundService.state.value != null) {
+            RecordingForegroundService.stop()
+        } else {
+            stopFileRecording()
+        }
+    }
+
+    fun stopFileRecording() {
         val file = endRecording() ?: return
         if (!recorder.stop() || file.length() == 0L) {
             file.delete()
@@ -609,6 +633,14 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun cancelRecording() {
+        if (RecordingForegroundService.state.value != null) {
+            RecordingForegroundService.cancel()
+        } else {
+            cancelFileRecording()
+        }
+    }
+
+    private fun cancelFileRecording() {
         val file = endRecording() ?: return
         recorder.stop()
         file.delete()
@@ -639,7 +671,7 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         super.onCleared()
-        cancelRecording()
+        cancelFileRecording()
     }
 
     private companion object {

@@ -38,7 +38,20 @@ object TranscriptionRun {
     @Volatile
     private var token: CancellationToken? = null
 
-    val running: Boolean get() = token != null
+    @Volatile
+    private var liveRecording = false
+
+    val running: Boolean get() = token != null || liveRecording
+
+    internal fun reserveLiveRecording(): Boolean = synchronized(this) {
+        if (running || BenchmarkBatchGate.isActive) return@synchronized false
+        liveRecording = true
+        true
+    }
+
+    internal fun releaseLiveRecording() {
+        synchronized(this) { liveRecording = false }
+    }
 
     private val batchQueue = ArrayDeque<BatchItem>()
     private var batchPosition = 0
@@ -71,7 +84,7 @@ object TranscriptionRun {
         if (items.isEmpty()) return false
         val id: Long
         synchronized(this) {
-            if (token != null || BenchmarkBatchGate.isActive) return false
+            if (running || BenchmarkBatchGate.isActive) return false
             batchQueue.clear()
             items.drop(1).forEach { batchQueue.addLast(BatchItem(it.first, it.second)) }
             batchPosition = 0
@@ -126,7 +139,8 @@ object TranscriptionRun {
         val app = context.applicationContext
         val cancellation = CancellationToken()
         synchronized(this) {
-            if (token != null || (BenchmarkBatchGate.isActive && !allowBatch)) {
+            if (running ||
+                (BenchmarkBatchGate.isActive && !allowBatch)) {
                 return false
             }
             token = cancellation
@@ -359,6 +373,17 @@ object TranscriptionRun {
                 onFinished = {}, persistTranscript = true, allowBatch = false,
                 batchIndex = batchPosition, batchTotal = batchTotal, batchId = id, range = next.range
             )
+        }
+    }
+
+    internal fun publishLiveRecording(context: Context, result: TranscribeUi, keep: Boolean) {
+        _state.value = result
+        if (keep) {
+            TranscriptStore.save(context, result)
+            TranscriptHistory.save(context, result)
+            _historyUpdates.value += 1
+        } else {
+            TranscriptStore.clear(context)
         }
     }
 

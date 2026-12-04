@@ -86,6 +86,7 @@
     <string name="notif_transcribing">Transkribieren</string>
     <string name="recording">Aufnahme</string>
     <string name="record_hint">Sprich ins Mikrofon. Die Aufnahme wird auf diesem Telefon transkribiert und danach verworfen.</string>
+    <string name="record_hint_background">Aufnahme und Transkription laufen beim App-Wechsel weiter. Beende sie über die Benachrichtigung oder kehre zu Scrib zurück.</string>
     <string name="record_hint_remote">Sprich ins Mikrofon. Die Aufnahme wird auf %1$s hochgeladen, dort transkribiert und danach verworfen.</string>
     <string name="record_name">Aufnahme %1$s</string>
     <string name="record_denied">Zum Aufnehmen wird Zugriff auf das Mikrofon benötigt.</string>

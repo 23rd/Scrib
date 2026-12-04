@@ -1,3 +1,5 @@
+# 0.37
+• Yerel modellerle arka planda kayıt ve canlı yazıya dökme eklendi.
 # 0.36
 • Moonshine Streaming’de seçili ses aralıklarının boş döküm vermesi düzeltildi.
 • 32 bit Android’de uzun kayıtlarda yaşanan çökmeler düzeltildi.

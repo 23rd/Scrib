@@ -1,3 +1,5 @@
+# 0.37
+• Hintergrundaufnahme und Live-Transkription mit lokalen Modellen hinzugefügt.
 # 0.36
 • Leere Transkripte für ausgewählte Audioabschnitte in Moonshine Streaming behoben.
 • Abstürze bei langen Moonshine-Streaming-Aufnahmen unter 32-Bit-Android behoben.

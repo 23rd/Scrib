@@ -92,6 +92,7 @@
     <string name="notif_transcribing">Transcribing</string>
     <string name="recording">Recording</string>
     <string name="record_hint">Speak into the microphone. The recording is transcribed on this phone and then discarded.</string>
+    <string name="record_hint_background">Recording and transcription continue when you switch apps. Stop from the notification or return to Scrib.</string>
     <string name="record_hint_remote">Speak into the microphone. The recording is uploaded to %1$s, transcribed there, and then discarded.</string>
     <string name="record_name">Recording %1$s</string>
     <string name="record_denied">Microphone access is needed to record.</string>

@@ -13,7 +13,8 @@ import kotlin.math.abs
 class MicrophoneStream(
     private val sink: AudioStream,
     private val onLevel: (Float) -> Unit,
-    private val onFailure: () -> Unit
+    private val onFailure: () -> Unit,
+    private val onClosed: () -> Unit = {}
 ) {
 
     @Volatile
@@ -78,6 +79,7 @@ class MicrophoneStream(
                     if (read == 0) {
                         continue
                     }
+                    if (!stopped) onFailure()
                     break
                 }
                 onLevel(peak(buffer, read))
@@ -95,6 +97,7 @@ class MicrophoneStream(
             } catch (ignore: Exception) {
             }
             record.release()
+            onClosed()
         }
     }
 

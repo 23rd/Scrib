@@ -86,6 +86,7 @@
     <string name="notif_transcribing">Transcriberen</string>
     <string name="recording">Opname</string>
     <string name="record_hint">Spreek in de microfoon. De opname wordt op deze telefoon getranscribeerd en daarna verwijderd.</string>
+    <string name="record_hint_background">Opnemen en transcriberen gaan door als je van app wisselt. Stop via de melding of ga terug naar Scrib.</string>
     <string name="record_hint_remote">Spreek in de microfoon. De opname wordt naar %1$s geüpload, daar getranscribeerd en daarna weggegooid.</string>
     <string name="record_name">Opname %1$s</string>
     <string name="record_denied">Toegang tot de microfoon is nodig om op te nemen.</string>

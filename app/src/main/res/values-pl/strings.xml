@@ -86,6 +86,7 @@
     <string name="notif_transcribing">Transkrypcja</string>
     <string name="recording">Nagrywanie</string>
     <string name="record_hint">Mów do mikrofonu. Nagranie zostanie przepisane na tym telefonie, a potem usunięte.</string>
+    <string name="record_hint_background">Nagrywanie i transkrypcja trwają po zmianie aplikacji. Zatrzymaj je z powiadomienia lub wróć do Scrib.</string>
     <string name="record_hint_remote">Mów do mikrofonu. Nagranie jest wysyłane na %1$s, rozpoznawane tam i odrzucane.</string>
     <string name="record_name">Nagranie %1$s</string>
     <string name="record_denied">Do nagrywania potrzebny jest dostęp do mikrofonu.</string>

@@ -1,1 +1,2 @@
 Added optional Material You colors on Android 12 and newer.
+Added background recording and live transcription with on-device models.

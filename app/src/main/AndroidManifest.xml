@@ -7,6 +7,7 @@
     <!-- A transcription outlives the screen that started it, and says so in the shade. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <queries>
@@ -51,6 +52,11 @@
                 <data android:mimeType="application/ogg"/>
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".RecordingForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="microphone"/>
 
         <service
             android:name=".TranscriptionForegroundService"

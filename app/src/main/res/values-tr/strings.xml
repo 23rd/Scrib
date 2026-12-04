@@ -86,6 +86,7 @@
     <string name="notif_transcribing">Yazıya dökülüyor</string>
     <string name="recording">Kayıt</string>
     <string name="record_hint">Mikrofona konuşun. Kayıt bu telefonda yazıya dökülür ve sonra silinir.</string>
+    <string name="record_hint_background">Uygulama değiştirince kayıt ve yazıya dökme devam eder. Bildirimden durdurabilir veya Scrib’e dönebilirsiniz.</string>
     <string name="record_hint_remote">Mikrofona konuş. Kayıt %1$s adresine yüklenir, orada yazıya dökülür ve sonra atılır.</string>
     <string name="record_name">Kayıt %1$s</string>
     <string name="record_denied">Kayıt için mikrofon erişimi gerekiyor.</string>

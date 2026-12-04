@@ -1,3 +1,5 @@
+# 0.37
+• Registrazione in background e trascrizione in tempo reale con modelli locali.
 # 0.36
 • Corrette le trascrizioni vuote per gli intervalli audio selezionati in Moonshine Streaming.
 • Corretti i crash con registrazioni lunghe su Android a 32 bit.

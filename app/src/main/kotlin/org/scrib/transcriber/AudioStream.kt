@@ -52,6 +52,9 @@ class AudioStream(
     private var ended = false
     private var cancelled = false
     private var flushed = false
+    private var consumedSamples = 0L
+    // Only the in-app recorder requests timings; leave the external stream contract unchanged.
+    internal var reportTimestamps = false
     private var scannedFrames = 0
     private var silenceFrames = 0
     private var speechFrames = 0
@@ -142,6 +145,7 @@ class AudioStream(
         try {
             while (true) {
                 var length = 0
+                var startSample = 0L
                 var last = false
                 synchronized(lock) {
                     while (true) {
@@ -154,12 +158,14 @@ class AudioStream(
                         }
                         val cut = scanForCut()
                         if (cut > 0) {
+                            startSample = consumedSamples
                             length = take(cut)
                             break
                         }
                         if (ended) {
                             last = pending.count == 0
                             if (!last) {
+                                startSample = consumedSamples
                                 length = take(pending.count.coerceAtMost(maxSegmentSamples))
                                 last = pending.count == 0
                             }
@@ -170,7 +176,7 @@ class AudioStream(
                     }
                 }
                 if (length > 0) {
-                    transcribeSegment(length)
+                    transcribeSegment(length, startSample)
                 }
                 if (last) {
                     settle { callback.onTranscriptionResult(committed.toString()) }
@@ -193,7 +199,7 @@ class AudioStream(
         }
     }
 
-    private fun transcribeSegment(length: Int) {
+    private fun transcribeSegment(length: Int, startSample: Long) {
         val prompt = committed.takeLast(PROMPT_CHARS).toString()
         val result = transcriber.transcribe(segment, length, language, prompt, cancellation)
         synchronized(lock) {
@@ -214,6 +220,9 @@ class AudioStream(
         }
         committed.append(text)
         try {
+            if (reportTimestamps) callback.onTranscriptionSegment(
+                startSample * 1000 / SAMPLE_RATE, (startSample + length) * 1000 / SAMPLE_RATE, text
+            )
             callback.onTranscriptionProgress(committed.toString())
         } catch (e: Exception) {
             cancel()
@@ -262,6 +271,7 @@ class AudioStream(
         }
         val drop = (scanned - keep) / FRAME_SAMPLES * FRAME_SAMPLES
         pending.drop(drop)
+        consumedSamples += drop
         scannedFrames -= drop / FRAME_SAMPLES
     }
 
@@ -273,6 +283,7 @@ class AudioStream(
             pending.copyInto(segmentFloats, length)
         }
         pending.drop(length)
+        consumedSamples += length
         scannedFrames = 0
         silenceFrames = 0
         speechFrames = 0

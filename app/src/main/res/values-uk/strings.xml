@@ -86,6 +86,7 @@
     <string name="notif_transcribing">Розпізнавання</string>
     <string name="recording">Запис</string>
     <string name="record_hint">Говоріть у мікрофон. Запис розпізнається на цьому телефоні, а потім видаляється.</string>
+    <string name="record_hint_background">Запис і розпізнавання триватимуть після переходу в інший застосунок. Зупиніть запис зі сповіщення або поверніться до Scrib.</string>
     <string name="record_hint_remote">Говоріть у мікрофон. Запис надсилається на %1$s, розпізнається там і потім видаляється.</string>
     <string name="record_name">Запис %1$s</string>
     <string name="record_denied">Для запису потрібен доступ до мікрофона.</string>

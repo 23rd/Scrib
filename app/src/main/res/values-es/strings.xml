@@ -86,6 +86,7 @@
     <string name="notif_transcribing">Transcribiendo</string>
     <string name="recording">Grabando</string>
     <string name="record_hint">Habla al micrófono. La grabación se transcribe en este teléfono y luego se descarta.</string>
+    <string name="record_hint_background">La grabación y la transcripción continúan al cambiar de aplicación. Detenlas desde la notificación o vuelve a Scrib.</string>
     <string name="record_hint_remote">Habla al micrófono. La grabación se sube a %1$s, se transcribe allí y luego se descarta.</string>
     <string name="record_name">Grabación %1$s</string>
     <string name="record_denied">Se necesita acceso al micrófono para grabar.</string>
