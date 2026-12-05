@@ -1,4 +1,5 @@
 # 0.37
+• Se añadieron colores opcionales de Material You a partir de Android 12.
 • Grabación en segundo plano y transcripción en directo con modelos locales.
 # 0.36
 • Se corrigieron las transcripciones vacías de fragmentos de audio seleccionados en Moonshine Streaming.

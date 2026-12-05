@@ -1,1 +1,2 @@
 Optionele Material You-kleuren toegevoegd vanaf Android 12.
+Opnemen op de achtergrond en live transcriberen met lokale modellen toegevoegd.

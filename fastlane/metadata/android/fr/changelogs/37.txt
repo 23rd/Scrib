@@ -1,1 +1,2 @@
 Ajout des couleurs Material You en option à partir d’Android 12.
+Enregistrement en arrière-plan et transcription en direct avec les modèles locaux.

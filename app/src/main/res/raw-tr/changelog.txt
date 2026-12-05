@@ -1,4 +1,5 @@
 # 0.37
+• Android 12 ve üzeri için isteğe bağlı Material You renkleri eklendi.
 • Yerel modellerle arka planda kayıt ve canlı yazıya dökme eklendi.
 # 0.36
 • Moonshine Streaming’de seçili ses aralıklarının boş döküm vermesi düzeltildi.

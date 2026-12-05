@@ -1,1 +1,2 @@
 Se añadieron colores opcionales de Material You a partir de Android 12.
+Grabación en segundo plano y transcripción en directo con modelos locales.
