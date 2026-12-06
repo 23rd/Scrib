@@ -322,4 +322,6 @@
     <string name="preview_video_frame">Video preview frame</string>
     <string name="external_file_needs_model">Choose a transcription model in Scrib before processing this file.</string>
     <string name="file_denoise">Reduce background noise (GTCRN)</string>
+    <string name="file_denoise_default">Reduce noise by default</string>
+    <string name="file_denoise_default_sub">Preselect noise reduction when opening one audio or video file for local transcription.</string>
 </resources>

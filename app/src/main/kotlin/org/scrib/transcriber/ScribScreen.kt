@@ -169,6 +169,10 @@ fun ScribScreen(
     val context = LocalContext.current
     val dockPrefs = remember(context) { context.getSharedPreferences("app_navigation", android.content.Context.MODE_PRIVATE) }
     var floatingDock by remember(dockPrefs) { mutableStateOf(dockPrefs.getBoolean("floating_dock", false)) }
+    val filePrefs = remember(context) { context.getSharedPreferences("file_import", Context.MODE_PRIVATE) }
+    var fileDenoiseDefault by remember(filePrefs) {
+        mutableStateOf(filePrefs.getBoolean("denoise_default", false))
+    }
     var dockTabs by remember(dockPrefs) {
         mutableStateOf(DockTabs.fromStorage(dockPrefs.getStringSet("dock_tabs", null)))
     }
@@ -308,6 +312,11 @@ fun ScribScreen(
                         floatingDock = enabled
                         dockPrefs.edit().putBoolean("floating_dock", enabled).apply()
                     },
+                    fileDenoiseDefault = fileDenoiseDefault,
+                    onFileDenoiseDefault = { enabled ->
+                        fileDenoiseDefault = enabled
+                        filePrefs.edit().putBoolean("denoise_default", enabled).apply()
+                    },
                     dockTabs = dockTabs,
                     onDockTabs = { tabs ->
                         dockTabs = tabs
@@ -375,6 +384,7 @@ fun ScribScreen(
                 fileName = target.second,
                 canTranscribe = !isExternal || state.activeName != null,
                 canDenoise = sherpaPlugin != null && EndpointPlugins.plugin?.isActive(context) != true,
+                denoiseByDefault = fileDenoiseDefault,
                 onDismiss = close,
                 onTranscribeRange = { range, denoise ->
                     close()
@@ -1014,6 +1024,8 @@ private fun SettingsTab(
     onKeyboardHeight: (KeyboardHeight) -> Unit,
     floatingDock: Boolean,
     onFloatingDock: (Boolean) -> Unit,
+    fileDenoiseDefault: Boolean,
+    onFileDenoiseDefault: (Boolean) -> Unit,
     dockTabs: Set<ScribTab>,
     onDockTabs: (Set<ScribTab>) -> Unit,
     onOpenDictionary: () -> Unit,
@@ -1149,6 +1161,17 @@ private fun SettingsTab(
                 }
             }
             item { SkipSilenceEntry(state, onSkipSilence) }
+            if (sherpaPlugin != null) {
+                item {
+                    KeyboardToggleEntry(
+                        fileDenoiseDefault,
+                        onFileDenoiseDefault,
+                        R.string.file_denoise_default,
+                        R.string.file_denoise_default_sub,
+                        glyph = "≋"
+                    )
+                }
+            }
         }
         if (BuildConfig.LOCAL_MODELS) {
             item {
@@ -1780,6 +1803,7 @@ private fun RangeDialog(
     fileName: String?,
     canTranscribe: Boolean,
     canDenoise: Boolean,
+    denoiseByDefault: Boolean,
     onDismiss: () -> Unit,
     onTranscribeRange: (AudioRange, Boolean) -> Unit,
     onTranscribeWhole: (Boolean) -> Unit
@@ -1787,7 +1811,7 @@ private fun RangeDialog(
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     var probing by remember { mutableStateOf(true) }
-    var denoise by rememberSaveable(uri) { mutableStateOf(false) }
+    var denoise by rememberSaveable(uri) { mutableStateOf(denoiseByDefault) }
     var durationMs by remember { mutableStateOf<Long?>(null) }
     var bounds by remember { mutableStateOf(0L to 0L) }
     var startText by remember { mutableStateOf("") }
