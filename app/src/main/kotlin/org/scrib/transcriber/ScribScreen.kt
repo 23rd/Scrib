@@ -61,7 +61,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -82,8 +81,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -1510,52 +1507,12 @@ private fun ServiceCard(
 private fun DockTabsEntry(tabs: DockTabs, onSelect: (DockTabs) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.dock_tabs)
-    val tap = tapFeedback()
     ServiceCard("◉", title, stringResource(R.string.dock_tabs_sub)) { expanded = true }
     if (expanded) {
         AlertDialog(
             onDismissRequest = { expanded = false },
             title = { Text(title) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    tabs.order.forEachIndexed { index, tab ->
-                        key(tab) {
-                            val enabled = tab !in DockTabs.required
-                            val checked = tab in tabs.visible
-                            val name = stringResource(tab.labelRes)
-                            val moveUp = stringResource(R.string.dock_tab_move_up, name)
-                            val moveDown = stringResource(R.string.dock_tab_move_down, name)
-                            Row(
-                                Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    Modifier.weight(1f).heightIn(min = 48.dp)
-                                        .toggleable(value = checked, enabled = enabled, role = Role.Switch) {
-                                            tap()
-                                            onSelect(tabs.setVisible(tab, it))
-                                        },
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(name, modifier = Modifier.weight(1f))
-                                    TactileSwitch(checked = checked, enabled = enabled, onCheckedChange = null)
-                                }
-                                TactileIconButton(
-                                    onClick = { onSelect(tabs.move(tab, -1)) },
-                                    enabled = index > 0,
-                                    modifier = Modifier.semantics { contentDescription = moveUp }
-                                ) { Text("↑") }
-                                TactileIconButton(
-                                    onClick = { onSelect(tabs.move(tab, 1)) },
-                                    enabled = index < tabs.order.lastIndex,
-                                    modifier = Modifier.semantics { contentDescription = moveDown }
-                                ) { Text("↓") }
-                            }
-                        }
-                    }
-                }
-            },
+            text = { Column { DockTabReorderList(tabs, onSelect) } },
             confirmButton = {
                 TactileTextButton(onClick = { expanded = false }) { Text(stringResource(R.string.action_close)) }
             }

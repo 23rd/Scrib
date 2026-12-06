@@ -1,5 +1,7 @@
 package org.scrib.transcriber
 
+import kotlin.math.roundToInt
+
 @ConsistentCopyVisibility
 internal data class DockTabs private constructor(
     val order: List<ScribTab>,
@@ -12,10 +14,13 @@ internal data class DockTabs private constructor(
 
     fun move(tab: ScribTab, offset: Int): DockTabs {
         if (offset != -1 && offset != 1) return this
+        return moveTo(tab, order.indexOf(tab) + offset)
+    }
+
+    fun moveTo(tab: ScribTab, index: Int): DockTabs {
         val from = order.indexOf(tab)
-        val to = from + offset
-        if (from !in order.indices || to !in order.indices) return this
-        return copy(order = order.toMutableList().apply { add(to, removeAt(from)) })
+        if (from !in order.indices || index !in order.indices || from == index) return this
+        return copy(order = order.toMutableList().apply { add(index, removeAt(from)) })
     }
 
     fun storeOrder(): String = order.joinToString(",") { it.name }
@@ -30,5 +35,24 @@ internal data class DockTabs private constructor(
             val visible = if (values == null) defaults.toSet() else values.mapNotNull(names::get).toSet() + required
             return DockTabs(order + defaults.filterNot { it in order }, visible)
         }
+    }
+}
+
+internal data class DockTabDrag(
+    val tab: ScribTab,
+    val from: Int,
+    val offset: Float = 0f,
+    val target: Int = from,
+) {
+    fun shifted(delta: Float, rowPx: Float, lastIndex: Int): DockTabDrag {
+        val next = (offset + delta).coerceIn(-from * rowPx, (lastIndex - from) * rowPx)
+        val index = (from + next / rowPx).roundToInt().coerceIn(0, lastIndex)
+        return copy(offset = next, target = index)
+    }
+
+    fun neighborShift(index: Int, rowPx: Float): Float = when {
+        target > from && index in (from + 1)..target -> -rowPx
+        target < from && index in target until from -> rowPx
+        else -> 0f
     }
 }

@@ -42,4 +42,23 @@ class DockTabsTest {
         assertEquals(moved, moved.move(ScribTab.Record, -1))
         assertEquals(moved, moved.move(ScribTab.Keyboard, 1))
     }
+
+    @Test fun dragShiftsNeighborsOnlyAfterCrossingHalfARow() {
+        val start = DockTabDrag(ScribTab.Keyboard, 3)
+        assertEquals(3, start.shifted(-24f, 50f, 4).target)
+        val up = start.shifted(-90f, 50f, 4)
+        assertEquals(1, up.target)
+        assertEquals(50f, up.neighborShift(1, 50f))
+        assertEquals(50f, up.neighborShift(2, 50f))
+        assertEquals(0f, up.neighborShift(0, 50f))
+    }
+
+    @Test fun dragCanCrossSeveralRowsAndClampsAtTheEnds() {
+        val tabs = DockTabs.fromStorage(null)
+        val down = DockTabDrag(ScribTab.Home, 0).shifted(400f, 50f, 4)
+        assertEquals(200f, down.offset)
+        assertEquals(4, down.target)
+        assertEquals(-50f, down.neighborShift(4, 50f))
+        assertEquals(ScribTab.Home, tabs.moveTo(down.tab, down.target).displayed.last())
+    }
 }
