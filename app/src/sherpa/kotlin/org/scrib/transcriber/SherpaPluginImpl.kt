@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -109,29 +110,46 @@ class SherpaPluginImpl : SherpaPlugin {
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-            Text(stringResource(if (custom) R.string.denoise_custom_active else R.string.denoise_builtin_active))
-            Text(
-                stringResource(R.string.denoise_import_description),
-                style = MaterialTheme.typography.bodySmall
-            )
-            TextButton(enabled = !importing, onClick = { picker.launch(arrayOf("*/*")) }) {
-                Text(stringResource(R.string.denoise_import_model))
-            }
-            if (importing) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if (failed) Text(
-                stringResource(R.string.denoise_model_change_failed),
-                color = MaterialTheme.colorScheme.error
-            )
-            if (custom) TextButton(enabled = !importing, onClick = {
-                if (SherpaDenoiseModel.reset(context)) {
-                    custom = false
-                    failed = false
-                } else {
-                    failed = true
+        val cs = MaterialTheme.colorScheme
+        Surface(
+            color = cs.surfaceContainer,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+        ) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+                    Text("≋", fontSize = 18.sp, color = cs.onSurface)
                 }
-            }) {
-                Text(stringResource(R.string.denoise_reset_model))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(if (custom) R.string.denoise_custom_active else R.string.denoise_builtin_active),
+                        fontSize = 14.sp, fontWeight = FontWeight.Bold, color = cs.onSurface
+                    )
+                    Text(
+                        stringResource(R.string.denoise_import_description),
+                        fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                        color = cs.onSurfaceVariant, lineHeight = 16.sp
+                    )
+                    TactileTextButton(enabled = !importing, onClick = { picker.launch(arrayOf("*/*")) }) {
+                        Text(stringResource(R.string.denoise_import_model))
+                    }
+                    if (importing) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (failed) Text(
+                        stringResource(R.string.denoise_model_change_failed),
+                        fontSize = 12.sp, fontWeight = FontWeight.Medium, color = cs.error, lineHeight = 16.sp
+                    )
+                    if (custom) TactileTextButton(enabled = !importing, onClick = {
+                        if (SherpaDenoiseModel.reset(context)) {
+                            custom = false
+                            failed = false
+                        } else {
+                            failed = true
+                        }
+                    }) {
+                        Text(stringResource(R.string.denoise_reset_model))
+                    }
+                }
             }
         }
     }
