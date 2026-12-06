@@ -79,10 +79,12 @@ class EndpointTranscriptionEngine(
         onProgress: (Int) -> Unit,
         onPartial: (String) -> Unit,
         onMetrics: (TranscriptionMetrics) -> Unit,
-        range: AudioRange?
+        range: AudioRange?,
+        denoise: Boolean
     ): List<TranscriptSegment> {
         val startedAt = SystemClock.elapsedRealtime()
         try {
+            if (denoise) throw DecodeException("Local denoising is not available for remote transcription")
             if (cancellation.isCancelled) {
                 throw CancelledException()
             }

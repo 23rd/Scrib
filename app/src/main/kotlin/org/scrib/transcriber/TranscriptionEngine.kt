@@ -46,7 +46,8 @@ interface TranscriptionEngine {
         onProgress: (Int) -> Unit = {},
         onPartial: (String) -> Unit,
         onMetrics: (TranscriptionMetrics) -> Unit = {},
-        range: AudioRange? = null
+        range: AudioRange? = null,
+        denoise: Boolean = false
     ): List<TranscriptSegment>
 
     // The caller starts the returned stream and feeds it PCM as it is captured.

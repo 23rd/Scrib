@@ -78,7 +78,8 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
         onProgress: (Int) -> Unit,
         onPartial: (String) -> Unit,
         onMetrics: (TranscriptionMetrics) -> Unit,
-        range: AudioRange?
+        range: AudioRange?,
+        denoise: Boolean
     ): List<TranscriptSegment> {
         try {
             if (cancellation.isCancelled) {
@@ -87,6 +88,7 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
             val decodeStartedAt = SystemClock.elapsedRealtime()
             val pcm = AudioDecoder.decodeToPcm16kMono(audio, cancellation, appContext.cacheDir, range)
             try {
+                if (denoise) denoiseDecodedAudio(appContext, pcm, cancellation)
                 val decodeMs = SystemClock.elapsedRealtime() - decodeStartedAt
                 if (cancellation.isCancelled) {
                     throw CancelledException()

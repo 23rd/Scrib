@@ -72,7 +72,8 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
         onProgress: (Int) -> Unit,
         onPartial: (String) -> Unit,
         onMetrics: (TranscriptionMetrics) -> Unit,
-        range: AudioRange?
+        range: AudioRange?,
+        denoise: Boolean
     ): List<TranscriptSegment> {
         try {
             checkCancellation(cancellation)
@@ -80,6 +81,7 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
             AudioDecoder.decodeToPcm16kMono(audio, cancellation, app.cacheDir, range).use { pcm ->
                 if (pcm.sampleCount == 0) throw DecodeException("No audio decoded")
                 val duration = pcm.sampleCount.toLong() * 1000 / RATE
+                if (denoise) denoiseDecodedAudio(app, pcm, cancellation)
                 val decodeMs = SystemClock.elapsedRealtime() - decodeStarted
                 val offset = range?.startMs?.coerceAtLeast(0L) ?: 0L
                 val raw = mutableListOf<TranscriptSegment>()

@@ -1,0 +1,5 @@
+GTCRN speech enhancer by Rong Xiaobin (see gtcrn-LICENSE.txt).
+Model source: https://github.com/Xiaobin-Rong/gtcrn/blob/9202557caa577baf2ec2220bef82ba9f4b589dc1/stream/onnx_models/gtcrn_simple.onnx
+Packaging script: https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.0/scripts/gtcrn
+Packaged download: https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models/gtcrn_simple.onnx
+Packaged SHA-256: e77603ac0c23dac3227dd2d7135b3a585cbee2679048aecfa886657d3ae1b534

@@ -9,6 +9,7 @@ interface SherpaPlugin {
     fun selectedId(context: Context): String?
 
     fun engine(context: Context): TranscriptionEngine
+    fun openDenoiser(context: Context): PcmDenoiser
 
     fun hasActiveModel(context: Context): Boolean
 

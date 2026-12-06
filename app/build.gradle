@@ -153,6 +153,7 @@ android {
             if (max) {
                 kotlin.srcDirs += 'src/sherpa/kotlin'
                 res.srcDirs += 'src/sherpa/res'
+                assets.srcDirs += 'src/sherpa/assets'
             }
         }
         debug {

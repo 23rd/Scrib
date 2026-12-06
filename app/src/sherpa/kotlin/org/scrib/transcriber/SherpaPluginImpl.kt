@@ -79,6 +79,8 @@ class SherpaPluginImpl : SherpaPlugin {
     override fun engine(context: Context): TranscriptionEngine =
         SherpaTranscriptionEngine.getInstance(context.applicationContext)
 
+    override fun openDenoiser(context: Context): PcmDenoiser = SherpaFileDenoiser(context.assets)
+
     override fun hasActiveModel(context: Context): Boolean {
         val app = context.applicationContext
         val id = selectedId(app) ?: return false

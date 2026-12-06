@@ -80,13 +80,18 @@ object TranscriptionRun {
 
     // A range belongs to one file, so only the first item of a batch can carry one; the rest
     // transcribe whole.
-    fun startFiles(context: Context, items: List<Pair<Uri, String>>, range: AudioRange? = null): Boolean {
+    fun startFiles(
+        context: Context,
+        items: List<Pair<Uri, String>>,
+        range: AudioRange? = null,
+        denoise: Boolean = false
+    ): Boolean {
         if (items.isEmpty()) return false
         val id: Long
         synchronized(this) {
             if (running || BenchmarkBatchGate.isActive) return false
             batchQueue.clear()
-            items.drop(1).forEach { batchQueue.addLast(BatchItem(it.first, it.second)) }
+            items.drop(1).forEach { batchQueue.addLast(BatchItem(it.first, it.second, denoise = denoise)) }
             batchPosition = 0
             batchTotal = items.size
             id = ++batchId
@@ -95,7 +100,7 @@ object TranscriptionRun {
         val started = startInternal(
             context, first.first, first.second, first.first,
             onFinished = {}, persistTranscript = true, allowBatch = false,
-            batchIndex = 0, batchTotal = items.size, batchId = id, range = range
+            batchIndex = 0, batchTotal = items.size, batchId = id, range = range, denoise = denoise
         )
         if (!started) {
             synchronized(this) {
@@ -134,7 +139,8 @@ object TranscriptionRun {
         batchIndex: Int = 0,
         batchTotal: Int = 0,
         batchId: Long = 0,
-        range: AudioRange? = null
+        range: AudioRange? = null,
+        denoise: Boolean = false
     ): Boolean {
         val app = context.applicationContext
         val cancellation = CancellationToken()
@@ -263,7 +269,8 @@ object TranscriptionRun {
                             _state.update { it?.copy(audioPrepared = true) }
                         }
                     },
-                    range = range
+                    range = range,
+                    denoise = denoise
                 )
                 // An engine that honors the range never reports outside it; the filter is the net
                 // for engines that ignore the range — correct output, wasted compute.
@@ -371,7 +378,8 @@ object TranscriptionRun {
             startInternal(
                 context, next.uri, next.name, next.uri,
                 onFinished = {}, persistTranscript = true, allowBatch = false,
-                batchIndex = batchPosition, batchTotal = batchTotal, batchId = id, range = next.range
+                batchIndex = batchPosition, batchTotal = batchTotal, batchId = id,
+                range = next.range, denoise = next.denoise
             )
         }
     }
@@ -425,7 +433,12 @@ object TranscriptionRun {
 
 private const val METRICS_INTERVAL_MS = 500L
 
-private data class BatchItem(val uri: Uri, val name: String, val range: AudioRange? = null)
+private data class BatchItem(
+    val uri: Uri,
+    val name: String,
+    val range: AudioRange? = null,
+    val denoise: Boolean = false
+)
 
 // Whisper reports how far through the audio it is, and it advances at a steady rate once the model
 // is warm — so the time the run has taken to cover the percent so far carries over to what is left.
