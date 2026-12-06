@@ -140,6 +140,7 @@ fun ScribScreen(
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
     onKeyboardDeleteWords: (Boolean) -> Unit,
+    onKeyboardHeight: (KeyboardHeight) -> Unit,
     onConfigureKeyboardLayouts: (Boolean, List<String>, List<String>) -> Unit,
     onImportSherpa: (String, String, List<String>?, Map<String, Uri>, (Throwable?) -> Unit) -> Unit,
     sherpaPlugin: SherpaPlugin?,
@@ -305,6 +306,7 @@ fun ScribScreen(
                     onKeyboardAutoListen = onKeyboardAutoListen,
                     onKeyboardKeepOpen = onKeyboardKeepOpen,
                     onKeyboardDeleteWords = onKeyboardDeleteWords,
+                    onKeyboardHeight = onKeyboardHeight,
                     onOpenDictionary = { openDictionary(context) },
                     onOpenBenchmarks = {
                         if (BenchmarkStore.isFullscreen(context)) {
@@ -1000,6 +1002,7 @@ private fun SettingsTab(
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
     onKeyboardDeleteWords: (Boolean) -> Unit,
+    onKeyboardHeight: (KeyboardHeight) -> Unit,
     onOpenDictionary: () -> Unit,
     onOpenBenchmarks: () -> Unit,
     onOpenChangelog: () -> Unit,
@@ -1143,6 +1146,7 @@ private fun SettingsTab(
                     R.string.keyboard_delete_words_title, R.string.keyboard_delete_words_sub)
             }
         }
+        item { KeyboardHeightEntry(state.keyboardHeight, onKeyboardHeight) }
         item { LiveStatsEntry(state.liveStats, onLiveStats) }
         item { KeyboardStatsEntry(state, onKeyboardStats) }
         item { DictionaryEntry(state.dictionaryEnabled, onOpenDictionary) }
@@ -1150,6 +1154,60 @@ private fun SettingsTab(
             item { BenchmarkEntry(state.benchmarkRuns, onOpenBenchmarks) }
         }
         item { ChangelogEntry(onOpenChangelog) }
+    }
+}
+
+@Composable
+private fun KeyboardHeightEntry(selected: KeyboardHeight, onSelect: (KeyboardHeight) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.keyboard_height)
+    fun label(value: KeyboardHeight): Int = when (value) {
+        KeyboardHeight.COMPACT -> R.string.keyboard_height_compact
+        KeyboardHeight.STANDARD -> R.string.keyboard_height_standard
+        KeyboardHeight.TALL -> R.string.keyboard_height_tall
+    }
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+            .testTag("scrib/settings/keyboard-height")
+            .clickableRow(RoundedCornerShape(14.dp)) { expanded = true }
+    ) {
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(title, modifier = Modifier.weight(1f))
+            Text(stringResource(label(selected)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    if (expanded) {
+        AlertDialog(
+            onDismissRequest = { expanded = false },
+            title = { Text(title) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                    KeyboardHeight.entries.forEach { height ->
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .selectable(selected = height == selected, role = Role.RadioButton) {
+                                    onSelect(height)
+                                    expanded = false
+                                },
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = height == selected, onClick = null)
+                            Text(stringResource(label(height)))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { expanded = false }) { Text(stringResource(android.R.string.cancel)) }
+            }
+        )
     }
 }
 

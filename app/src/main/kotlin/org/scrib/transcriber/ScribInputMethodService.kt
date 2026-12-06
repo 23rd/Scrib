@@ -53,6 +53,7 @@ class ScribInputMethodService : InputMethodService() {
 
     private var view: DictationView? = null
     private var palette = KeyboardPalette(false, emptyMap())
+    private var keyboardHeight = KeyboardHeight.STANDARD
     private var stage = Stage.Idle
     private var inputViewStarted = false
     private var automaticTake = false
@@ -80,7 +81,8 @@ class ScribInputMethodService : InputMethodService() {
 
     override fun onCreateInputView(): View {
         palette = keyboardPalette(this)
-        val fresh = DictationView(this, palette)
+        keyboardHeight = effectiveKeyboardHeight()
+        val fresh = DictationView(this, palette, keyboardHeight)
         fresh.onRecord = { act() }
         fresh.onKeyboard = { leave() }
         fresh.onKeyboardLayout = { target -> leave(target) }
@@ -110,7 +112,9 @@ class ScribInputMethodService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        if (view != null && palette != keyboardPalette(this)) setInputView(onCreateInputView())
+        if (view != null && (palette != keyboardPalette(this) || keyboardHeight != effectiveKeyboardHeight())) {
+            setInputView(onCreateInputView())
+        }
         paintSystemKeys()
         notice = null
         keyboardTargetsCache = null
@@ -123,6 +127,9 @@ class ScribInputMethodService : InputMethodService() {
             blocker() == Blocker.None
         ) listen(automatic = true)
     }
+
+    private fun effectiveKeyboardHeight(): KeyboardHeight =
+        ModelManager.keyboardHeight(this).forScreen(resources.configuration.screenHeightDp)
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
@@ -502,7 +509,11 @@ class ScribInputMethodService : InputMethodService() {
 
 // Built by hand rather than inflated: the window is a status line, a level meter and three round
 // keys, and a layout file would say less about it than this does.
-    private class DictationView(context: Context, private val palette: KeyboardPalette) : LinearLayout(context) {
+    private class DictationView(
+    context: Context,
+    private val palette: KeyboardPalette,
+    private val keyboardHeight: KeyboardHeight,
+) : LinearLayout(context) {
 
     var onRecord: () -> Unit = {}
     var onKeyboard: () -> Unit = {}
@@ -527,7 +538,7 @@ class ScribInputMethodService : InputMethodService() {
 
     private val alertColor = color(R.color.ime_alert)
     private val quietColor = color(R.color.ime_on_surface_variant)
-    private val basePadding = dp(24)
+    private val basePadding = dp(keyboardHeight.bottomPaddingDp)
     private var targetKeys: List<String>? = null
     private var snippets: List<String>? = null
     private var customScrollRestored = false
@@ -537,7 +548,7 @@ class ScribInputMethodService : InputMethodService() {
     init {
         orientation = VERTICAL
         setBackgroundColor(color(R.color.ime_background))
-        setPadding(dp(20), dp(16), dp(20), basePadding)
+        setPadding(dp(20), dp(keyboardHeight.topPaddingDp), dp(20), basePadding)
         applyBottomInset()
 
         status.textSize = 13.5f
@@ -569,7 +580,9 @@ class ScribInputMethodService : InputMethodService() {
         })
 
         meter.color = color(R.color.ime_primary)
-        addView(meter, LayoutParams(LayoutParams.MATCH_PARENT, dp(20)).apply { topMargin = dp(12) })
+        addView(meter, LayoutParams(LayoutParams.MATCH_PARENT, dp(keyboardHeight.meterDp)).apply {
+            topMargin = dp(keyboardHeight.rowGapDp)
+        })
 
         keyboard.glyph = RoundKey.Glyph.Keyboard
         keyboard.contentDescription = context.getString(R.string.ime_keyboard)
@@ -607,7 +620,7 @@ class ScribInputMethodService : InputMethodService() {
             topMargin = dp(12)
         })
         addView(controlRow, LayoutParams(LayoutParams.MATCH_PARENT, dp(64)).apply {
-            topMargin = dp(12)
+            topMargin = dp(keyboardHeight.rowGapDp)
         })
         controlRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             sizeLanguageScroller()

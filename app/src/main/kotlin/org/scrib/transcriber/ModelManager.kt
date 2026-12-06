@@ -348,6 +348,14 @@ object ModelManager {
             .putBoolean(KEY_KEYBOARD_STATS, enabled).apply()
     }
 
+    fun keyboardHeight(context: Context): KeyboardHeight =
+        KeyboardHeight.fromStorage(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("keyboardHeight", null))
+
+    fun setKeyboardHeight(context: Context, height: KeyboardHeight) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("keyboardHeight", height.storageValue).apply()
+    }
+
     fun keyboardDeleteWords(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("keyboardDeleteWords", false)
 
