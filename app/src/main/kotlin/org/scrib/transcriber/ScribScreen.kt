@@ -51,15 +51,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -391,8 +387,8 @@ fun ScribScreen(
             onDismissRequest = { deleteTarget = null },
             title = { Text(stringResource(R.string.delete_model_q)) },
             text = { Text(sherpaPlugin?.displayNameFor(context, target) ?: target.removePrefix(ModelManager.EXTERNAL_PREFIX)) },
-            confirmButton = { TextButton(onClick = { onDelete(target); deleteTarget = null }) { Text(stringResource(R.string.action_delete)) } },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.action_cancel)) } }
+            confirmButton = { TactileTextButton(onClick = { onDelete(target); deleteTarget = null }) { Text(stringResource(R.string.action_delete)) } },
+            dismissButton = { TactileTextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
     if (showChangelog) {
@@ -502,7 +498,7 @@ private fun QuickModelCard(row: ModelRow, actions: Actions) {
                     color = if (active) cs.onPrimaryContainer.copy(alpha = 0.75f) else cs.onSurfaceVariant
                 )
             }
-            IconButton(onClick = { actions.onTogglePinned(row.id) }) {
+            TactileIconButton(onClick = { actions.onTogglePinned(row.id) }) {
                 Icon(
                     painterResource(R.drawable.ic_star_filled),
                     contentDescription = stringResource(R.string.quick_access_remove),
@@ -554,7 +550,7 @@ private fun RecordTab(
                         color = cs.onSurfaceVariant,
                         modifier = Modifier.weight(1f).padding(start = 4.dp, top = 20.dp, bottom = 8.dp)
                     )
-                    TextButton(onClick = { showClearConfirmation = true }) {
+                    TactileTextButton(onClick = { showClearConfirmation = true }) {
                         Text(
                             stringResource(R.string.history_clear_all),
                             fontSize = 13.sp, fontWeight = FontWeight.Bold, color = cs.error
@@ -587,12 +583,12 @@ private fun RecordTab(
             title = { Text(stringResource(R.string.history_clear_title)) },
             text = { Text(stringResource(R.string.history_clear_message)) },
             confirmButton = {
-                TextButton(onClick = { showClearConfirmation = false; onClearHistory() }) {
+                TactileTextButton(onClick = { showClearConfirmation = false; onClearHistory() }) {
                     Text(stringResource(R.string.history_clear_all), color = cs.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showClearConfirmation = false }) {
+                TactileTextButton(onClick = { showClearConfirmation = false }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }
@@ -625,13 +621,13 @@ private fun HistoryRowCard(
                         fontSize = 12.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant
                     )
                 }
-                TextButton(onClick = onRename) {
+                TactileTextButton(onClick = onRename) {
                     Text(
                         stringResource(R.string.history_rename),
                         fontSize = 13.sp, fontWeight = FontWeight.Bold, color = cs.onSurfaceVariant
                     )
                 }
-                TextButton(onClick = onDelete) {
+                TactileTextButton(onClick = onDelete) {
                     Text(
                         stringResource(R.string.action_delete),
                         fontSize = 13.sp, fontWeight = FontWeight.Bold, color = cs.onSurfaceVariant
@@ -663,10 +659,10 @@ private fun RenameDialog(entry: TranscriptHistory.Entry, onDismiss: () -> Unit, 
             )
         },
         confirmButton = {
-            TextButton(onClick = { onRename(name) }) { Text(stringResource(R.string.action_save)) }
+            TactileTextButton(onClick = { onRename(name) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TactileTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }
@@ -771,7 +767,7 @@ private fun KeyboardTab(
                     fontWeight = FontWeight.SemiBold,
                     color = cs.onSurface
                 )
-                Switch(
+                TactileSwitch(
                     checked = settings.enabled,
                     onCheckedChange = { onConfigureKeyboardLayouts(it, selectedKeys, customKeys) }
                 )
@@ -876,7 +872,7 @@ private fun KeyboardTab(
                     Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.CenterEnd
                 ) {
-                    TextButton(
+                    TactileTextButton(
                         onClick = { onConfigureKeyboardLayouts(settings.enabled, emptyList(), customKeys) },
                         enabled = selectedKeys.isNotEmpty()
                     ) {
@@ -886,7 +882,7 @@ private fun KeyboardTab(
             }
         }
         item {
-            OutlinedButton(
+            TactileOutlinedButton(
                 onClick = {
                     runCatching {
                         context.startActivity(Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS))
@@ -1098,7 +1094,7 @@ private fun SettingsTab(
         if (BuildConfig.LOCAL_MODELS) {
             item {
                 Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-                    TextButton(onClick = onSelfTest) {
+                    TactileTextButton(onClick = onSelfTest) {
                         Text(stringResource(R.string.run_self_test), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
                     }
                 }
@@ -1161,6 +1157,7 @@ private fun SettingsTab(
 private fun KeyboardHeightEntry(selected: KeyboardHeight, onSelect: (KeyboardHeight) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.keyboard_height)
+    val tap = tapFeedback()
     fun label(value: KeyboardHeight): Int = when (value) {
         KeyboardHeight.COMPACT -> R.string.keyboard_height_compact
         KeyboardHeight.STANDARD -> R.string.keyboard_height_standard
@@ -1192,6 +1189,7 @@ private fun KeyboardHeightEntry(selected: KeyboardHeight, onSelect: (KeyboardHei
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .selectable(selected = height == selected, role = Role.RadioButton) {
+                                    tap()
                                     onSelect(height)
                                     expanded = false
                                 },
@@ -1205,7 +1203,7 @@ private fun KeyboardHeightEntry(selected: KeyboardHeight, onSelect: (KeyboardHei
                 }
             },
             confirmButton = {
-                TextButton(onClick = { expanded = false }) { Text(stringResource(android.R.string.cancel)) }
+                TactileTextButton(onClick = { expanded = false }) { Text(stringResource(android.R.string.cancel)) }
             }
         )
     }
@@ -1216,6 +1214,7 @@ private fun AppThemeEntry() {
     val context = LocalContext.current
     val selected = LocalAppThemeMode.current
     val materialYou = LocalMaterialYouEnabled.current
+    val tap = tapFeedback()
     var expanded by rememberSaveable { mutableStateOf(false) }
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -1245,6 +1244,7 @@ private fun AppThemeEntry() {
                                 Modifier.fillMaxWidth()
                                     .heightIn(min = 48.dp)
                                     .selectable(selected = item == selected, role = Role.RadioButton) {
+                                        tap()
                                         AppThemePreferences.set(context, item)
                                         expanded = false
                                     },
@@ -1261,19 +1261,20 @@ private fun AppThemeEntry() {
                             Modifier.fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .toggleable(value = materialYou, role = Role.Switch) {
+                                    tap()
                                     AppThemePreferences.setMaterialYou(context, it)
                                 },
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(stringResource(R.string.theme_material_you), modifier = Modifier.weight(1f))
-                            Switch(checked = materialYou, onCheckedChange = null)
+                            TactileSwitch(checked = materialYou, onCheckedChange = null)
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { expanded = false }) { Text(stringResource(android.R.string.cancel)) }
+                TactileTextButton(onClick = { expanded = false }) { Text(stringResource(android.R.string.cancel)) }
             }
         )
     }
@@ -1330,13 +1331,15 @@ private fun BottomBar(selected: ScribTab, onSelect: (ScribTab) -> Unit) {
             Row(Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp)) {
                 ScribTab.entries.forEach { t ->
                     val on = t == selected
+                    val select = withTapFeedback { onSelect(t) }
                     val columnInteraction = remember { MutableInteractionSource() }
                     Column(
                         Modifier.weight(1f).fillMaxHeight().testTag("scrib/tab/${t.name.lowercase()}")
                             .clickable(
                                 interactionSource = columnInteraction,
-                                indication = null
-                            ) { onSelect(t) },
+                                indication = null,
+                                onClick = select
+                            ),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -1345,7 +1348,7 @@ private fun BottomBar(selected: ScribTab, onSelect: (ScribTab) -> Unit) {
                                 .size(width = 48.dp, height = 32.dp)
                                 .clip(RoundedCornerShape(50))
                                 .background(if (on) cs.primaryContainer else Color.Transparent)
-                                .clickable { onSelect(t) },
+                                .clickable(onClick = select),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -1392,7 +1395,7 @@ private fun AppBar(onAbout: () -> Unit, showAbout: Boolean) {
         Spacer(Modifier.weight(1f))
         Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterEnd) {
             if (showAbout) {
-                TextButton(onClick = onAbout, modifier = Modifier.testTag("scrib/appbar/about")) {
+                TactileTextButton(onClick = onAbout, modifier = Modifier.testTag("scrib/appbar/about")) {
                     Text(stringResource(R.string.about), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = cs.primary)
                 }
             }
@@ -1433,7 +1436,7 @@ private fun StatusCard(state: ScribUiState, onOpenSettings: (() -> Unit)? = null
                 Text(stringResource(if (BuildConfig.LOCAL_MODELS) R.string.no_active_model else R.string.no_active_endpoint), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = cs.onSurface)
                 Text(stringResource(if (BuildConfig.LOCAL_MODELS) R.string.pick_model_hint else R.string.pick_endpoint_hint), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 5.dp))
                 if (onOpenSettings != null) {
-                    TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = 2.dp)) {
+                    TactileTextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = 2.dp)) {
                         Text(stringResource(R.string.nav_settings), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = cs.primary)
                     }
                 }
@@ -1468,7 +1471,7 @@ private fun NudgeCard(state: ScribUiState, actions: Actions, onOpenSettings: (()
                     }
                 }
             } else if (onOpenSettings != null) {
-                TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = 8.dp)) {
+                TactileTextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = 8.dp)) {
                     Text(stringResource(R.string.nav_settings), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = cs.primary)
                 }
             }
@@ -1507,7 +1510,7 @@ internal fun SectionHeader(
     val cs = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().padding(top = top, bottom = 8.dp)
-            .clip(RoundedCornerShape(18.dp)).clickable(onClick = onToggle)
+            .clip(RoundedCornerShape(18.dp)).clickable(onClick = withTapFeedback(onToggle))
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -1652,9 +1655,9 @@ private fun RecordingDialog(r: RecordingUi, remoteHost: String?, onStop: () -> U
             }
         },
         confirmButton = {
-            TextButton(onClick = onStop, enabled = !r.finishing) { Text(stringResource(R.string.action_stop)) }
+            TactileTextButton(onClick = onStop, enabled = !r.finishing) { Text(stringResource(R.string.action_stop)) }
         },
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } }
+        dismissButton = { TactileTextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } }
     )
 }
 
@@ -1800,7 +1803,7 @@ private fun RangeDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TactileTextButton(
                 enabled = bounds.first < bounds.second,
                 onClick = { onTranscribeRange(AudioRange(bounds.first, bounds.second)) },
                 modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_range")
@@ -1809,7 +1812,7 @@ private fun RangeDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            TactileTextButton(
                 onClick = onTranscribeWhole,
                 modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_all")
             ) {
@@ -1868,7 +1871,7 @@ private fun BenchmarkBatchControl(
                 color = cs.primary,
                 trackColor = cs.outlineVariant
             )
-            TextButton(
+            TactileTextButton(
                 onClick = onCancel,
                 modifier = Modifier.align(Alignment.End)
             ) {
@@ -1876,7 +1879,7 @@ private fun BenchmarkBatchControl(
             }
         }
     } else {
-        TextButton(
+        TactileTextButton(
             enabled = enabled,
             onClick = onClick,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
@@ -1995,10 +1998,10 @@ private fun TranscriptionDialog(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
                     ) {
-                        IconButton(onClick = { clipboard.setText(AnnotatedString(t.formatted)) }) {
+                        TactileIconButton(onClick = { clipboard.setText(AnnotatedString(t.formatted)) }) {
                             Icon(painterResource(R.drawable.ic_action_copy), stringResource(R.string.action_copy))
                         }
-                        IconButton(onClick = {
+                        TactileIconButton(onClick = {
                             val send = Intent(Intent.ACTION_SEND)
                                 .setType("text/plain")
                                 .putExtra(Intent.EXTRA_TEXT, t.formatted)
@@ -2008,7 +2011,7 @@ private fun TranscriptionDialog(
                             Icon(painterResource(R.drawable.ic_action_share), stringResource(R.string.action_share))
                         }
                         if (finished) {
-                            IconButton(onClick = { saveLauncher.launch("$baseName.${t.format.extension}") }) {
+                            TactileIconButton(onClick = { saveLauncher.launch("$baseName.${t.format.extension}") }) {
                                 Icon(
                                     painterResource(R.drawable.ic_action_save),
                                     stringResource(R.string.action_save_ext, t.format.extension)
@@ -2021,11 +2024,11 @@ private fun TranscriptionDialog(
         },
         confirmButton = {
             if (t.running) {
-                TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                TactileTextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.action_cancel))
                 }
             } else {
-                OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
+                TactileOutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.action_close))
                 }
             }
@@ -2073,10 +2076,10 @@ private fun HistoryEntryDialog(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
                 ) {
-                    IconButton(onClick = { clipboard.setText(AnnotatedString(entry.text)) }) {
+                    TactileIconButton(onClick = { clipboard.setText(AnnotatedString(entry.text)) }) {
                         Icon(painterResource(R.drawable.ic_action_copy), stringResource(R.string.action_copy))
                     }
-                    IconButton(onClick = {
+                    TactileIconButton(onClick = {
                         val send = Intent(Intent.ACTION_SEND)
                             .setType("text/plain")
                             .putExtra(Intent.EXTRA_TEXT, entry.text)
@@ -2085,7 +2088,7 @@ private fun HistoryEntryDialog(
                     }) {
                         Icon(painterResource(R.drawable.ic_action_share), stringResource(R.string.action_share))
                     }
-                    IconButton(onClick = {
+                    TactileIconButton(onClick = {
                         pendingFormat = format
                         saveLauncher.launch("$baseName.${format.extension}")
                     }) {
@@ -2098,7 +2101,7 @@ private fun HistoryEntryDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
+            TactileTextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_close))
             }
         }
@@ -2237,7 +2240,7 @@ private fun SkipSilenceEntry(state: ScribUiState, onToggle: (Boolean) -> Unit) {
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Switch(checked = state.skipSilence && usable, enabled = !busy && usable, onCheckedChange = { onToggle(it) })
+            TactileSwitch(checked = state.skipSilence && usable, enabled = !busy && usable, onCheckedChange = { onToggle(it) })
         }
     }
 }
@@ -2270,7 +2273,7 @@ private fun KeyboardToggleEntry(enabled: Boolean, onToggle: (Boolean) -> Unit, t
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Switch(checked = enabled, onCheckedChange = onToggle)
+            TactileSwitch(checked = enabled, onCheckedChange = onToggle)
         }
     }
 }
@@ -2301,7 +2304,7 @@ private fun LiveStatsEntry(enabled: Boolean, onToggle: (Boolean) -> Unit) {
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Switch(checked = enabled, onCheckedChange = { onToggle(it) })
+            TactileSwitch(checked = enabled, onCheckedChange = { onToggle(it) })
         }
     }
 }
@@ -2331,7 +2334,7 @@ private fun KeyboardStatsEntry(state: ScribUiState, onToggle: (Boolean) -> Unit)
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Switch(checked = state.keyboardStats, onCheckedChange = { onToggle(it) })
+            TactileSwitch(checked = state.keyboardStats, onCheckedChange = { onToggle(it) })
         }
     }
 }
@@ -2408,7 +2411,7 @@ private fun BenchmarkHistoryDialog(
         title = {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.benchmark_history), modifier = Modifier.weight(1f))
-                IconButton(onClick = onOpenFullscreen) {
+                TactileIconButton(onClick = onOpenFullscreen) {
                     Icon(
                         painterResource(R.drawable.ic_fullscreen),
                         contentDescription = stringResource(R.string.benchmark_fullscreen),
@@ -2428,7 +2431,7 @@ private fun BenchmarkHistoryDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } }
+        confirmButton = { TactileTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } }
     )
 }
 
@@ -2454,7 +2457,7 @@ private fun ChangelogDialog(releases: List<Changelog.Release>, onDismiss: () -> 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } }
+        confirmButton = { TactileTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } }
     )
 }
 
@@ -2473,7 +2476,7 @@ private fun WhatsNewDialog(release: Changelog.Release, onClose: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) } }
+        confirmButton = { TactileTextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) } }
     )
 }
 
@@ -2838,7 +2841,7 @@ private fun KeyActionButton(
     onClick: () -> Unit,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
-    IconButton(
+    TactileIconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.size(40.dp)
@@ -2863,7 +2866,7 @@ private fun KeyWordButton(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, onClick = withTapFeedback(onClick))
             .padding(horizontal = 8.dp, vertical = 12.dp)
     ) {
         Text(
@@ -2907,7 +2910,7 @@ private fun LanguageDialog(onDismiss: () -> Unit, onPick: (LanguageOption?) -> U
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } }
+        confirmButton = { TactileTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } }
     )
 }
 
@@ -2939,7 +2942,7 @@ private fun ModelSwitchDialog(rows: List<ModelRow>, onDismiss: () -> Unit, onUse
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } }
+        confirmButton = { TactileTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } }
     )
 }
 
@@ -2956,13 +2959,14 @@ private fun AddUrlDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                 OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = false, placeholder = { Text(stringResource(R.string.hf_placeholder)) })
             }
         },
-        confirmButton = { TextButton(onClick = { if (text.isNotBlank()) onConfirm(text.trim()) }) { Text(stringResource(R.string.action_download)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
+        confirmButton = { TactileTextButton(onClick = { if (text.isNotBlank()) onConfirm(text.trim()) }) { Text(stringResource(R.string.action_download)) } },
+        dismissButton = { TactileTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }
 
+@Composable
 private fun Modifier.clickableRow(shape: Shape, onClick: () -> Unit): Modifier =
-    this.clip(shape).clickable(onClick = onClick)
+    this.clip(shape).clickable(onClick = withTapFeedback(onClick))
 
 private fun openDictionary(context: android.content.Context) {
     runCatching {

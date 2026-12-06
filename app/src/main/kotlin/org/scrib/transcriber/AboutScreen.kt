@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +29,7 @@ fun AboutScreen(onBack: () -> Unit) {
             Modifier.fillMaxWidth().padding(start = 8.dp, top = 6.dp, end = 16.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onBack) {
+            TactileTextButton(onClick = onBack) {
                 Text("‹  " + stringResource(R.string.about_back), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.primary)
             }
         }

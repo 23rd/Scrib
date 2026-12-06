@@ -17,7 +17,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -134,7 +133,7 @@ internal fun CompactModelRow(row: ModelRow, actions: Actions, onRequestDelete: (
                         Icon(painterResource(icon), stringResource(label), tint = cs.primary)
                     }
                 } else {
-                    IconButton(onClick = {
+                    TactileIconButton(onClick = {
                         when (row.state) {
                             RowState.NotDownloaded, RowState.Failed -> actions.onDownload(row.id)
                             RowState.Downloading -> actions.onCancel(row.id)
@@ -162,7 +161,7 @@ private fun ModelRowMenu(row: ModelRow, onPin: () -> Unit, onDelete: () -> Unit)
     var expanded by remember { mutableStateOf(false) }
     val pinLabel = if (row.pinned) R.string.quick_access_remove else R.string.quick_access_add
     Box {
-        IconButton(onClick = { expanded = true }) {
+        TactileIconButton(onClick = { expanded = true }) {
             Icon(
                 painterResource(R.drawable.ic_catalog_more),
                 stringResource(R.string.catalog_model_actions, row.name)

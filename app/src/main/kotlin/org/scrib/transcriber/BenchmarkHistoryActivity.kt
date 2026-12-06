@@ -20,10 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -116,14 +114,14 @@ private fun BenchmarkHistoryScreen(
                 fontWeight = FontWeight.Bold,
                 color = cs.onBackground
             )
-            IconButton(onClick = { showInfo = true }) {
+            TactileIconButton(onClick = { showInfo = true }) {
                 Icon(
                     painterResource(R.drawable.ic_info),
                     contentDescription = stringResource(R.string.benchmark_info),
                     tint = cs.primary
                 )
             }
-            IconButton(onClick = onDialog) {
+            TactileIconButton(onClick = onDialog) {
                 Icon(
                     painterResource(R.drawable.ic_fullscreen_exit),
                     contentDescription = stringResource(R.string.benchmark_dialog),
@@ -135,10 +133,10 @@ private fun BenchmarkHistoryScreen(
             Modifier.fillMaxWidth().padding(bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)
         ) {
-            TextButton(onClick = onExport, enabled = runs.isNotEmpty()) {
+            TactileTextButton(onClick = onExport, enabled = runs.isNotEmpty()) {
                 Text(stringResource(R.string.benchmark_export_json))
             }
-            TextButton(
+            TactileTextButton(
                 onClick = { showClearConfirmation = true },
                 enabled = runs.isNotEmpty()
             ) {
@@ -164,12 +162,12 @@ private fun BenchmarkHistoryScreen(
             title = { Text(stringResource(R.string.benchmark_clear_title)) },
             text = { Text(stringResource(R.string.benchmark_clear_message)) },
             dismissButton = {
-                TextButton(onClick = { showClearConfirmation = false }) {
+                TactileTextButton(onClick = { showClearConfirmation = false }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                TactileTextButton(onClick = {
                     if (onClear()) {
                         showClearConfirmation = false
                     }
@@ -223,7 +221,7 @@ private fun BenchmarkMetricsInfoDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TactileTextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.action_close))
             }
         }

@@ -15,13 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,7 +71,7 @@ class DictionaryActivity : ComponentActivity() {
                                 color = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.weight(1f)
                             )
-                            Switch(checked = enabled, onCheckedChange = { enabled = it })
+                            TactileSwitch(checked = enabled, onCheckedChange = { enabled = it })
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(
@@ -89,15 +86,15 @@ class DictionaryActivity : ComponentActivity() {
                         )
                         Spacer(Modifier.height(12.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { importLauncher.launch(arrayOf("text/plain")) }) {
+                            TactileTextButton(onClick = { importLauncher.launch(arrayOf("text/plain")) }) {
                                 Text(stringResource(R.string.dict_import))
                             }
                             Spacer(Modifier.width(4.dp))
-                            TextButton(onClick = { exportLauncher.launch(DICT_FILE_NAME) }) {
+                            TactileTextButton(onClick = { exportLauncher.launch(DICT_FILE_NAME) }) {
                                 Text(stringResource(R.string.dict_export))
                             }
                             Spacer(Modifier.weight(1f))
-                            Button(onClick = {
+                            TactileButton(onClick = {
                                 Dictionary.setEnabled(this@DictionaryActivity, enabled)
                                 Dictionary.setRules(this@DictionaryActivity, text)
                                 toast(getString(R.string.dict_saved))
