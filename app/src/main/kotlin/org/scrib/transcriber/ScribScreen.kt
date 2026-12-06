@@ -148,6 +148,8 @@ fun ScribScreen(
     onCancelRecording: () -> Unit,
     transcription: TranscribeUi?,
     onTranscribeFiles: (List<Pair<Uri, String?>>, AudioRange?) -> Unit,
+    externalFile: Uri?,
+    onExternalFileHandled: (Uri) -> Unit,
     onCancelTranscription: () -> Unit,
     onDismissTranscription: () -> Unit,
     onSaveTranscript: (Uri) -> Unit,
@@ -357,21 +359,31 @@ fun ScribScreen(
     recording?.let { r ->
         RecordingDialog(r, remoteHost = state.remoteHost, onStop = onStopRecording, onCancel = onCancelRecording)
     }
-    rangeTarget?.let { uri ->
+    val currentExternal = externalFile?.takeIf {
+        recording == null && transcription == null && !state.benchmarkBatch.running
+    }
+    (currentExternal ?: rangeTarget)?.let { uri ->
+        val isExternal = currentExternal != null
         val target = uri to remember(uri) { queryDisplayName(context, uri) }
-        RangeDialog(
-            uri = uri,
-            fileName = target.second,
-            onDismiss = { rangeTarget = null },
-            onTranscribeRange = { range ->
-                rangeTarget = null
-                onTranscribeFiles(listOf(target), range)
-            },
-            onTranscribeWhole = {
-                rangeTarget = null
-                onTranscribeFiles(listOf(target), null)
-            }
-        )
+        val close = {
+            if (isExternal) onExternalFileHandled(uri) else rangeTarget = null
+        }
+        androidx.compose.runtime.key(uri) {
+            RangeDialog(
+                uri = uri,
+                fileName = target.second,
+                canTranscribe = !isExternal || state.activeName != null,
+                onDismiss = close,
+                onTranscribeRange = { range ->
+                    close()
+                    onTranscribeFiles(listOf(target), range)
+                },
+                onTranscribeWhole = {
+                    close()
+                    onTranscribeFiles(listOf(target), null)
+                }
+            )
+        }
     }
     if (recording == null && transcription != null && !state.benchmarkBatch.running) {
         transcription?.let { t ->
@@ -1764,6 +1776,7 @@ private fun TranscribeFileButton(label: String, tag: String, onClick: () -> Unit
 private fun RangeDialog(
     uri: Uri,
     fileName: String?,
+    canTranscribe: Boolean,
     onDismiss: () -> Unit,
     onTranscribeRange: (AudioRange) -> Unit,
     onTranscribeWhole: () -> Unit
@@ -1819,6 +1832,13 @@ private fun RangeDialog(
                     Text(fileName, maxLines = 2, overflow = TextOverflow.Ellipsis, color = cs.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
                 }
+                if (!canTranscribe) {
+                    Text(
+                        stringResource(R.string.external_file_needs_model),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant
+                    )
+                }
                 if (probing) {
                     Text(
                         stringResource(R.string.range_probing),
@@ -1866,7 +1886,7 @@ private fun RangeDialog(
         },
         confirmButton = {
             TactileTextButton(
-                enabled = bounds.first < bounds.second,
+                enabled = canTranscribe && bounds.first < bounds.second,
                 onClick = { onTranscribeRange(AudioRange(bounds.first, bounds.second)) },
                 modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_range")
             ) {
@@ -1875,6 +1895,7 @@ private fun RangeDialog(
         },
         dismissButton = {
             TactileTextButton(
+                enabled = canTranscribe,
                 onClick = onTranscribeWhole,
                 modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_all")
             ) {

@@ -6,11 +6,13 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,14 +28,16 @@ class MainActivity : ComponentActivity() {
     private val sharedVm: ScribViewModel by viewModels()
 
     private var pendingMicrophone = false
+    private var pendingExternalFile by mutableStateOf<Uri?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Only on the first creation: a recreation (rotation) must not restart the work.
         if (savedInstanceState == null) {
-            maybeTranscribeShared(intent)
-            takeMicrophoneRequest(intent)
-            takeOpenTabRequest(intent)
+            handleIncomingIntent(intent)
+        } else {
+            pendingExternalFile = savedInstanceState.getString(STATE_EXTERNAL_FILE)?.let(Uri::parse)
+                ?.takeIf(::hasExternalReadGrant)
         }
         setContent {
             ScribTheme {
@@ -52,6 +56,10 @@ class MainActivity : ComponentActivity() {
                 val recording by vm.recording.collectAsState()
                 val transcription by vm.transcription.collectAsState()
                 var showAbout by rememberSaveable { mutableStateOf(false) }
+                val externalFile = pendingExternalFile
+                LaunchedEffect(externalFile) {
+                    if (externalFile != null) showAbout = false
+                }
                 if (showAbout) {
                     BackHandler { showAbout = false }
                     AboutScreen(onBack = { showAbout = false })
@@ -87,6 +95,10 @@ class MainActivity : ComponentActivity() {
                         onCancelRecording = vm::cancelRecording,
                         transcription = transcription,
                         onTranscribeFiles = vm::transcribeFiles,
+                        externalFile = externalFile,
+                        onExternalFileHandled = { handled ->
+                            if (pendingExternalFile == handled) pendingExternalFile = null
+                        },
                         onCancelTranscription = vm::cancelTranscription,
                         onDismissTranscription = vm::dismissTranscription,
                         onSaveTranscript = vm::saveTranscript,
@@ -109,9 +121,31 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingExternalFile?.let { outState.putString(STATE_EXTERNAL_FILE, it.toString()) }
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_VIEW) {
+            val uri = intent.data ?: return
+            if (!supportsExternalFile(uri.scheme, intent.type) || !hasExternalReadGrant(uri)) return
+            pendingExternalFile = uri
+            return
+        }
         maybeTranscribeShared(intent)
         takeMicrophoneRequest(intent)
         takeOpenTabRequest(intent)
+    }
+
+    private fun hasExternalReadGrant(uri: Uri): Boolean {
+        if (uri.scheme != "content" || uri.authority.isNullOrBlank()) return false
+        return checkUriPermission(
+            uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION
+        ) == PackageManager.PERMISSION_GRANTED
     }
 
     // Asked for here rather than where the intent arrives: a request made while the activity is
@@ -181,6 +215,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val STATE_EXTERNAL_FILE = "scrib.externalFile"
         const val EXTRA_REQUEST_MICROPHONE = "org.scrib.transcriber.REQUEST_MICROPHONE"
         const val EXTRA_OPEN_TAB = "org.scrib.transcriber.OPEN_TAB"
     }
