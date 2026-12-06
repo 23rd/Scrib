@@ -1,0 +1,3 @@
+• Scrib-Tastatur: Material You, einstellbare Höhe, schnelleres Löschen, ganze Wörter löschen und die Tastatur nach dem Stopp offen lassen.
+• Tabs per Drag-and-drop sortieren. Audio und Video vorab abspielen und zuschneiden, auch beim Öffnen aus Android.
+• Scrib Max: optionale lokale GTCRN-Rauschunterdrückung und WAV-Export.

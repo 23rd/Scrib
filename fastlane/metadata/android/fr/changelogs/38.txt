@@ -1,0 +1,3 @@
+• Clavier Scrib : Material You, hauteur réglable, effacement accéléré ou par mots, et option pour garder le clavier ouvert après l’arrêt.
+• Réorganisez les onglets par glisser-déposer. Prévisualisez et découpez les fichiers audio ou vidéo, même ouverts depuis Android.
+• Scrib Max : réduction de bruit locale facultative avec GTCRN et export WAV.

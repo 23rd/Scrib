@@ -1,3 +1,8 @@
+# 0.38
+• Teclado Scrib: Material You, altura ajustable, borrado más rápido o por palabras y opción de mantenerlo abierto al detener la grabación.
+• Arrastra para reordenar las pestañas. Previsualiza y recorta audio o vídeo, incluso al abrir archivos desde Android.
+• Scrib Max: reducción de ruido local opcional con GTCRN y exportación a WAV.
+
 # 0.37
 • Se añadieron colores opcionales de Material You a partir de Android 12.
 • Grabación en segundo plano y transcripción en directo con modelos locales.

@@ -1,3 +1,8 @@
+# 0.38
+• Klawiatura Scrib: Material You, regulowana wysokość, szybsze kasowanie lub usuwanie całych słów i możliwość pozostawienia klawiatury otwartej po zatrzymaniu.
+• Przeciągaj karty, aby zmieniać kolejność. Przeglądaj i przycinaj audio lub wideo, także po otwarciu z Androida.
+• Scrib Max: opcjonalna lokalna redukcja szumów GTCRN i eksport WAV.
+
 # 0.37
 • Dodano opcjonalne kolory Material You od Androida 12.
 • Dodano nagrywanie w tle i transkrypcję na żywo przy użyciu lokalnych modeli.

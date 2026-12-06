@@ -1,0 +1,3 @@
+• Scrib-toetsenbord: Material You, instelbare hoogte, sneller wissen of hele woorden wissen en het toetsenbord openhouden na Stop.
+• Sleep om tabs te ordenen. Bekijk en knip audio of video, ook bij openen vanuit Android.
+• Scrib Max: optionele lokale ruisonderdrukking met GTCRN en WAV-export.

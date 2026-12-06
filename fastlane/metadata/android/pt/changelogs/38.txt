@@ -1,0 +1,3 @@
+• Teclado Scrib: Material You, altura ajustável, eliminação mais rápida ou por palavras e opção de manter o teclado aberto após parar.
+• Arraste para reordenar os separadores. Pré-visualize e corte áudio ou vídeo, mesmo ao abrir ficheiros no Android.
+• Scrib Max: redução de ruído local opcional com GTCRN e exportação WAV.

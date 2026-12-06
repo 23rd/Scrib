@@ -1,3 +1,8 @@
+# 0.38
+• Scrib Keyboard supports Material You, adjustable height, faster Backspace, deleting whole words, and staying open after Stop.
+• Drag to reorder dock tabs. Preview and trim audio or video, including files opened from Android.
+• Scrib Max: optional local GTCRN noise reduction and clean WAV export.
+
 # 0.37
 • Added optional Material You colors on Android 12 and newer.
 • Added background recording and live transcription with on-device models.

@@ -1,3 +1,8 @@
+# 0.38
+• Tastiera Scrib: Material You, altezza regolabile, cancellazione più rapida o per parole e possibilità di lasciare la tastiera aperta dopo l’arresto.
+• Trascina le schede per riordinarle. Visualizza in anteprima e ritaglia audio e video, anche se aperti da Android.
+• Scrib Max: riduzione del rumore locale opzionale con GTCRN ed esportazione WAV.
+
 # 0.37
 • Aggiunti i colori Material You opzionali da Android 12.
 • Registrazione in background e trascrizione in tempo reale con modelli locali.

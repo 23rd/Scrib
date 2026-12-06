@@ -1,3 +1,8 @@
+# 0.38
+• Scrib klavyesi: Material You, ayarlanabilir yükseklik, daha hızlı silme veya sözcük silme ve durdurduktan sonra klavyeyi açık tutma seçeneği.
+• Sekmeleri sürükleyerek sıralayın. Android’den açılanlar dâhil ses ve video dosyalarını önizleyin ve kırpın.
+• Scrib Max: isteğe bağlı yerel GTCRN gürültü azaltma ve WAV dışa aktarımı.
+
 # 0.37
 • Android 12 ve üzeri için isteğe bağlı Material You renkleri eklendi.
 • Yerel modellerle arka planda kayıt ve canlı yazıya dökme eklendi.
