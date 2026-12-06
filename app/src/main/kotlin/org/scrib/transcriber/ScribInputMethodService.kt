@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
@@ -561,7 +562,7 @@ class ScribInputMethodService : InputMethodService() {
         model.setTextColor(quietColor)
         model.alpha = 0.75f
         model.isClickable = false
-        model.setOnClickListener { toggleModels() }
+        model.setOnClickListener { it.keyTap(); toggleModels() }
         addView(model, LayoutParams(LayoutParams.MATCH_PARENT, dp(32)).apply {
             topMargin = dp(2)
         })
@@ -586,15 +587,15 @@ class ScribInputMethodService : InputMethodService() {
 
         keyboard.glyph = RoundKey.Glyph.Keyboard
         keyboard.contentDescription = context.getString(R.string.ime_keyboard)
-        keyboard.setOnClickListener { onKeyboard() }
+        keyboard.setOnClickListener { it.keyTap(); onKeyboard() }
 
         backspace.glyph = RoundKey.Glyph.Backspace
         backspace.contentDescription = context.getString(R.string.ime_backspace)
-        backspace.setOnClickListener { onBackspace() }
+        backspace.setOnClickListener { it.keyTap(); onBackspace() }
         backspace.onRepeat = { onBackspace() }
 
         record.glyph = RoundKey.Glyph.Mic
-        record.setOnClickListener { onRecord() }
+        record.setOnClickListener { it.keyTap(); onRecord() }
 
         layoutKeys.orientation = HORIZONTAL
         layoutKeys.gravity = Gravity.CENTER
@@ -702,6 +703,7 @@ class ScribInputMethodService : InputMethodService() {
         }
         pill.contentDescription = choice.name
         pill.setOnClickListener {
+            it.keyTap()
             closeModels()
             onModel(choice.key)
         }
@@ -777,7 +779,7 @@ class ScribInputMethodService : InputMethodService() {
             setStroke(dp(1), color(R.color.ime_outline))
         }
         pill.contentDescription = label
-        pill.setOnClickListener { onCustomKey(snippet) }
+        pill.setOnClickListener { it.keyTap(); onCustomKey(snippet) }
         return pill
     }
 
@@ -798,7 +800,7 @@ class ScribInputMethodService : InputMethodService() {
                 val key = RoundKey(context, palette, filled = false)
                 key.label = target.shortLabel
                 key.contentDescription = target.label + " · " + target.imeLabel
-                key.setOnClickListener { onKeyboardLayout(target) }
+                key.setOnClickListener { it.keyTap(); onKeyboardLayout(target) }
                 layoutKeys.addView(key, LayoutParams(dp(58), dp(46)))
             }
             controlRow.addView(
@@ -856,6 +858,10 @@ class ScribInputMethodService : InputMethodService() {
             view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, basePadding + bottom)
             insets
         }
+    }
+
+    private fun View.keyTap() {
+        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
     }
 
     private fun color(id: Int): Int = palette.color(context, id)
