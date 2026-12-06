@@ -160,6 +160,9 @@ android {
             kotlin.srcDirs += 'src/debug/kotlin'
         }
         test {
+            if (local) {
+                kotlin.srcDirs += 'src/local/test/kotlin'
+            }
             if (max || remote) {
                 kotlin.srcDirs += 'src/endpoint/test/kotlin'
             }
