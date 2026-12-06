@@ -1326,7 +1326,6 @@ private fun ServiceCard(
 private fun BottomBar(selected: ScribTab, onSelect: (ScribTab) -> Unit) {
     val cs = MaterialTheme.colorScheme
     Column {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(cs.outlineVariant))
         Surface(color = cs.surfaceContainer) {
             Row(Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp)) {
                 ScribTab.entries.forEach { t ->
