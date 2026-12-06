@@ -323,6 +323,14 @@
     <string name="external_file_needs_model">Choose a transcription model in Scrib before processing this file.</string>
     <string name="file_denoise">Reduce background noise (GTCRN)</string>
     <string name="file_denoise_default">Reduce noise by default</string>
+    <string name="denoise_clean_audio">Clean audio</string>
+    <string name="denoise_clean_range">Clean selected range</string>
+    <string name="denoise_clean_whole">Clean entire audio track</string>
+    <string name="denoise_export_format">Save a cleaned WAV from an audio file or the audio track of a video. No transcription.</string>
+    <string name="denoise_export_working">Cleaning audio…</string>
+    <string name="denoise_export_success">Cleaned audio saved</string>
+    <string name="denoise_export_cancelled">Audio cleaning canceled</string>
+    <string name="denoise_export_failed">Could not save cleaned audio</string>
     <string name="denoise_custom_active">Custom GTCRN model</string>
     <string name="denoise_builtin_active">Built-in GTCRN model</string>
     <string name="denoise_import_description">Import an ONNX model with the same export layout as the built-in GTCRN. Only its floating-point weights can differ.</string>

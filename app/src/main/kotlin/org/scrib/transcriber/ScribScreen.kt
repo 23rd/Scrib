@@ -95,7 +95,9 @@ import java.util.Collections
 import java.util.Date
 import java.util.Locale
 import kotlin.math.sqrt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal data class Actions(
@@ -215,6 +217,65 @@ fun ScribScreen(
     }
     // Already granted, and the contract answers without showing anything; a refusal is reported by
     // the recording attempt itself.
+    val exportScope = androidx.compose.runtime.rememberCoroutineScope()
+    var denoiseUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var pendingSource by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var pendingStart by rememberSaveable { mutableStateOf<Long?>(null) }
+    var pendingEnd by rememberSaveable { mutableStateOf<Long?>(null) }
+    var exportToken by remember { mutableStateOf<CancellationToken?>(null) }
+    var exportCancelling by remember { mutableStateOf(false) }
+    var exportResult by rememberSaveable { mutableStateOf<Int?>(null) }
+    val currentToken by androidx.compose.runtime.rememberUpdatedState(exportToken)
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { currentToken?.cancel() }
+    }
+    val denoisePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        denoiseUri = uri
+    }
+    val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("audio/wav")) { output ->
+        val source = pendingSource
+        val start = pendingStart
+        val end = pendingEnd
+        pendingSource = null
+        pendingStart = null
+        pendingEnd = null
+        if (source != null && output != null && exportToken == null) {
+            val token = CancellationToken()
+            val range = if (start != null && end != null) AudioRange(start, end) else null
+            exportCancelling = false
+            exportToken = token
+            exportScope.launch {
+                try {
+                    withContext(Dispatchers.IO) { DenoiseExport.save(context, source, output, range, token) }
+                    exportResult = R.string.denoise_export_success
+                } catch (_: CancelledException) {
+                    exportResult = R.string.denoise_export_cancelled
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    exportResult = R.string.denoise_export_failed
+                } finally {
+                    exportToken = null
+                }
+            }
+        }
+    }
+    fun requestCleanAudio(uri: Uri, fileName: String?, range: AudioRange?) {
+        if (pendingSource != null || exportToken != null) return
+        val stem = fileName?.substringBeforeLast('.')?.replace('/', '_')?.take(100)?.takeIf { it.isNotBlank() }
+            ?: "audio"
+        pendingSource = uri
+        pendingStart = range?.startMs
+        pendingEnd = range?.endMs
+        try {
+            exportPicker.launch("$stem-clean.wav")
+        } catch (_: android.content.ActivityNotFoundException) {
+            pendingSource = null
+            pendingStart = null
+            pendingEnd = null
+            exportResult = R.string.denoise_export_failed
+        }
+    }
     val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         onStartRecording()
     }
@@ -271,7 +332,10 @@ fun ScribScreen(
                 ScribTab.File -> FileTab(
                     state, actions,
                     onOpenTab = { tab = it },
-                    onPick = { audioPicker.launch(arrayOf("audio/*", "video/*")) }
+                    onPick = { audioPicker.launch(arrayOf("audio/*", "video/*")) },
+                    onClean = if (sherpaPlugin != null && exportToken == null) {
+                        { denoisePicker.launch(arrayOf("audio/*", "video/*")) }
+                    } else null
                 )
                 ScribTab.Keyboard -> KeyboardTab(state.keyboardLayouts, onConfigureKeyboardLayouts)
                 ScribTab.Settings -> SettingsTab(
@@ -369,8 +433,46 @@ fun ScribScreen(
     recording?.let { r ->
         RecordingDialog(r, remoteHost = state.remoteHost, onStop = onStopRecording, onCancel = onCancelRecording)
     }
+    denoiseUri?.takeIf { pendingSource == null && exportToken == null }?.let { uri ->
+        val name = remember(uri) { queryDisplayName(context, uri) }
+        val clean: (AudioRange?) -> Unit = { range ->
+            denoiseUri = null
+            requestCleanAudio(uri, name, range)
+        }
+        androidx.compose.runtime.key(uri) {
+            RangeDialog(
+                uri = uri, fileName = name, canTranscribe = true, canDenoise = false,
+                denoiseByDefault = false, cleanOnly = true,
+                onDismiss = { denoiseUri = null },
+                onTranscribeRange = { range, _ -> clean(range) },
+                onTranscribeWhole = { clean(null) }
+            )
+        }
+    }
+    exportToken?.let { token ->
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.denoise_export_working)) },
+            text = { LinearProgressIndicator(Modifier.fillMaxWidth()) },
+            confirmButton = {
+                TactileTextButton(enabled = !exportCancelling, onClick = { exportCancelling = true; token.cancel() }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            }
+        )
+    }
+    exportResult?.let { message ->
+        AlertDialog(
+            onDismissRequest = { exportResult = null },
+            title = { Text(stringResource(message)) },
+            confirmButton = {
+                TactileTextButton(onClick = { exportResult = null }) { Text(stringResource(android.R.string.ok)) }
+            }
+        )
+    }
     val currentExternal = externalFile?.takeIf {
-        recording == null && transcription == null && !state.benchmarkBatch.running
+        denoiseUri == null && pendingSource == null && exportToken == null && exportResult == null &&
+            recording == null && transcription == null && !state.benchmarkBatch.running
     }
     (currentExternal ?: rangeTarget)?.let { uri ->
         val isExternal = currentExternal != null
@@ -700,9 +802,10 @@ private fun FileTab(
     state: ScribUiState,
     actions: Actions,
     onOpenTab: (ScribTab) -> Unit,
-    onPick: () -> Unit
+    onPick: () -> Unit,
+    onClean: (() -> Unit)?
 ) {
-    if (state.firstRun) {
+    if (state.firstRun && onClean == null) {
         SingleCardColumn { NudgeCard(state, actions, onOpenSettings = { onOpenTab(ScribTab.Settings) }) }
         return
     }
@@ -712,12 +815,26 @@ private fun FileTab(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        TranscribeFileButton(stringResource(R.string.transcribe_audio_file), "scrib/transcribe/pick_file", onPick)
+        if (state.firstRun) {
+            NudgeCard(state, actions, onOpenSettings = { onOpenTab(ScribTab.Settings) })
+        } else {
+            TranscribeFileButton(stringResource(R.string.transcribe_audio_file), "scrib/transcribe/pick_file", onPick)
+        }
         Text(
             stringResource(R.string.transcribe_background_hint),
             fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant,
             lineHeight = 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
+        if (onClean != null) {
+            Spacer(Modifier.height(18.dp))
+            TranscribeFileButton(stringResource(R.string.denoise_clean_audio), "scrib/denoise/pick_file", onClean)
+            Text(
+                stringResource(R.string.denoise_export_format),
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
     }
 }
 
@@ -1805,6 +1922,7 @@ private fun RangeDialog(
     canTranscribe: Boolean,
     canDenoise: Boolean,
     denoiseByDefault: Boolean,
+    cleanOnly: Boolean = false,
     onDismiss: () -> Unit,
     onTranscribeRange: (AudioRange, Boolean) -> Unit,
     onTranscribeWhole: (Boolean) -> Unit
@@ -1854,12 +1972,19 @@ private fun RangeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.transcribe_audio_file)) },
+        title = { Text(stringResource(if (cleanOnly) R.string.denoise_clean_audio else R.string.transcribe_audio_file)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (!fileName.isNullOrBlank()) {
                     Text(fileName, maxLines = 2, overflow = TextOverflow.Ellipsis, color = cs.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
+                }
+                if (cleanOnly) {
+                    Text(
+                        stringResource(R.string.denoise_export_format),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant
+                    )
                 }
                 if (!canTranscribe) {
                     Text(
@@ -1934,7 +2059,7 @@ private fun RangeDialog(
                 onClick = { onTranscribeRange(AudioRange(bounds.first, bounds.second), canDenoise && denoise) },
                 modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_range")
             ) {
-                Text(stringResource(R.string.range_transcribe_button))
+                Text(stringResource(if (cleanOnly) R.string.denoise_clean_range else R.string.range_transcribe_button))
             }
         },
         dismissButton = {
@@ -1943,7 +2068,7 @@ private fun RangeDialog(
                 onClick = { onTranscribeWhole(canDenoise && denoise) },
                 modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_all")
             ) {
-                Text(stringResource(R.string.range_whole_button))
+                Text(stringResource(if (cleanOnly) R.string.denoise_clean_whole else R.string.range_whole_button))
             }
         }
     )
