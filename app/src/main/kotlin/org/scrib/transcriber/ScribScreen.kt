@@ -1813,7 +1813,7 @@ private fun RangeDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.transcribe_audio_file)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (!fileName.isNullOrBlank()) {
                     Text(fileName, maxLines = 2, overflow = TextOverflow.Ellipsis, color = cs.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
@@ -1836,6 +1836,9 @@ private fun RangeDialog(
                         modifier = Modifier.fillMaxWidth().testTag("scrib/range/slider")
                     )
                     Spacer(Modifier.height(10.dp))
+                }
+                if (!probing) {
+                    FileAudioPreview(uri, bounds, durationMs != null)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(

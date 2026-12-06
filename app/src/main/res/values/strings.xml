@@ -315,4 +315,8 @@
     <string name="run_stats_elapsed">%1$s · %2$s</string>
     <string name="run_stats_multiplier">%1$.2f×</string>
     <string name="run_stats_millis">%1$d ms</string>
+    <string name="preview_play">Play preview</string>
+    <string name="preview_pause">Pause preview</string>
+    <string name="preview_seek">Preview position</string>
+    <string name="preview_unavailable">Audio preview not available for this file.</string>
 </resources>
