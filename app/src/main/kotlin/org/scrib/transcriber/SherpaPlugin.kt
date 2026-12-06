@@ -11,6 +11,9 @@ interface SherpaPlugin {
     fun engine(context: Context): TranscriptionEngine
     fun openDenoiser(context: Context): PcmDenoiser
 
+    @Composable
+    fun DenoiseModelSettings()
+
     fun hasActiveModel(context: Context): Boolean
 
     fun displayName(context: Context): String?

@@ -7,12 +7,15 @@ import com.k2fsa.sherpa.onnx.OfflineSpeechDenoiserModelConfig
 import com.k2fsa.sherpa.onnx.OnlineSpeechDenoiser
 import com.k2fsa.sherpa.onnx.OnlineSpeechDenoiserConfig
 
-internal class SherpaFileDenoiser(assets: AssetManager) : PcmDenoiser {
+internal class SherpaFileDenoiser(
+    assets: AssetManager?,
+    model: String = SherpaDenoiseModel.ASSET
+) : PcmDenoiser {
     private val denoiser = OnlineSpeechDenoiser(
         assetManager = assets,
         config = OnlineSpeechDenoiserConfig(
             model = OfflineSpeechDenoiserModelConfig(
-                gtcrn = OfflineSpeechDenoiserGtcrnModelConfig(model = "gtcrn_simple.onnx"),
+                gtcrn = OfflineSpeechDenoiserGtcrnModelConfig(model = model),
                 numThreads = 1,
                 provider = "cpu"
             )

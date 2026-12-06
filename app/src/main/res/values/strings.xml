@@ -323,5 +323,11 @@
     <string name="external_file_needs_model">Choose a transcription model in Scrib before processing this file.</string>
     <string name="file_denoise">Reduce background noise (GTCRN)</string>
     <string name="file_denoise_default">Reduce noise by default</string>
+    <string name="denoise_custom_active">Custom GTCRN model</string>
+    <string name="denoise_builtin_active">Built-in GTCRN model</string>
+    <string name="denoise_import_description">Import an ONNX model with the same export layout as the built-in GTCRN. Only its floating-point weights can differ.</string>
+    <string name="denoise_import_model">Import GTCRN model</string>
+    <string name="denoise_model_change_failed">Could not change the model. The previous model is still active.</string>
+    <string name="denoise_reset_model">Use built-in model</string>
     <string name="file_denoise_default_sub">Preselect noise reduction when opening one audio or video file for local transcription.</string>
 </resources>

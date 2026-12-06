@@ -731,8 +731,14 @@ object SherpaModel {
         else -> false
     }
 
-    private suspend fun validateInProbeProcess(context: Context, dir: File, info: SherpaModelInfo) {
-        withTimeout(600_000L) {
+    private suspend fun validateInProbeProcess(context: Context, dir: File, info: SherpaModelInfo) =
+        validateInProbeProcess(context, probeBundle(dir.absolutePath, info), 600_000L)
+
+    internal suspend fun validateDenoiser(context: Context, file: File) =
+        validateInProbeProcess(context, Bundle().apply { putString("denoiser", file.absolutePath) }, 30_000L)
+
+    private suspend fun validateInProbeProcess(context: Context, payload: Bundle, timeout: Long) {
+        withTimeout(timeout) {
             suspendCancellableCoroutine<Unit> { continuation ->
                 val completed = AtomicBoolean(false)
                 var bound = false
@@ -777,7 +783,7 @@ object SherpaModel {
                     override fun handleMessage(message: Message) {
                         when (message.what) {
                             2 -> succeed()
-                            3 -> fail(message.obj?.toString() ?: "Sherpa validation failed")
+                            3 -> fail(message.data.getString("error") ?: "Sherpa validation failed")
                         }
                     }
                 })
@@ -793,7 +799,7 @@ object SherpaModel {
                         val request = Message.obtain().apply {
                             what = 1
                             replyTo = clientMessenger
-                            data = probeBundle(dir.absolutePath, info)
+                            data = payload
                         }
                         try {
                             Messenger(service).send(request)
@@ -1007,6 +1013,12 @@ class SherpaValidationService : Service() {
             result.what = 2
             try {
                 val data = requireNotNull(message.data)
+                val denoiser = data.getString("denoiser")
+                if (denoiser != null) {
+                    SherpaDenoiseModel.test(File(denoiser))
+                    runCatching { reply?.send(result) }
+                    return
+                }
                 val roles = requireNotNull(data.getStringArray("roles"))
                 val names = requireNotNull(data.getStringArray("fileNames"))
                 val info = SherpaModelInfo(
@@ -1020,11 +1032,11 @@ class SherpaValidationService : Service() {
                 val error = SherpaModel.runNativeProbe(File(data.getString("dir").orEmpty()), info)
                 if (error != null) {
                     result.what = 3
-                    result.obj = error
+                    result.data = Bundle().apply { putString("error", error) }
                 }
             } catch (e: Throwable) {
                 result.what = 3
-                result.obj = e.message ?: "Sherpa validation failed"
+                result.data = Bundle().apply { putString("error", e.message) }
             }
             runCatching { reply?.send(result) }
         }

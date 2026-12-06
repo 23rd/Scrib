@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -79,7 +80,61 @@ class SherpaPluginImpl : SherpaPlugin {
     override fun engine(context: Context): TranscriptionEngine =
         SherpaTranscriptionEngine.getInstance(context.applicationContext)
 
-    override fun openDenoiser(context: Context): PcmDenoiser = SherpaFileDenoiser(context.assets)
+    override fun openDenoiser(context: Context): PcmDenoiser = SherpaDenoiseModel.open(context)
+
+    @Composable
+    override fun DenoiseModelSettings() {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        var custom by remember { mutableStateOf(SherpaDenoiseModel.isCustom(context)) }
+        var importing by remember { mutableStateOf(false) }
+        var failed by remember { mutableStateOf(false) }
+        val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null && !importing) {
+                importing = true
+                failed = false
+                scope.launch {
+                    try {
+                        SherpaDenoiseModel.import(context, uri)
+                        custom = true
+                    } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                        failed = true
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        failed = true
+                    } finally {
+                        importing = false
+                    }
+                }
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+            Text(stringResource(if (custom) R.string.denoise_custom_active else R.string.denoise_builtin_active))
+            Text(
+                stringResource(R.string.denoise_import_description),
+                style = MaterialTheme.typography.bodySmall
+            )
+            TextButton(enabled = !importing, onClick = { picker.launch(arrayOf("*/*")) }) {
+                Text(stringResource(R.string.denoise_import_model))
+            }
+            if (importing) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (failed) Text(
+                stringResource(R.string.denoise_model_change_failed),
+                color = MaterialTheme.colorScheme.error
+            )
+            if (custom) TextButton(enabled = !importing, onClick = {
+                if (SherpaDenoiseModel.reset(context)) {
+                    custom = false
+                    failed = false
+                } else {
+                    failed = true
+                }
+            }) {
+                Text(stringResource(R.string.denoise_reset_model))
+            }
+        }
+    }
 
     override fun hasActiveModel(context: Context): Boolean {
         val app = context.applicationContext

@@ -1171,6 +1171,7 @@ private fun SettingsTab(
                         glyph = "≋"
                     )
                 }
+                item { sherpaPlugin.DenoiseModelSettings() }
             }
         }
         if (BuildConfig.LOCAL_MODELS) {
