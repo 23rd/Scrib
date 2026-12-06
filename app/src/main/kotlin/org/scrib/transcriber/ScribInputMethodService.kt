@@ -84,7 +84,7 @@ class ScribInputMethodService : InputMethodService() {
         fresh.onRecord = { act() }
         fresh.onKeyboard = { leave() }
         fresh.onKeyboardLayout = { target -> leave(target) }
-        fresh.onBackspace = { sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL) }
+        fresh.onBackspace = { deletePrevious() }
         fresh.onCustomKey = { snippet -> insertCustom(snippet) }
         fresh.onModel = { key -> selectModel(key) }
         view = fresh
@@ -404,6 +404,20 @@ class ScribInputMethodService : InputMethodService() {
 
     // A custom key inserts exactly what the user put there — no spacing, no tracking: it is
     // typing, not dictation, and the next progress delta still follows the last dictated text.
+    private fun deletePrevious() {
+        val editor = currentInputEditorInfo
+        val connection = currentInputConnection
+        if (ModelManager.keyboardDeleteWords(this) && connection != null &&
+            KeyboardAutoListenPolicy.allowsEditor(editor?.inputType, editor?.imeOptions ?: 0, true) &&
+            connection.getSelectedText(0).isNullOrEmpty()
+        ) {
+            val before = connection.getTextBeforeCursor(KeyboardDeletion.CONTEXT_LIMIT, 0)
+            val length = KeyboardDeletion.previousUnitLength(before)
+            if (length > 0 && connection.deleteSurroundingText(length, 0)) return
+        }
+        sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+    }
+
     private fun insertCustom(snippet: String) {
         if (snippet.isEmpty()) {
             return

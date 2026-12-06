@@ -348,6 +348,14 @@ object ModelManager {
             .putBoolean(KEY_KEYBOARD_STATS, enabled).apply()
     }
 
+    fun keyboardDeleteWords(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("keyboardDeleteWords", false)
+
+    fun setKeyboardDeleteWords(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("keyboardDeleteWords", enabled).apply()
+    }
+
     fun keyboardKeepOpen(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_KEYBOARD_KEEP_OPEN, false)
 

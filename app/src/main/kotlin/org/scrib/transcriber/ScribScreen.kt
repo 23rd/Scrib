@@ -139,6 +139,7 @@ fun ScribScreen(
     onKeyboardStats: (Boolean) -> Unit,
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
+    onKeyboardDeleteWords: (Boolean) -> Unit,
     onConfigureKeyboardLayouts: (Boolean, List<String>, List<String>) -> Unit,
     onImportSherpa: (String, String, List<String>?, Map<String, Uri>, (Throwable?) -> Unit) -> Unit,
     sherpaPlugin: SherpaPlugin?,
@@ -303,6 +304,7 @@ fun ScribScreen(
                     onKeyboardStats = onKeyboardStats,
                     onKeyboardAutoListen = onKeyboardAutoListen,
                     onKeyboardKeepOpen = onKeyboardKeepOpen,
+                    onKeyboardDeleteWords = onKeyboardDeleteWords,
                     onOpenDictionary = { openDictionary(context) },
                     onOpenBenchmarks = {
                         if (BenchmarkStore.isFullscreen(context)) {
@@ -997,6 +999,7 @@ private fun SettingsTab(
     onKeyboardStats: (Boolean) -> Unit,
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
+    onKeyboardDeleteWords: (Boolean) -> Unit,
     onOpenDictionary: () -> Unit,
     onOpenBenchmarks: () -> Unit,
     onOpenChangelog: () -> Unit,
@@ -1134,6 +1137,10 @@ private fun SettingsTab(
             item {
                 KeyboardToggleEntry(state.keyboardKeepOpen, onKeyboardKeepOpen,
                     R.string.keyboard_keep_open_title, R.string.keyboard_keep_open_sub)
+            }
+            item {
+                KeyboardToggleEntry(state.keyboardDeleteWords, onKeyboardDeleteWords,
+                    R.string.keyboard_delete_words_title, R.string.keyboard_delete_words_sub)
             }
         }
         item { LiveStatsEntry(state.liveStats, onLiveStats) }
