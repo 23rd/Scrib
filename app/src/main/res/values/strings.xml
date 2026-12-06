@@ -25,6 +25,8 @@
     <string name="nav_transcribe">Transcribe</string>
     <string name="nav_keyboard">Keyboard</string>
     <string name="nav_settings">Settings</string>
+    <string name="keyboard_keep_open_title">Keep Scrib keyboard open</string>
+    <string name="keyboard_keep_open_sub">Stopping finishes transcription without switching back to the previous keyboard.</string>
     <string name="keyboard_auto_listen_title">Listen when keyboard opens</string>
     <string name="keyboard_auto_listen_sub">Starts recording in regular text fields when a local model is active.</string>
     <string name="file_entry_sub">Pick an audio or video file and transcribe it</string>

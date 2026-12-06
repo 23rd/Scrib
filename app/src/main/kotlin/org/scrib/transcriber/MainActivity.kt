@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
                         onLiveStats = vm::setLiveStats,
                         onKeyboardStats = vm::setKeyboardStats,
                         onKeyboardAutoListen = vm::setKeyboardAutoListen,
+                        onKeyboardKeepOpen = vm::setKeyboardKeepOpen,
                         onConfigureKeyboardLayouts = vm::setKeyboardLayouts,
                         onImportSherpa = vm::importSherpa,
                         sherpaPlugin = SherpaPlugins.plugin,

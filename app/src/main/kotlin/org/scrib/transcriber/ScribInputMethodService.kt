@@ -297,7 +297,7 @@ class ScribInputMethodService : InputMethodService() {
         reset()
         notice = message
         render()
-        if (complete) {
+        if (complete && !ModelManager.keyboardKeepOpen(this)) {
             keyboard()
         }
     }

@@ -19,6 +19,7 @@ object ModelManager {
     private const val KEY_LANGUAGE = "language"
     private const val KEY_PINNED = "pinnedModels"
     private const val KEY_KEYBOARD_STATS = "keyboardStats"
+    private const val KEY_KEYBOARD_KEEP_OPEN = "keyboardKeepOpen"
     private const val KEY_KEYBOARD_AUTO_LISTEN = "keyboardAutoListen"
     private const val KEY_KB_SESSIONS = "kbSessions"
     private const val KEY_KB_WORDS = "kbWords"
@@ -345,6 +346,14 @@ object ModelManager {
     fun setKeyboardStats(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_KEYBOARD_STATS, enabled).apply()
+    }
+
+    fun keyboardKeepOpen(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_KEYBOARD_KEEP_OPEN, false)
+
+    fun setKeyboardKeepOpen(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_KEYBOARD_KEEP_OPEN, enabled).apply()
     }
 
     fun keyboardAutoListen(context: Context): Boolean =

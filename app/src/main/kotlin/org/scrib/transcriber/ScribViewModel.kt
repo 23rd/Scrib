@@ -55,6 +55,7 @@ data class ScribUiState(
     val liveStats: Boolean,
     val keyboardStats: Boolean,
     val keyboardAutoListen: Boolean,
+    val keyboardKeepOpen: Boolean,
     val keyboardUsage: ModelManager.KeyboardUsage,
     val keyboardLayouts: KeyboardLayoutSettings,
     // Progress of the one-off VAD model download, or -1 when nothing is being fetched.
@@ -210,6 +211,7 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
             liveStats = ModelManager.liveStats(ctx),
             keyboardStats = ModelManager.keyboardStats(ctx),
             keyboardAutoListen = ModelManager.keyboardAutoListen(ctx),
+            keyboardKeepOpen = ModelManager.keyboardKeepOpen(ctx),
             keyboardUsage = ModelManager.keyboardUsage(ctx),
             keyboardLayouts = keyboardLayouts ?: KeyboardLayouts.settings(ctx).also { keyboardLayouts = it },
             dictionaryEnabled = Dictionary.isEnabled(ctx),
@@ -309,6 +311,12 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
     fun setKeyboardStats(enabled: Boolean) {
         if (BenchmarkBatchGate.isActive) return
         ModelManager.setKeyboardStats(ctx, enabled)
+        push()
+    }
+
+    fun setKeyboardKeepOpen(enabled: Boolean) {
+        if (BenchmarkBatchGate.isActive) return
+        ModelManager.setKeyboardKeepOpen(ctx, enabled)
         push()
     }
 

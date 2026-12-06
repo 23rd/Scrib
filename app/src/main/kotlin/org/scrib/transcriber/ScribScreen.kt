@@ -138,6 +138,7 @@ fun ScribScreen(
     onLiveStats: (Boolean) -> Unit,
     onKeyboardStats: (Boolean) -> Unit,
     onKeyboardAutoListen: (Boolean) -> Unit,
+    onKeyboardKeepOpen: (Boolean) -> Unit,
     onConfigureKeyboardLayouts: (Boolean, List<String>, List<String>) -> Unit,
     onImportSherpa: (String, String, List<String>?, Map<String, Uri>, (Throwable?) -> Unit) -> Unit,
     sherpaPlugin: SherpaPlugin?,
@@ -301,6 +302,7 @@ fun ScribScreen(
                     onLiveStats = onLiveStats,
                     onKeyboardStats = onKeyboardStats,
                     onKeyboardAutoListen = onKeyboardAutoListen,
+                    onKeyboardKeepOpen = onKeyboardKeepOpen,
                     onOpenDictionary = { openDictionary(context) },
                     onOpenBenchmarks = {
                         if (BenchmarkStore.isFullscreen(context)) {
@@ -994,6 +996,7 @@ private fun SettingsTab(
     onLiveStats: (Boolean) -> Unit,
     onKeyboardStats: (Boolean) -> Unit,
     onKeyboardAutoListen: (Boolean) -> Unit,
+    onKeyboardKeepOpen: (Boolean) -> Unit,
     onOpenDictionary: () -> Unit,
     onOpenBenchmarks: () -> Unit,
     onOpenChangelog: () -> Unit,
@@ -1124,7 +1127,14 @@ private fun SettingsTab(
             item { SkipSilenceEntry(state, onSkipSilence) }
         }
         if (BuildConfig.LOCAL_MODELS) {
-            item { KeyboardAutoListenEntry(state.keyboardAutoListen, onKeyboardAutoListen) }
+            item {
+                KeyboardToggleEntry(state.keyboardAutoListen, onKeyboardAutoListen,
+                    R.string.keyboard_auto_listen_title, R.string.keyboard_auto_listen_sub)
+            }
+            item {
+                KeyboardToggleEntry(state.keyboardKeepOpen, onKeyboardKeepOpen,
+                    R.string.keyboard_keep_open_title, R.string.keyboard_keep_open_sub)
+            }
         }
         item { LiveStatsEntry(state.liveStats, onLiveStats) }
         item { KeyboardStatsEntry(state, onKeyboardStats) }
@@ -2168,7 +2178,7 @@ private fun SkipSilenceEntry(state: ScribUiState, onToggle: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun KeyboardAutoListenEntry(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+private fun KeyboardToggleEntry(enabled: Boolean, onToggle: (Boolean) -> Unit, title: Int, subtitle: Int) {
     val cs = MaterialTheme.colorScheme
     Surface(
         color = cs.surfaceContainer, shape = RoundedCornerShape(16.dp),
@@ -2185,11 +2195,11 @@ private fun KeyboardAutoListenEntry(enabled: Boolean, onToggle: (Boolean) -> Uni
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.keyboard_auto_listen_title),
+                    stringResource(title),
                     fontSize = 14.sp, fontWeight = FontWeight.Bold, color = cs.onSurface
                 )
                 Text(
-                    stringResource(R.string.keyboard_auto_listen_sub),
+                    stringResource(subtitle),
                     fontSize = 12.sp, fontWeight = FontWeight.Medium,
                     color = cs.onSurfaceVariant, lineHeight = 16.sp
                 )
