@@ -865,10 +865,13 @@ private class RoundKey(context: Context, private val palette: KeyboardPalette, p
     private val markColor = color(if (filled) R.color.ime_on_primary else R.color.ime_on_surface_variant)
 
     private val repeater = Handler(Looper.getMainLooper())
+    private var repeats = 0
     private val tick = object : Runnable {
         override fun run() {
+            if (!isPressed) return
             onRepeat?.invoke()
-            repeater.postDelayed(this, REPEAT_MS)
+            repeats++
+            repeater.postDelayed(this, KeyboardDeletion.repeatDelayMs(repeats))
         }
     }
 
@@ -883,8 +886,17 @@ private class RoundKey(context: Context, private val palette: KeyboardPalette, p
         }
         repeater.removeCallbacks(tick)
         if (pressed) {
+            repeats = 0
             repeater.postDelayed(tick, FIRST_REPEAT_MS)
         }
+    }
+
+    override fun performClick(): Boolean {
+        if (repeats > 0) {
+            repeats = 0
+            return true
+        }
+        return super.performClick()
     }
 
     override fun drawableStateChanged() {
@@ -991,7 +1003,6 @@ private class RoundKey(context: Context, private val palette: KeyboardPalette, p
 
     private companion object {
         const val FIRST_REPEAT_MS = 400L
-        const val REPEAT_MS = 55L
     }
 }
 
