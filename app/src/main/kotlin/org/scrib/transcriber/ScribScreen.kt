@@ -1775,6 +1775,7 @@ private fun RangeDialog(
     var bounds by remember { mutableStateOf(0L to 0L) }
     var startText by remember { mutableStateOf("") }
     var endText by remember { mutableStateOf("") }
+    var previewPosition by remember(uri) { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(uri) {
         durationMs = withContext(Dispatchers.IO) {
@@ -1838,7 +1839,8 @@ private fun RangeDialog(
                     Spacer(Modifier.height(10.dp))
                 }
                 if (!probing) {
-                    FileAudioPreview(uri, bounds, durationMs != null)
+                    FileVideoPreview(uri, (previewPosition ?: bounds.first).coerceIn(bounds.first, bounds.second.coerceAtLeast(bounds.first)))
+                    FileAudioPreview(uri, bounds, durationMs != null) { previewPosition = it }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(

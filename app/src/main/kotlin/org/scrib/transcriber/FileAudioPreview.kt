@@ -46,7 +46,12 @@ internal fun previewSpan(duration: Int, bounds: Pair<Long, Long>, useBounds: Boo
 }
 
 @Composable
-internal fun FileAudioPreview(uri: Uri, bounds: Pair<Long, Long>, useBounds: Boolean) {
+internal fun FileAudioPreview(
+    uri: Uri,
+    bounds: Pair<Long, Long>,
+    useBounds: Boolean,
+    onStillPosition: (Long?) -> Unit
+) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val preview = remember(uri) { PreviewPlayback() }
@@ -87,6 +92,15 @@ internal fun FileAudioPreview(uri: Uri, bounds: Pair<Long, Long>, useBounds: Boo
             preview.tick(span)
             delay(75)
         }
+    }
+    val stillPosition = if (preview.duration > 0 && !preview.playing) {
+        span.clamp(scrubbing ?: preview.position).toLong()
+    } else {
+        null
+    }
+    LaunchedEffect(preview, stillPosition, preview.playing) {
+        // Freeze the still frame during audio playback instead of repeatedly decoding video.
+        if (!preview.playing) onStillPosition(stillPosition)
     }
     val seekDescription = stringResource(R.string.preview_seek)
     Column {
