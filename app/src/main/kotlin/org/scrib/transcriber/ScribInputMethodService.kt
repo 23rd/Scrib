@@ -376,6 +376,12 @@ class ScribInputMethodService : InputMethodService() {
             main.post {
                 if (id == session) {
                     insert(value)
+                    val feedback = if (Build.VERSION.SDK_INT >= 30) {
+                        HapticFeedbackConstants.CONFIRM
+                    } else {
+                        HapticFeedbackConstants.LONG_PRESS
+                    }
+                    view?.takeIf { it.isShown }?.performHapticFeedback(feedback)
                     settled(null)
                 }
             }
