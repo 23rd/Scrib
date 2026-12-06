@@ -49,6 +49,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
@@ -474,7 +475,10 @@ fun ScribScreen(
         denoiseUri == null && pendingSource == null && exportToken == null && exportResult == null &&
             recording == null && transcription == null && !state.benchmarkBatch.running
     }
-    (currentExternal ?: rangeTarget)?.let { uri ->
+    val currentInternal = rangeTarget?.takeIf {
+        denoiseUri == null && pendingSource == null && exportToken == null && exportResult == null
+    }
+    (currentExternal ?: currentInternal)?.let { uri ->
         val isExternal = currentExternal != null
         val target = uri to remember(uri) { queryDisplayName(context, uri) }
         val close = {
@@ -487,6 +491,12 @@ fun ScribScreen(
                 canTranscribe = !isExternal || state.activeName != null,
                 canDenoise = sherpaPlugin != null && EndpointPlugins.plugin?.isActive(context) != true,
                 denoiseByDefault = fileDenoiseDefault,
+                onCleanExternal = if (isExternal && sherpaPlugin != null) {
+                    { range ->
+                        close()
+                        requestCleanAudio(uri, target.second, range)
+                    }
+                } else null,
                 onDismiss = close,
                 onTranscribeRange = { range, denoise ->
                     close()
@@ -1923,6 +1933,7 @@ private fun RangeDialog(
     canDenoise: Boolean,
     denoiseByDefault: Boolean,
     cleanOnly: Boolean = false,
+    onCleanExternal: ((AudioRange?) -> Unit)? = null,
     onDismiss: () -> Unit,
     onTranscribeRange: (AudioRange, Boolean) -> Unit,
     onTranscribeWhole: (Boolean) -> Unit
@@ -1930,7 +1941,19 @@ private fun RangeDialog(
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     var probing by remember { mutableStateOf(true) }
+    var chooseClean by rememberSaveable(uri) { mutableStateOf(onCleanExternal != null && !canTranscribe) }
+    val cleaning = cleanOnly || (onCleanExternal != null && chooseClean)
+    val enabled = cleaning || canTranscribe
     var denoise by rememberSaveable(uri) { mutableStateOf(denoiseByDefault) }
+    fun submit(range: AudioRange?) {
+        if (cleaning && onCleanExternal != null) {
+            onCleanExternal(range)
+        } else if (range == null) {
+            onTranscribeWhole(canDenoise && denoise)
+        } else {
+            onTranscribeRange(range, canDenoise && denoise)
+        }
+    }
     var durationMs by remember { mutableStateOf<Long?>(null) }
     var bounds by remember { mutableStateOf(0L to 0L) }
     var startText by remember { mutableStateOf("") }
@@ -1972,21 +1995,43 @@ private fun RangeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (cleanOnly) R.string.denoise_clean_audio else R.string.transcribe_audio_file)) },
+        title = {
+            Text(stringResource(
+                when {
+                    onCleanExternal != null -> R.string.external_file_action_title
+                    cleanOnly -> R.string.denoise_clean_audio
+                    else -> R.string.transcribe_audio_file
+                }
+            ))
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (!fileName.isNullOrBlank()) {
                     Text(fileName, maxLines = 2, overflow = TextOverflow.Ellipsis, color = cs.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
                 }
-                if (cleanOnly) {
+                if (onCleanExternal != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = !chooseClean, onClick = { chooseClean = false },
+                            label = { Text(stringResource(R.string.external_file_transcribe)) },
+                            modifier = Modifier.weight(1f).testTag("scrib/external/transcribe")
+                        )
+                        FilterChip(
+                            selected = chooseClean, onClick = { chooseClean = true },
+                            label = { Text(stringResource(R.string.denoise_clean_audio)) },
+                            modifier = Modifier.weight(1f).testTag("scrib/external/clean")
+                        )
+                    }
+                }
+                if (cleaning) {
                     Text(
                         stringResource(R.string.denoise_export_format),
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant
                     )
                 }
-                if (!canTranscribe) {
+                if (!enabled) {
                     Text(
                         stringResource(R.string.external_file_needs_model),
                         style = MaterialTheme.typography.bodySmall,
@@ -2036,7 +2081,7 @@ private fun RangeDialog(
                         modifier = Modifier.weight(1f).testTag("scrib/range/end")
                     )
                 }
-                if (canDenoise) {
+                if (canDenoise && !cleaning) {
                     val tap = tapFeedback()
                     Row(
                         Modifier.fillMaxWidth().toggleable(
@@ -2055,20 +2100,20 @@ private fun RangeDialog(
         },
         confirmButton = {
             TactileTextButton(
-                enabled = canTranscribe && bounds.first < bounds.second,
-                onClick = { onTranscribeRange(AudioRange(bounds.first, bounds.second), canDenoise && denoise) },
-                modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_range")
+                enabled = enabled && bounds.first < bounds.second,
+                onClick = { submit(AudioRange(bounds.first, bounds.second)) },
+                modifier = Modifier.fillMaxWidth().testTag(if (cleaning) "scrib/range/clean_range" else "scrib/range/transcribe_range")
             ) {
-                Text(stringResource(if (cleanOnly) R.string.denoise_clean_range else R.string.range_transcribe_button))
+                Text(stringResource(if (cleaning) R.string.denoise_clean_range else R.string.range_transcribe_button))
             }
         },
         dismissButton = {
             TactileTextButton(
-                enabled = canTranscribe,
-                onClick = { onTranscribeWhole(canDenoise && denoise) },
-                modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_all")
+                enabled = enabled,
+                onClick = { submit(null) },
+                modifier = Modifier.fillMaxWidth().testTag(if (cleaning) "scrib/range/clean_all" else "scrib/range/transcribe_all")
             ) {
-                Text(stringResource(if (cleanOnly) R.string.denoise_clean_whole else R.string.range_whole_button))
+                Text(stringResource(if (cleaning) R.string.denoise_clean_whole else R.string.range_whole_button))
             }
         }
     )
