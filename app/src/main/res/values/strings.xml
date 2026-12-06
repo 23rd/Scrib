@@ -25,6 +25,8 @@
     <string name="nav_transcribe">Transcribe</string>
     <string name="nav_keyboard">Keyboard</string>
     <string name="nav_settings">Settings</string>
+    <string name="dock_tabs">Navigation dock tabs</string>
+    <string name="dock_tabs_sub">Choose which tabs appear. Home and Settings always stay available.</string>
     <string name="floating_dock">Floating navigation dock</string>
     <string name="floating_dock_sub">Use a rounded dock with space around it.</string>
     <string name="keyboard_height">Keyboard height</string>

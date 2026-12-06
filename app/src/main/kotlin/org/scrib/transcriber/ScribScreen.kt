@@ -108,7 +108,7 @@ internal data class Actions(
     val onTogglePinned: (String) -> Unit
 )
 
-private enum class ScribTab(val labelRes: Int, val icon: Int) {
+internal enum class ScribTab(val labelRes: Int, val icon: Int) {
     Home(R.string.nav_home, R.drawable.ic_tab_home),
     Record(R.string.nav_record, R.drawable.ic_tab_mic),
     File(R.string.nav_transcribe, R.drawable.ic_tab_graphic_eq),
@@ -166,6 +166,9 @@ fun ScribScreen(
     val context = LocalContext.current
     val dockPrefs = remember(context) { context.getSharedPreferences("app_navigation", android.content.Context.MODE_PRIVATE) }
     var floatingDock by remember(dockPrefs) { mutableStateOf(dockPrefs.getBoolean("floating_dock", false)) }
+    var dockTabs by remember(dockPrefs) {
+        mutableStateOf(DockTabs.fromStorage(dockPrefs.getStringSet("dock_tabs", null)))
+    }
     var showAdd by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showSwitcher by rememberSaveable { mutableStateOf(false) }
@@ -310,6 +313,11 @@ fun ScribScreen(
                         floatingDock = enabled
                         dockPrefs.edit().putBoolean("floating_dock", enabled).apply()
                     },
+                    dockTabs = dockTabs,
+                    onDockTabs = { tabs ->
+                        dockTabs = tabs
+                        dockPrefs.edit().putStringSet("dock_tabs", tabs.map { it.name }.toSet()).apply()
+                    },
                     onOpenDictionary = { openDictionary(context) },
                     onOpenBenchmarks = {
                         if (BenchmarkStore.isFullscreen(context)) {
@@ -327,7 +335,7 @@ fun ScribScreen(
                 )
             }
         }
-        BottomBar(tab, floatingDock) { tab = it }
+        BottomBar(tab, floatingDock, dockTabs) { tab = it }
     }
 
     if (showAdd) {
@@ -1008,6 +1016,8 @@ private fun SettingsTab(
     onKeyboardHeight: (KeyboardHeight) -> Unit,
     floatingDock: Boolean,
     onFloatingDock: (Boolean) -> Unit,
+    dockTabs: Set<ScribTab>,
+    onDockTabs: (Set<ScribTab>) -> Unit,
     onOpenDictionary: () -> Unit,
     onOpenBenchmarks: () -> Unit,
     onOpenChangelog: () -> Unit,
@@ -1030,6 +1040,7 @@ private fun SettingsTab(
             KeyboardToggleEntry(floatingDock, onFloatingDock,
                 R.string.floating_dock, R.string.floating_dock_sub, glyph = "◉")
         }
+        item { DockTabsEntry(dockTabs, onDockTabs) }
         if (BuildConfig.LOCAL_MODELS) {
             item {
                 Text(
@@ -1336,7 +1347,44 @@ private fun ServiceCard(
 }
 
 @Composable
-private fun BottomBar(selected: ScribTab, floating: Boolean, onSelect: (ScribTab) -> Unit) {
+private fun DockTabsEntry(visible: Set<ScribTab>, onSelect: (Set<ScribTab>) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.dock_tabs)
+    val tap = tapFeedback()
+    ServiceCard("◉", title, stringResource(R.string.dock_tabs_sub)) { expanded = true }
+    if (expanded) {
+        AlertDialog(
+            onDismissRequest = { expanded = false },
+            title = { Text(title) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    ScribTab.entries.forEach { tab ->
+                        val enabled = tab !in DockTabs.required
+                        val checked = tab in visible
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .toggleable(value = checked, enabled = enabled, role = Role.Switch) {
+                                    tap()
+                                    onSelect(DockTabs.setVisible(visible, tab, it))
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(stringResource(tab.labelRes), modifier = Modifier.weight(1f))
+                            TactileSwitch(checked = checked, enabled = enabled, onCheckedChange = null)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TactileTextButton(onClick = { expanded = false }) { Text(stringResource(R.string.action_close)) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun BottomBar(selected: ScribTab, floating: Boolean, visible: Set<ScribTab>, onSelect: (ScribTab) -> Unit) {
     val cs = MaterialTheme.colorScheme
     Column {
         Surface(
@@ -1349,7 +1397,7 @@ private fun BottomBar(selected: ScribTab, floating: Boolean, onSelect: (ScribTab
         ) {
             Row(Modifier.fillMaxWidth()
                 .then(if (floating) Modifier else Modifier.navigationBarsPadding()).height(64.dp)) {
-                ScribTab.entries.forEach { t ->
+                ScribTab.entries.filter { it in visible }.forEach { t ->
                     val on = t == selected
                     val select = withTapFeedback { onSelect(t) }
                     val columnInteraction = remember { MutableInteractionSource() }
