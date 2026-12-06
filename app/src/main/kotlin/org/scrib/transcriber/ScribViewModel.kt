@@ -498,9 +498,13 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun transcribeFiles(items: List<Pair<Uri, String?>>, range: AudioRange? = null) {
+    fun transcribeFiles(
+        items: List<Pair<Uri, String?>>,
+        range: AudioRange? = null,
+        denoise: Boolean = false
+    ) {
         if (items.isEmpty()) return
-        TranscriptionRun.startFiles(ctx, items.map { (uri, name) -> uri to (name ?: "audio") }, range)
+        TranscriptionRun.startFiles(ctx, items.map { (uri, name) -> uri to (name ?: "audio") }, range, denoise)
     }
 
     fun benchmarkFile(uri: Uri, displayName: String?) {

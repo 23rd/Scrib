@@ -48,6 +48,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
@@ -147,7 +148,7 @@ fun ScribScreen(
     onStopRecording: () -> Unit,
     onCancelRecording: () -> Unit,
     transcription: TranscribeUi?,
-    onTranscribeFiles: (List<Pair<Uri, String?>>, AudioRange?) -> Unit,
+    onTranscribeFiles: (List<Pair<Uri, String?>>, AudioRange?, Boolean) -> Unit,
     externalFile: Uri?,
     onExternalFileHandled: (Uri) -> Unit,
     onCancelTranscription: () -> Unit,
@@ -197,7 +198,7 @@ fun ScribScreen(
         when (uris.size) {
             0 -> Unit
             1 -> rangeTarget = uris.single()
-            else -> onTranscribeFiles(uris.map { it to queryDisplayName(context, it) }, null)
+            else -> onTranscribeFiles(uris.map { it to queryDisplayName(context, it) }, null, false)
         }
     }
     val benchmarkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -373,14 +374,15 @@ fun ScribScreen(
                 uri = uri,
                 fileName = target.second,
                 canTranscribe = !isExternal || state.activeName != null,
+                canDenoise = sherpaPlugin != null && EndpointPlugins.plugin?.isActive(context) != true,
                 onDismiss = close,
-                onTranscribeRange = { range ->
+                onTranscribeRange = { range, denoise ->
                     close()
-                    onTranscribeFiles(listOf(target), range)
+                    onTranscribeFiles(listOf(target), range, denoise)
                 },
-                onTranscribeWhole = {
+                onTranscribeWhole = { denoise ->
                     close()
-                    onTranscribeFiles(listOf(target), null)
+                    onTranscribeFiles(listOf(target), null, denoise)
                 }
             )
         }
@@ -1777,13 +1779,15 @@ private fun RangeDialog(
     uri: Uri,
     fileName: String?,
     canTranscribe: Boolean,
+    canDenoise: Boolean,
     onDismiss: () -> Unit,
-    onTranscribeRange: (AudioRange) -> Unit,
-    onTranscribeWhole: () -> Unit
+    onTranscribeRange: (AudioRange, Boolean) -> Unit,
+    onTranscribeWhole: (Boolean) -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     var probing by remember { mutableStateOf(true) }
+    var denoise by rememberSaveable(uri) { mutableStateOf(false) }
     var durationMs by remember { mutableStateOf<Long?>(null) }
     var bounds by remember { mutableStateOf(0L to 0L) }
     var startText by remember { mutableStateOf("") }
@@ -1882,12 +1886,27 @@ private fun RangeDialog(
                         modifier = Modifier.weight(1f).testTag("scrib/range/end")
                     )
                 }
+                if (canDenoise) {
+                    val tap = tapFeedback()
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(
+                            value = denoise,
+                            role = Role.Checkbox,
+                            onValueChange = { tap(); denoise = it }
+                        ).testTag("scrib/range/denoise").padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Checkbox(checked = denoise, onCheckedChange = null)
+                        Text(stringResource(R.string.file_denoise))
+                    }
+                }
             }
         },
         confirmButton = {
             TactileTextButton(
                 enabled = canTranscribe && bounds.first < bounds.second,
-                onClick = { onTranscribeRange(AudioRange(bounds.first, bounds.second)) },
+                onClick = { onTranscribeRange(AudioRange(bounds.first, bounds.second), canDenoise && denoise) },
                 modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_range")
             ) {
                 Text(stringResource(R.string.range_transcribe_button))
@@ -1896,7 +1915,7 @@ private fun RangeDialog(
         dismissButton = {
             TactileTextButton(
                 enabled = canTranscribe,
-                onClick = onTranscribeWhole,
+                onClick = { onTranscribeWhole(canDenoise && denoise) },
                 modifier = Modifier.fillMaxWidth().testTag("scrib/range/transcribe_all")
             ) {
                 Text(stringResource(R.string.range_whole_button))

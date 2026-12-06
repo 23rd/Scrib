@@ -321,4 +321,5 @@
     <string name="preview_unavailable">Audio preview not available for this file.</string>
     <string name="preview_video_frame">Video preview frame</string>
     <string name="external_file_needs_model">Choose a transcription model in Scrib before processing this file.</string>
+    <string name="file_denoise">Reduce background noise (GTCRN)</string>
 </resources>
