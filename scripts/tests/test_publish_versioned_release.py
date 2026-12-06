@@ -26,6 +26,11 @@ tag = s["tag"]
 def save():
     p.write_text(json.dumps(s))
 
+if tool == "sleep":
+    s.setdefault("delays", []).append(int(args[0]))
+    save()
+    sys.exit()
+
 if tool == "apksigner":
     assert args[0] == "verify"
     sys.exit(Path(args[1]).name == s.get("bad_signature"))
@@ -56,9 +61,14 @@ if args[:3] == ["api", "--paginate", "--slurp"]:
     else:
         # Historical release lives on a separate page. All writes below are
         # checked against the versioned tag or that tag's separate numeric ID.
+        draft = s["release"]
+        if draft and draft["draft"] and s.get("visibility_delay", 0):
+            s["visibility_delay"] -= 1
+            save()
+            draft = None
         print(json.dumps([[{"id": 1, "tag_name": "latest", "name": "Scrib 0.32",
                             "draft": False, "prerelease": False}],
-                           [s["release"]] if s["release"] else [], s.get("published", [])]))
+                           [draft] if draft else [], s.get("published", [])]))
 elif args[:2] == ["release", "create"]:
     assert args[2] == tag and "--draft" in args and "--verify-tag" in args and not s["release"]
     s["writes"].append("create draft")
@@ -98,7 +108,7 @@ class VersionedReleaseTest(unittest.TestCase):
         sdk = self.root / "sdk"
         tools = sdk / "build-tools/35.0.0"
         tools.mkdir(parents=True)
-        for name in ("git", "gh", "apksigner"):
+        for name in ("git", "gh", "apksigner", "sleep"):
             executable = (tools if name == "apksigner" else bin_dir) / name
             executable.write_text(MOCK)
             executable.chmod(0o755)
@@ -141,6 +151,20 @@ class VersionedReleaseTest(unittest.TestCase):
         self.fixture["writes"] = []
         self.invoke(True)
         self.assertEqual(self.fixture["writes"], [])
+
+    def test_waits_for_new_draft_to_appear_without_creating_another(self):
+        self.fixture["visibility_delay"] = 2
+        self.invoke(True)
+        self.assertEqual(self.fixture["delays"], [1, 2])
+        self.assertEqual(self.fixture["writes"].count("create draft"), 1)
+        self.assertFalse(self.fixture["release"]["draft"])
+
+    def test_exhausted_lookup_keeps_unseen_draft_unpublished(self):
+        self.fixture["visibility_delay"] = 10
+        self.invoke(False)
+        self.assertEqual(self.fixture["writes"], ["create draft"])
+        self.assertEqual(self.fixture["assets"], [])
+        self.assertTrue(self.fixture["release"]["draft"])
 
     def test_older_than_published_tag_and_partial_draft_resume(self):
         self.fixture["published"] = [{"tag_name": "v0.34", "draft": False, "prerelease": False}]

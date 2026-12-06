@@ -64,8 +64,14 @@ release="$(lookup <<< "$releases")"
 if [[ "$release" == '{}' ]]; then
     gh release create "$tag" --repo "$repo" --verify-tag --draft \
         --title "Scrib ${tag#v}" --notes-file "$notes"
-    releases="$(list_releases)"
-    release="$(lookup <<< "$releases")"
+    # A newly created draft can be missing from the paginated list for a moment.
+    for delay in 0 1 2 4 8 16; do
+        if (( delay > 0 )); then sleep "$delay"; fi
+        releases="$(list_releases)"
+        release="$(lookup <<< "$releases")"
+        [[ "$release" == '{}' ]] || break
+    done
+    [[ "$release" != '{}' ]] || die "Draft for $tag is not visible yet; retry publication."
 fi
 
 id="$(jq -er '.id | select(type == "number")' <<< "$release")"
