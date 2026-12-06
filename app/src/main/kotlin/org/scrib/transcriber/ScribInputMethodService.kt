@@ -15,6 +15,7 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
@@ -64,6 +65,7 @@ class ScribInputMethodService : InputMethodService() {
 
     // What has already been put into the field, so a progress report only adds what is new.
     private var inserted = ""
+    private var lastWordHapticAt = -WORD_HAPTIC_INTERVAL_MS
 
     // Bumped whenever a take ends, so a report from the one before it cannot reach the field.
     private var session = 0
@@ -78,6 +80,7 @@ class ScribInputMethodService : InputMethodService() {
         const val LINGER_AFTER_STOP_MS = 250L
 
         const val NOTICE_CHARS = 120
+        const val WORD_HAPTIC_INTERVAL_MS = 180L
     }
 
     override fun onCreateInputView(): View {
@@ -217,6 +220,7 @@ class ScribInputMethodService : InputMethodService() {
         val id = session
         notice = null
         inserted = ""
+        lastWordHapticAt = -WORD_HAPTIC_INTERVAL_MS
         val request = StreamRequest()
         request.sampleRate = MicrophoneStream.SAMPLE_RATE
         request.channels = 1
@@ -361,7 +365,7 @@ class ScribInputMethodService : InputMethodService() {
 
         override fun onTranscriptionProgress(text: String?) {
             val value = text ?: return
-            main.post { if (id == session) insert(value) }
+            main.post { if (id == session) insert(value, progress = true) }
         }
 
         override fun onTranscriptionSegment(startMs: Long, endMs: Long, text: String?) {
@@ -399,13 +403,20 @@ class ScribInputMethodService : InputMethodService() {
 
     // Progress carries everything recognised so far and only ever grows, so what is new is
     // whatever the field has not been given yet.
-    private fun insert(text: String) {
+    private fun insert(text: String, progress: Boolean = false) {
         val connection = currentInputConnection ?: return
         val delta = if (text.startsWith(inserted)) text.substring(inserted.length) else text
         if (delta.isEmpty()) {
             return
         }
-        connection.commitText(spaced(connection, delta), 1)
+        if (!connection.commitText(spaced(connection, delta), 1)) return
+        if (progress && delta.any(Char::isLetterOrDigit)) {
+            val now = SystemClock.uptimeMillis()
+            if (now - lastWordHapticAt >= WORD_HAPTIC_INTERVAL_MS) {
+                lastWordHapticAt = now
+                view?.takeIf { it.isShown }?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            }
+        }
         inserted = text
         ModelManager.addKeyboardWords(this, delta)
     }
