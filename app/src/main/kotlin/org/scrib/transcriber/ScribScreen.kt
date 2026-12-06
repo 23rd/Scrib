@@ -163,6 +163,9 @@ fun ScribScreen(
     val cs = MaterialTheme.colorScheme
     val actions = Actions(onDownload, onCancel, onUse, onDelete, onAddUrl, onImport, onSelfTest, onTogglePinned)
     var tab by rememberSaveable { mutableStateOf(ScribTab.Home) }
+    val context = LocalContext.current
+    val dockPrefs = remember(context) { context.getSharedPreferences("app_navigation", android.content.Context.MODE_PRIVATE) }
+    var floatingDock by remember(dockPrefs) { mutableStateOf(dockPrefs.getBoolean("floating_dock", false)) }
     var showAdd by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showSwitcher by rememberSaveable { mutableStateOf(false) }
@@ -174,7 +177,6 @@ fun ScribScreen(
     var showChangelog by rememberSaveable { mutableStateOf(false) }
     var showWhatsNew by rememberSaveable { mutableStateOf(false) }
 
-    val context = LocalContext.current
     var modelFilter by rememberSaveable { mutableStateOf(ModelCatalogFilter.All) }
     var modelsExpanded by remember { mutableStateOf(SectionState.standardModels(context)) }
     var customExpanded by remember { mutableStateOf(SectionState.customModels(context)) }
@@ -303,6 +305,11 @@ fun ScribScreen(
                     onKeyboardKeepOpen = onKeyboardKeepOpen,
                     onKeyboardDeleteWords = onKeyboardDeleteWords,
                     onKeyboardHeight = onKeyboardHeight,
+                    floatingDock = floatingDock,
+                    onFloatingDock = { enabled ->
+                        floatingDock = enabled
+                        dockPrefs.edit().putBoolean("floating_dock", enabled).apply()
+                    },
                     onOpenDictionary = { openDictionary(context) },
                     onOpenBenchmarks = {
                         if (BenchmarkStore.isFullscreen(context)) {
@@ -320,7 +327,7 @@ fun ScribScreen(
                 )
             }
         }
-        BottomBar(tab) { tab = it }
+        BottomBar(tab, floatingDock) { tab = it }
     }
 
     if (showAdd) {
@@ -999,6 +1006,8 @@ private fun SettingsTab(
     onKeyboardKeepOpen: (Boolean) -> Unit,
     onKeyboardDeleteWords: (Boolean) -> Unit,
     onKeyboardHeight: (KeyboardHeight) -> Unit,
+    floatingDock: Boolean,
+    onFloatingDock: (Boolean) -> Unit,
     onOpenDictionary: () -> Unit,
     onOpenBenchmarks: () -> Unit,
     onOpenChangelog: () -> Unit,
@@ -1017,6 +1026,10 @@ private fun SettingsTab(
             item { NudgeCard(state, actions) }
         }
         item { AppThemeEntry() }
+        item {
+            KeyboardToggleEntry(floatingDock, onFloatingDock,
+                R.string.floating_dock, R.string.floating_dock_sub, glyph = "◉")
+        }
         if (BuildConfig.LOCAL_MODELS) {
             item {
                 Text(
@@ -1323,11 +1336,19 @@ private fun ServiceCard(
 }
 
 @Composable
-private fun BottomBar(selected: ScribTab, onSelect: (ScribTab) -> Unit) {
+private fun BottomBar(selected: ScribTab, floating: Boolean, onSelect: (ScribTab) -> Unit) {
     val cs = MaterialTheme.colorScheme
     Column {
-        Surface(color = cs.surfaceContainer) {
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp)) {
+        Surface(
+            color = cs.surfaceContainer,
+            shape = if (floating) RoundedCornerShape(24.dp) else RectangleShape,
+            shadowElevation = if (floating) 3.dp else 0.dp,
+            modifier = if (floating) {
+                Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp)
+            } else Modifier,
+        ) {
+            Row(Modifier.fillMaxWidth()
+                .then(if (floating) Modifier else Modifier.navigationBarsPadding()).height(64.dp)) {
                 ScribTab.entries.forEach { t ->
                     val on = t == selected
                     val select = withTapFeedback { onSelect(t) }
@@ -2245,7 +2266,7 @@ private fun SkipSilenceEntry(state: ScribUiState, onToggle: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun KeyboardToggleEntry(enabled: Boolean, onToggle: (Boolean) -> Unit, title: Int, subtitle: Int) {
+private fun KeyboardToggleEntry(enabled: Boolean, onToggle: (Boolean) -> Unit, title: Int, subtitle: Int, glyph: String = "🎙️") {
     val cs = MaterialTheme.colorScheme
     Surface(
         color = cs.surfaceContainer, shape = RoundedCornerShape(16.dp),
@@ -2257,7 +2278,7 @@ private fun KeyboardToggleEntry(enabled: Boolean, onToggle: (Boolean) -> Unit, t
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
-                Text("🎙️", fontSize = 18.sp)
+                Text(glyph, fontSize = 18.sp)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
