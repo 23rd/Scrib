@@ -29,6 +29,7 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.ui.graphics.toArgb
 import org.opentranscribe.api.ErrorType
 import org.opentranscribe.api.ITranscriptionCallback
 import org.opentranscribe.api.StreamRequest
@@ -51,6 +52,7 @@ class ScribInputMethodService : InputMethodService() {
     private val background = Executors.newSingleThreadExecutor()
 
     private var view: DictationView? = null
+    private var palette = KeyboardPalette(false, emptyMap())
     private var stage = Stage.Idle
     private var inputViewStarted = false
     private var automaticTake = false
@@ -77,7 +79,8 @@ class ScribInputMethodService : InputMethodService() {
     }
 
     override fun onCreateInputView(): View {
-        val fresh = DictationView(this)
+        palette = keyboardPalette(this)
+        val fresh = DictationView(this, palette)
         fresh.onRecord = { act() }
         fresh.onKeyboard = { leave() }
         fresh.onKeyboardLayout = { target -> leave(target) }
@@ -107,6 +110,8 @@ class ScribInputMethodService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        if (view != null && palette != keyboardPalette(this)) setInputView(onCreateInputView())
+        paintSystemKeys()
         notice = null
         keyboardTargetsCache = null
         modelChoicesCache = null
@@ -147,10 +152,9 @@ class ScribInputMethodService : InputMethodService() {
     // white on a light keyboard.
     private fun paintSystemKeys() {
         val window = window?.window ?: return
-        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+        val night = palette.dark
         @Suppress("DEPRECATION")
-        window.navigationBarColor = getColor(R.color.ime_background)
+        window.navigationBarColor = palette.color(this, R.color.ime_background)
         if (Build.VERSION.SDK_INT >= 30) {
             window.insetsController?.setSystemBarsAppearance(
                 if (night) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
@@ -484,7 +488,7 @@ class ScribInputMethodService : InputMethodService() {
 
 // Built by hand rather than inflated: the window is a status line, a level meter and three round
 // keys, and a layout file would say less about it than this does.
-    private class DictationView(context: Context) : LinearLayout(context) {
+    private class DictationView(context: Context, private val palette: KeyboardPalette) : LinearLayout(context) {
 
     var onRecord: () -> Unit = {}
     var onKeyboard: () -> Unit = {}
@@ -498,9 +502,9 @@ class ScribInputMethodService : InputMethodService() {
     private val modelScroller = HorizontalScrollView(context)
     private val modelKeys = LinearLayout(context)
     private val meter = LevelMeter(context)
-    private val record = RoundKey(context, filled = true)
-    private val keyboard = RoundKey(context, filled = false)
-    private val backspace = RoundKey(context, filled = false)
+    private val record = RoundKey(context, palette, filled = true)
+    private val keyboard = RoundKey(context, palette, filled = false)
+    private val backspace = RoundKey(context, palette, filled = false)
     private val layoutScroller = HorizontalScrollView(context)
     private val layoutKeys = LinearLayout(context)
     private val customScroller = HorizontalScrollView(context)
@@ -764,7 +768,7 @@ class ScribInputMethodService : InputMethodService() {
             layoutScroller.visibility = VISIBLE
             layoutKeys.gravity = Gravity.END or Gravity.CENTER_VERTICAL
             targets.forEach { target ->
-                val key = RoundKey(context, filled = false)
+                val key = RoundKey(context, palette, filled = false)
                 key.label = target.shortLabel
                 key.contentDescription = target.label + " · " + target.imeLabel
                 key.setOnClickListener { onKeyboardLayout(target) }
@@ -827,14 +831,14 @@ class ScribInputMethodService : InputMethodService() {
         }
     }
 
-    private fun color(id: Int): Int = resources.getColor(id, context.theme)
+    private fun color(id: Int): Int = palette.color(context, id)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
 
 // One round key, drawn rather than themed, so the filled microphone and the two quiet keys beside
 // it are the same shape at different weights.
-private class RoundKey(context: Context, private val filled: Boolean) : View(context) {
+private class RoundKey(context: Context, private val palette: KeyboardPalette, private val filled: Boolean) : View(context) {
 
     enum class Glyph { Mic, Stop, Keyboard, Backspace }
 
@@ -983,7 +987,7 @@ private class RoundKey(context: Context, private val filled: Boolean) : View(con
         paint.strokeJoin = Paint.Join.ROUND
     }
 
-    private fun color(id: Int): Int = resources.getColor(id, context.theme)
+    private fun color(id: Int): Int = palette.color(context, id)
 
     private companion object {
         const val FIRST_REPEAT_MS = 400L
@@ -1038,4 +1042,27 @@ private class LevelMeter(context: Context) : View(context) {
     private companion object {
         const val BARS = 32
     }
+}
+
+private data class KeyboardPalette(val dark: Boolean, val colors: Map<Int, Int>) {
+    fun color(context: Context, id: Int): Int = colors[id] ?: context.getColor(id)
+}
+
+private fun keyboardPalette(context: Context): KeyboardPalette {
+    val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
+    val prefs = AppThemePreferences.get(context)
+    val mode = AppThemeMode.fromStorage(prefs.getString(AppThemePreferences.KEY, null))
+    val dark = mode.usesDarkColors(systemDark)
+    val palette = materialYouPalette(context, mode, dark, prefs.getBoolean(AppThemePreferences.MATERIAL_YOU_KEY, false))
+        ?: return KeyboardPalette(systemDark, emptyMap())
+    return KeyboardPalette(dark, mapOf(
+        R.color.ime_background to palette.background.toArgb(),
+        R.color.ime_surface to palette.surfaceContainer.toArgb(),
+        R.color.ime_primary to palette.primary.toArgb(),
+        R.color.ime_on_primary to palette.onPrimary.toArgb(),
+        R.color.ime_on_surface_variant to palette.onSurfaceVariant.toArgb(),
+        R.color.ime_outline to palette.outline.toArgb(),
+        R.color.ime_alert to palette.error.toArgb(),
+    ))
 }

@@ -1,11 +1,13 @@
 package org.scrib.transcriber
 
 import android.app.Activity
+import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -92,15 +94,8 @@ fun ScribTheme(content: @Composable () -> Unit) {
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
     val dark = mode.usesDarkColors(isSystemInDarkTheme())
-    val palette = when {
-        usesMaterialYou(materialYou, Build.VERSION.SDK_INT) ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> DarkScheme
-        else -> LightScheme
-    }
-    val scheme = if (mode == AppThemeMode.BLACK) {
-        palette.copy(background = Color.Black, surface = Color.Black, surfaceContainerLowest = Color.Black)
-    } else palette
+    val scheme = materialYouPalette(context, mode, dark, materialYou)
+        ?: withBlackBackground(if (dark) DarkScheme else LightScheme, mode)
     if (!view.isInEditMode && context is Activity) {
         SideEffect {
             val window = context.window
@@ -127,3 +122,13 @@ fun ScribTheme(content: @Composable () -> Unit) {
         }
     }
 }
+
+internal fun materialYouPalette(context: Context, mode: AppThemeMode, dark: Boolean, enabled: Boolean): ColorScheme? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !enabled) return null
+    return withBlackBackground(if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context), mode)
+}
+
+private fun withBlackBackground(palette: ColorScheme, mode: AppThemeMode): ColorScheme =
+    if (mode == AppThemeMode.BLACK) {
+        palette.copy(background = Color.Black, surface = Color.Black, surfaceContainerLowest = Color.Black)
+    } else palette
