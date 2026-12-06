@@ -189,18 +189,12 @@ fun ScribScreen(
     val externalPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportExternal(uri, queryDisplayName(context, uri))
     }
+    // One file offers both whole-file transcription and optional trimming; batches stay direct.
+    var rangeTarget by rememberSaveable { mutableStateOf<Uri?>(null) }
     val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty()) {
-            onTranscribeFiles(uris.map { it to queryDisplayName(context, it) }, null)
-        }
-    }
-    // The range affordance shares the plain picker's menu; a single file opens the range dialog,
-    // several files fall back to the plain whole-file pick.
-    var rangeTarget by remember { mutableStateOf<Pair<Uri, String?>?>(null) }
-    val rangePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         when (uris.size) {
-            1 -> rangeTarget = uris[0] to queryDisplayName(context, uris[0])
-            0 -> {}
+            0 -> Unit
+            1 -> rangeTarget = uris.single()
             else -> onTranscribeFiles(uris.map { it to queryDisplayName(context, it) }, null)
         }
     }
@@ -251,7 +245,6 @@ fun ScribScreen(
                     onOpenTab = { tab = it },
                     onRecord = { microphone.launch(android.Manifest.permission.RECORD_AUDIO) },
                     onPickFile = { audioPicker.launch(arrayOf("audio/*", "video/*")) },
-                    onPickRange = { rangePicker.launch(arrayOf("audio/*", "video/*")) },
                     onSwitchModel = if (switchableModels.size > 1) {
                         { showSwitcher = true }
                     } else {
@@ -271,8 +264,7 @@ fun ScribScreen(
                 ScribTab.File -> FileTab(
                     state, actions,
                     onOpenTab = { tab = it },
-                    onPick = { audioPicker.launch(arrayOf("audio/*", "video/*")) },
-                    onPickRange = { rangePicker.launch(arrayOf("audio/*", "video/*")) }
+                    onPick = { audioPicker.launch(arrayOf("audio/*", "video/*")) }
                 )
                 ScribTab.Keyboard -> KeyboardTab(state.keyboardLayouts, onConfigureKeyboardLayouts)
                 ScribTab.Settings -> SettingsTab(
@@ -365,9 +357,11 @@ fun ScribScreen(
     recording?.let { r ->
         RecordingDialog(r, remoteHost = state.remoteHost, onStop = onStopRecording, onCancel = onCancelRecording)
     }
-    rangeTarget?.let { target ->
+    rangeTarget?.let { uri ->
+        val target = uri to remember(uri) { queryDisplayName(context, uri) }
         RangeDialog(
-            target.first,
+            uri = uri,
+            fileName = target.second,
             onDismiss = { rangeTarget = null },
             onTranscribeRange = { range ->
                 rangeTarget = null
@@ -427,7 +421,6 @@ private fun HomeTab(
     onOpenTab: (ScribTab) -> Unit,
     onRecord: () -> Unit,
     onPickFile: () -> Unit,
-    onPickRange: () -> Unit,
     onSwitchModel: (() -> Unit)?
 ) {
     LazyColumn(
@@ -459,13 +452,6 @@ private fun HomeTab(
                     title = stringResource(R.string.transcribe_audio_file),
                     tag = "scrib/home/pick_file"
                 ) { onPickFile() }
-            }
-            item {
-                ServiceCard(
-                    glyph = "⏱",
-                    title = stringResource(R.string.transcribe_audio_range),
-                    tag = "scrib/home/pick_range"
-                ) { onPickRange() }
             }
             val quick = (state.standard + state.custom + state.sherpaRows).filter { it.id in state.pinnedIds }
             if (quick.isNotEmpty()) {
@@ -690,8 +676,7 @@ private fun FileTab(
     state: ScribUiState,
     actions: Actions,
     onOpenTab: (ScribTab) -> Unit,
-    onPick: () -> Unit,
-    onPickRange: () -> Unit
+    onPick: () -> Unit
 ) {
     if (state.firstRun) {
         SingleCardColumn { NudgeCard(state, actions, onOpenSettings = { onOpenTab(ScribTab.Settings) }) }
@@ -704,7 +689,6 @@ private fun FileTab(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         TranscribeFileButton(stringResource(R.string.transcribe_audio_file), "scrib/transcribe/pick_file", onPick)
-        TranscribeFileButton(stringResource(R.string.transcribe_audio_range), "scrib/transcribe/pick_range", onPickRange)
         Text(
             stringResource(R.string.transcribe_background_hint),
             fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant,
@@ -1779,6 +1763,7 @@ private fun TranscribeFileButton(label: String, tag: String, onClick: () -> Unit
 @Composable
 private fun RangeDialog(
     uri: Uri,
+    fileName: String?,
     onDismiss: () -> Unit,
     onTranscribeRange: (AudioRange) -> Unit,
     onTranscribeWhole: () -> Unit
@@ -1826,9 +1811,13 @@ private fun RangeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.transcribe_audio_range)) },
+        title = { Text(stringResource(R.string.transcribe_audio_file)) },
         text = {
             Column {
+                if (!fileName.isNullOrBlank()) {
+                    Text(fileName, maxLines = 2, overflow = TextOverflow.Ellipsis, color = cs.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                }
                 if (probing) {
                     Text(
                         stringResource(R.string.range_probing),
