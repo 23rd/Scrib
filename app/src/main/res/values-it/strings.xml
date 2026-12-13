@@ -114,6 +114,9 @@
     <string name="ime_keyboard">Tastiera</string>
     <string name="ime_number_pad">Tastierino numerico</string>
     <string name="ime_back_to_dictation">Torna alla dettatura</string>
+    <string name="ime_dictate_digits">Detta le cifre</string>
+    <string name="ime_digits_hint">Pronuncia le cifre una alla volta</string>
+    <string name="ime_digits_retry">Numero non riconosciuto. Pronuncia le cifre una alla volta.</string>
     <string name="ime_needs_model">Ancora nessun modello vocale — apri Scrib e scaricane uno.</string>
     <string name="ime_needs_endpoint">Ancora nessun endpoint di trascrizione: apri Scrib e configuralone uno.</string>
     <string name="ime_layout_buttons_title">Pulsanti del layout</string>

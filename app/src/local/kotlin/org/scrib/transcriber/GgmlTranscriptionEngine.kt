@@ -56,7 +56,11 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
         }
     }
 
-    override fun openStream(request: StreamRequest?, callback: ITranscriptionCallback): AudioStream =
+    override fun openStream(
+        request: StreamRequest?,
+        callback: ITranscriptionCallback,
+        applyWordReplacements: Boolean,
+    ): AudioStream =
         AudioStream(request, callback) { samples, sampleCount, language, prompt, cancellation ->
             val abort = TranscribeAbort.create()
             try {
@@ -65,7 +69,10 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
                 val audio = RunAudio.whole(samples, sampleCount)
                 val text = runUtterance(live, model()!!.info, audio, 0, sampleCount, language, abort).text
                 val spoken = live.detectedLanguage ?: language
-                TranscribedSegment(Dictionary.applyReplacements(appContext, text), spoken)
+                TranscribedSegment(
+                    if (applyWordReplacements) Dictionary.applyReplacements(appContext, text) else text,
+                    spoken
+                )
             } finally {
                 abort.close()
             }

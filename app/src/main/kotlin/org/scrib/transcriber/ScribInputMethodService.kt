@@ -60,6 +60,7 @@ class ScribInputMethodService : InputMethodService() {
     private var stage = Stage.Idle
     private var inputViewStarted = false
     private var automaticTake = false
+    private var digitTake = false
     private var takeEngine: TranscriptionEngine? = null
     private var stream: AudioStream? = null
     private var microphone: MicrophoneStream? = null
@@ -74,6 +75,7 @@ class ScribInputMethodService : InputMethodService() {
     private var takeStartMs = 0L
 
     private var notice: String? = null
+    private var digitNotice: String? = null
     private var keyboardTargetsCache: List<KeyboardLayoutTarget>? = null
     private var modelChoicesCache: List<ModelManager.ModelChoice>? = null
 
@@ -89,6 +91,7 @@ class ScribInputMethodService : InputMethodService() {
         keyboardHeight = effectiveKeyboardHeight()
         val fresh = DictationView(this, palette, keyboardHeight)
         fresh.onRecord = { act() }
+        fresh.onDictateDigits = { act(digits = true) }
         fresh.onKeyboard = { leave() }
         fresh.onKeyboardLayout = { target -> leave(target) }
         fresh.onBackspace = { deletePrevious() }
@@ -102,18 +105,18 @@ class ScribInputMethodService : InputMethodService() {
     override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
         // A restart can change InputType even while the keyboard window remains on screen.
         // Cancel and invalidate the previous take before reports can reach the new editor.
-        if (automaticTake) abandon()
+        if (automaticTake || digitTake) abandon()
         if (!restarting) view?.closeDialPad()
         super.onStartInput(info, restarting)
     }
 
     override fun onFinishInput() {
-        if (automaticTake) abandon()
+        if (automaticTake || digitTake) abandon()
         super.onFinishInput()
     }
 
     override fun onUnbindInput() {
-        if (automaticTake) abandon()
+        if (automaticTake || digitTake) abandon()
         super.onUnbindInput()
     }
 
@@ -124,6 +127,7 @@ class ScribInputMethodService : InputMethodService() {
         }
         paintSystemKeys()
         notice = null
+        digitNotice = null
         keyboardTargetsCache = null
         modelChoicesCache = null
         render()
@@ -147,7 +151,7 @@ class ScribInputMethodService : InputMethodService() {
 
     override fun onWindowHidden() {
         view?.closeDialPad()
-        if (automaticTake) abandon()
+        if (automaticTake || digitTake) abandon()
         inputViewStarted = false
         super.onWindowHidden()
     }
@@ -194,14 +198,14 @@ class ScribInputMethodService : InputMethodService() {
         super.onDestroy()
     }
 
-    private fun act() {
+    private fun act(digits: Boolean = false) {
         if (BenchmarkBatchGate.isActive) return
         when (blocker()) {
             // An input method cannot ask for a permission itself, so the app is opened to do it.
             Blocker.Microphone -> openApp(requestMicrophone = true)
             Blocker.Model -> openApp(requestMicrophone = false)
             Blocker.None -> when (stage) {
-                Stage.Idle -> listen()
+                Stage.Idle -> listen(digits = digits)
                 Stage.Listening -> finish()
                 Stage.Finishing -> Unit
             }
@@ -220,21 +224,24 @@ class ScribInputMethodService : InputMethodService() {
         render()
     }
 
-    private fun listen(automatic: Boolean = false) {
+    private fun listen(automatic: Boolean = false, digits: Boolean = false) {
         if (BenchmarkBatchGate.isActive || RecordingForegroundService.state.value != null) return
+        if (digits && currentInputConnection == null) return
         val id = session
-        notice = null
+        if (digits) digitNotice = null else notice = null
         inserted = ""
         lastWordHapticAt = -WORD_HAPTIC_INTERVAL_MS
         val request = StreamRequest()
         request.sampleRate = MicrophoneStream.SAMPLE_RATE
         request.channels = 1
+        val digitLanguage = if (digits) ModelManager.language(this) else null
+        if (digits) request.languageHint = digitLanguage
         val engine = if (automatic) {
             TranscriptionEngine.forAutomaticKeyboard(this) ?: return
         } else {
             TranscriptionEngine.get(applicationContext)
         }
-        val audio = engine.openStream(request, report(id))
+        val audio = engine.openStream(request, report(id, digits, digitLanguage), applyWordReplacements = !digits)
         // This stream is bound to a concrete local engine; never resolve the generic route
         // again for an automatic take, even if model selection changes during construction.
         if (automatic && EndpointPlugins.plugin?.isActive(this) == true) {
@@ -252,7 +259,7 @@ class ScribInputMethodService : InputMethodService() {
         if (!capture.start()) {
             audio.cancel()
             reset()
-            notice = getString(R.string.record_failed)
+            if (digits) digitNotice = getString(R.string.record_failed) else notice = getString(R.string.record_failed)
             render()
             return
         }
@@ -261,6 +268,7 @@ class ScribInputMethodService : InputMethodService() {
         takeStartMs = System.currentTimeMillis()
         ModelManager.addKeyboardSession(this)
         automaticTake = automatic
+        digitTake = digits
         stage = Stage.Listening
         render()
     }
@@ -301,6 +309,7 @@ class ScribInputMethodService : InputMethodService() {
         session++
         stage = Stage.Idle
         automaticTake = false
+        digitTake = false
         stream = null
         // A stream may fail or settle by itself while the recorder is still running.
         microphone?.stop()
@@ -313,12 +322,12 @@ class ScribInputMethodService : InputMethodService() {
         if (engine != null) releaseModel(engine)
     }
 
-    private fun settled(message: String?) {
+    private fun settled(message: String?, digits: Boolean = false) {
         val complete = stage == Stage.Finishing && message == null
         reset()
-        notice = message
+        if (digits) digitNotice = message else notice = message
         render()
-        if (complete && !ModelManager.keyboardKeepOpen(this)) {
+        if (complete && !digits && !ModelManager.keyboardKeepOpen(this)) {
             keyboard()
         }
     }
@@ -366,43 +375,57 @@ class ScribInputMethodService : InputMethodService() {
         }
     }
 
-    private fun report(id: Int): ITranscriptionCallback = object : ITranscriptionCallback.Stub() {
+    private fun report(id: Int, digits: Boolean, digitLanguage: String?) =
+        object : ITranscriptionCallback.Stub() {
 
-        override fun onTranscriptionProgress(text: String?) {
-            val value = text ?: return
-            main.post { if (id == session) insert(value, progress = true) }
-        }
+            override fun onTranscriptionProgress(text: String?) {
+                // Validate the entire number first; a partial result must never reach the editor.
+                if (digits) return
+                val value = text ?: return
+                main.post { if (id == session) insert(value, progress = true) }
+            }
 
-        override fun onTranscriptionSegment(startMs: Long, endMs: Long, text: String?) {
-        }
+            override fun onTranscriptionSegment(startMs: Long, endMs: Long, text: String?) {
+            }
 
-        override fun onTranscriptionResult(text: String?) {
-            val value = text ?: ""
-            main.post {
-                if (id == session) {
-                    insert(value)
-                    val feedback = if (Build.VERSION.SDK_INT >= 30) {
-                        HapticFeedbackConstants.CONFIRM
-                    } else {
-                        HapticFeedbackConstants.LONG_PRESS
+            override fun onTranscriptionResult(text: String?) {
+                val value = text ?: ""
+                main.post {
+                    if (id == session) {
+                        if (digits) {
+                            val number = SpokenDigits.format(value, digitLanguage)
+                            if (number == null) {
+                                settled(getString(R.string.ime_digits_retry), digits = true)
+                                return@post
+                            }
+                            if (currentInputConnection?.commitText(number, 1) == true) {
+                                ModelManager.addKeyboardWords(this@ScribInputMethodService, number)
+                            }
+                        } else {
+                            insert(value)
+                        }
+                        val feedback = if (Build.VERSION.SDK_INT >= 30) {
+                            HapticFeedbackConstants.CONFIRM
+                        } else {
+                            HapticFeedbackConstants.LONG_PRESS
+                        }
+                        view?.takeIf { it.isShown }?.performHapticFeedback(feedback)
+                        settled(null, digits)
                     }
-                    view?.takeIf { it.isShown }?.performHapticFeedback(feedback)
-                    settled(null)
                 }
             }
-        }
 
-        override fun onTranscriptionError(error: TranscriptionError?) {
-            val message = when (error?.type) {
-                ErrorType.CANCELLED -> null
-                ErrorType.MODEL_NOT_AVAILABLE -> getString(
-                    if (BuildConfig.ENDPOINTS_ONLY) R.string.ime_needs_endpoint else R.string.ime_needs_model
-                )
-                else -> brief(error?.message) ?: getString(R.string.transcribe_failed)
+            override fun onTranscriptionError(error: TranscriptionError?) {
+                val message = when (error?.type) {
+                    ErrorType.CANCELLED -> null
+                    ErrorType.MODEL_NOT_AVAILABLE -> getString(
+                        if (BuildConfig.ENDPOINTS_ONLY) R.string.ime_needs_endpoint else R.string.ime_needs_model
+                    )
+                    else -> brief(error?.message) ?: getString(R.string.transcribe_failed)
+                }
+                main.post { if (id == session) settled(message, digits) }
             }
-            main.post { if (id == session) settled(message) }
         }
-    }
 
     private fun brief(message: String?): String? {
         val text = message?.trim().orEmpty()
@@ -513,6 +536,14 @@ class ScribInputMethodService : InputMethodService() {
             listening = stage == Stage.Listening,
             enabled = stage != Stage.Finishing,
             canOpenDialPad = stage == Stage.Idle,
+            dictatingDigits = digitTake,
+            digitMessage = when {
+                digitNotice != null -> digitNotice
+                digitTake && stage == Stage.Listening -> getString(R.string.ime_digits_hint)
+                digitTake && stage == Stage.Finishing -> getString(R.string.ime_finishing)
+                else -> null
+            },
+            digitAlert = digitNotice != null,
             modelName = ModelManager.activeDisplayName(this),
             models = if (stage == Stage.Idle) modelChoices() else emptyList(),
             keyboardTargets = keyboardTargets(),
@@ -539,6 +570,7 @@ private class DictationView(
 ) : LinearLayout(context) {
 
     var onRecord: () -> Unit = {}
+    var onDictateDigits: () -> Unit = {}
     var onKeyboard: () -> Unit = {}
     var onKeyboardLayout: (KeyboardLayoutTarget) -> Unit = {}
     var onBackspace: () -> Unit = {}
@@ -546,11 +578,30 @@ private class DictationView(
     var onCustomKey: (String) -> Unit = {}
     var onModel: (String) -> Unit = {}
 
+    private val voiceControlsHeader = FrameLayout(context)
     private val voiceHeader = LinearLayout(context)
     private val voicePanel = LinearLayout(context)
-    private val dialPad = LinearLayout(context)
-    private val dialPadTitle = TextView(context)
+    private val shortDialPad = resources.configuration.let {
+        it.screenHeightDp in 1..440 && it.screenWidthDp >= 360
+    }
+    private val dialPad = object : LinearLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val cap = dp(if (shortDialPad) 336 else 192)
+            val width = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+                cap
+            } else {
+                min(MeasureSpec.getSize(widthMeasureSpec), cap)
+            }
+            super.onMeasure(
+                MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec
+            )
+        }
+    }
+    private val dialPadNotice = TextView(context)
     private val dialPadToggle = RoundKey(context, palette, filled = false)
+    private val dialPadBack = RoundKey(context, palette, filled = false)
+    private val digitRecord = RoundKey(context, palette, filled = true)
+    private val digitKeys = mutableListOf<RoundKey>()
     private val status = TextView(context)
     private val model = TextView(context)
     private val modelScroller = HorizontalScrollView(context)
@@ -581,20 +632,8 @@ private class DictationView(
         setPadding(dp(20), dp(keyboardHeight.topPaddingDp), dp(20), basePadding)
         applyBottomInset()
 
-        val header = FrameLayout(context)
         voiceHeader.orientation = VERTICAL
-        header.addView(voiceHeader, FrameLayout.LayoutParams(
-            LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL
-        ).apply {
-            marginStart = dp(48)
-            marginEnd = dp(48)
-        })
-        dialPadTitle.text = context.getString(R.string.ime_number_pad)
-        dialPadTitle.textSize = 15f
-        dialPadTitle.gravity = Gravity.CENTER
-        dialPadTitle.setTextColor(quietColor)
-        dialPadTitle.visibility = GONE
-        header.addView(dialPadTitle, FrameLayout.LayoutParams(
+        voiceControlsHeader.addView(voiceHeader, FrameLayout.LayoutParams(
             LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL
         ).apply {
             marginStart = dp(48)
@@ -602,21 +641,20 @@ private class DictationView(
         })
         dialPadToggle.label = "123"
         dialPadToggle.contentDescription = context.getString(R.string.ime_number_pad)
-        dialPadToggle.setOnClickListener {
-            it.keyTap()
-            if (dialPadOpen) closeDialPad() else openDialPad()
-        }
-        header.addView(dialPadToggle, FrameLayout.LayoutParams(
+        dialPadToggle.setOnClickListener { it.keyTap(); openDialPad() }
+        voiceControlsHeader.addView(dialPadToggle, FrameLayout.LayoutParams(
             dp(48), dp(48), Gravity.END or Gravity.CENTER_VERTICAL
         ))
-        addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(voiceControlsHeader, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         voicePanel.orientation = VERTICAL
         addView(voicePanel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         dialPad.orientation = VERTICAL
         // Keep the familiar digit order in right-to-left locales, too.
         dialPad.layoutDirection = LAYOUT_DIRECTION_LTR
         dialPad.visibility = GONE
-        addView(dialPad, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(dialPad, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
 
         status.textSize = 13.5f
         status.gravity = Gravity.CENTER
@@ -701,14 +739,34 @@ private class DictationView(
         listening: Boolean,
         enabled: Boolean,
         canOpenDialPad: Boolean,
+        dictatingDigits: Boolean,
+        digitMessage: String?,
+        digitAlert: Boolean,
         modelName: String?,
         models: List<ModelManager.ModelChoice>,
         keyboardTargets: List<KeyboardLayoutTarget>,
         customKeys: List<String>
     ) {
-        if (!canOpenDialPad) closeDialPad()
+        if (!canOpenDialPad && !dictatingDigits) closeDialPad()
         dialPadToggle.isEnabled = canOpenDialPad
         dialPadToggle.alpha = if (canOpenDialPad) 1f else 0.45f
+        dialPadBack.isEnabled = canOpenDialPad
+        dialPadBack.alpha = dialPadToggle.alpha
+        dialPadNotice.text = digitMessage.orEmpty()
+        dialPadNotice.visibility = if (digitMessage.isNullOrEmpty()) GONE else VISIBLE
+        dialPadNotice.setTextColor(if (digitAlert) alertColor else quietColor)
+        val digitListening = dictatingDigits && listening
+        digitRecord.glyph = if (digitListening) RoundKey.Glyph.Stop else RoundKey.Glyph.Mic
+        digitRecord.contentDescription = context.getString(
+            if (digitListening) R.string.action_stop else R.string.ime_dictate_digits
+        )
+        digitRecord.isEnabled = enabled
+        digitRecord.alpha = if (enabled) 1f else 0.45f
+        digitKeys.forEach { key ->
+            if (dictatingDigits) key.isPressed = false
+            key.isEnabled = !dictatingDigits
+            key.alpha = if (dictatingDigits) 0.45f else 1f
+        }
         status.text = message
         status.setTextColor(if (alert) alertColor else quietColor)
         val switchable = models.size > 1
@@ -743,18 +801,50 @@ private class DictationView(
 
     private fun showDialPad(open: Boolean) {
         dialPadOpen = open
-        voiceHeader.visibility = if (open) GONE else VISIBLE
+        voiceControlsHeader.visibility = if (open) GONE else VISIBLE
         voicePanel.visibility = if (open) GONE else VISIBLE
-        dialPadTitle.visibility = if (open) VISIBLE else GONE
         dialPad.visibility = if (open) VISIBLE else GONE
-        dialPadToggle.label = if (open) null else "123"
-        dialPadToggle.contentDescription = context.getString(
-            if (open) R.string.ime_back_to_dictation else R.string.ime_number_pad
-        )
     }
 
     private fun populateDialPad() {
-        val rows = if (resources.configuration.screenHeightDp in 1..440) {
+        dialPadNotice.textSize = 13f
+        dialPadNotice.gravity = Gravity.CENTER
+        dialPadNotice.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+        dialPadNotice.setPadding(dp(6), 0, dp(6), dp(4))
+        dialPad.addView(dialPadNotice, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+
+        val toolbar = FrameLayout(context)
+        val title = TextView(context).apply {
+            setText(R.string.ime_number_pad)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(quietColor)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        toolbar.addView(title, FrameLayout.LayoutParams(
+            LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER
+        ).apply {
+            marginStart = dp(55)
+            marginEnd = dp(55)
+        })
+
+        val edge = dp(if (shortDialPad) 4 else 8)
+        dialPadBack.glyph = RoundKey.Glyph.Back
+        dialPadBack.contentDescription = context.getString(R.string.ime_back_to_dictation)
+        dialPadBack.setOnClickListener { it.keyTap(); closeDialPad() }
+        toolbar.addView(dialPadBack, FrameLayout.LayoutParams(
+            dp(48), dp(48), Gravity.LEFT or Gravity.CENTER_VERTICAL
+        ).apply { leftMargin = edge })
+        digitRecord.contentDescription = context.getString(R.string.ime_dictate_digits)
+        digitRecord.setOnClickListener { it.keyTap(); onDictateDigits() }
+        toolbar.addView(digitRecord, FrameLayout.LayoutParams(
+            dp(48), dp(48), Gravity.RIGHT or Gravity.CENTER_VERTICAL
+        ).apply { rightMargin = edge })
+        dialPad.addView(toolbar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+
+        val rows = if (shortDialPad) {
             listOf(listOf("1", "2", "3", "4", "5", "+"), listOf("6", "7", "8", "9", "0", null))
         } else {
             listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("+", "0", null))
@@ -772,13 +862,11 @@ private class DictationView(
                 } else {
                     key.setOnClickListener { it.keyTap(); onCustomKey(label) }
                 }
-                row.addView(key, LayoutParams(0, dp(48), 1f).apply {
-                    marginStart = dp(3)
-                    marginEnd = dp(3)
-                })
+                digitKeys.add(key)
+                row.addView(key, LayoutParams(0, dp(48), 1f))
             }
             dialPad.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(5)
+                topMargin = dp(4)
             })
         }
     }
@@ -1000,7 +1088,7 @@ private class RoundKey(
     private val labelScale: Float = 0.25f,
 ) : View(context) {
 
-    enum class Glyph { Mic, Stop, Keyboard, Backspace }
+    enum class Glyph { Mic, Stop, Keyboard, Backspace, Back }
 
     var glyph = Glyph.Mic
         set(value) {
@@ -1095,6 +1183,7 @@ private class RoundKey(
             Glyph.Stop -> drawStop(canvas, cx, cy, size)
             Glyph.Keyboard -> drawKeyboard(canvas, cx, cy, size)
             Glyph.Backspace -> drawBackspace(canvas, cx, cy, size)
+            Glyph.Back -> drawBack(canvas, cx, cy, size)
         }
     }
 
@@ -1131,6 +1220,16 @@ private class RoundKey(
         }
         box.set(cx - gap, cy + size * 0.055f, cx + gap, cy + size * 0.105f)
         canvas.drawRoundRect(box, key, key, paint)
+    }
+
+    private fun drawBack(canvas: Canvas, cx: Float, cy: Float, size: Float) {
+        val tip = cx - size * 0.18f
+        val wing = size * 0.13f
+        stroke(size * 0.052f)
+        canvas.drawLine(tip, cy, cx + size * 0.17f, cy, paint)
+        canvas.drawLine(tip, cy, tip + wing, cy - wing, paint)
+        canvas.drawLine(tip, cy, tip + wing, cy + wing, paint)
+        paint.style = Paint.Style.FILL
     }
 
     private fun drawBackspace(canvas: Canvas, cx: Float, cy: Float, size: Float) {

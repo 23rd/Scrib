@@ -114,6 +114,9 @@
     <string name="ime_keyboard">Klawiatura</string>
     <string name="ime_number_pad">Klawiatura numeryczna</string>
     <string name="ime_back_to_dictation">Wróć do dyktowania</string>
+    <string name="ime_dictate_digits">Dyktuj cyfry</string>
+    <string name="ime_digits_hint">Wypowiadaj cyfry pojedynczo</string>
+    <string name="ime_digits_retry">Nie rozpoznano numeru. Wypowiadaj cyfry pojedynczo.</string>
     <string name="ime_needs_model">Brak modelu mowy — otwórz Scrib i pobierz jeden.</string>
     <string name="ime_needs_endpoint">Nie ma jeszcze punktu końcowego transkrypcji — otwórz Scrib i skonfiguruj go.</string>
     <string name="ime_layout_buttons_title">Przyciski układów</string>

@@ -55,14 +55,21 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
         }
     }
 
-    override fun openStream(request: StreamRequest?, callback: ITranscriptionCallback): AudioStream =
+    override fun openStream(
+        request: StreamRequest?,
+        callback: ITranscriptionCallback,
+        applyWordReplacements: Boolean,
+    ): AudioStream =
         AudioStream(request, callback) { samples, count, language, _, cancellation ->
             val (segments, detected) = synchronized(lock) {
                 val handle = requireModel(cancellation)
                 recognize(handle, samples, count, language, cancellation, 0L, {})
             }
             val text = segments.joinToString(" ") { it.text }
-            TranscribedSegment(Dictionary.applyReplacements(app, text), detected)
+            TranscribedSegment(
+                if (applyWordReplacements) Dictionary.applyReplacements(app, text) else text,
+                detected
+            )
         }
 
     override fun transcribeToSegments(

@@ -139,6 +139,9 @@
     <string name="ime_keyboard">Keyboard</string>
     <string name="ime_number_pad">Number pad</string>
     <string name="ime_back_to_dictation">Back to dictation</string>
+    <string name="ime_dictate_digits">Dictate digits</string>
+    <string name="ime_digits_hint">Say one digit at a time</string>
+    <string name="ime_digits_retry">Couldn’t read the number. Say one digit at a time.</string>
     <string name="ime_needs_model">No speech model yet — open Scrib and download one.</string>
     <string name="ime_needs_endpoint">No transcription endpoint yet — open Scrib and set one up.</string>
     <string name="ime_layout_buttons_title">Keyboard layout buttons</string>

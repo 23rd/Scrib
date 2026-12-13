@@ -114,6 +114,9 @@
     <string name="ime_keyboard">Tastatur</string>
     <string name="ime_number_pad">Ziffernblock</string>
     <string name="ime_back_to_dictation">Zurück zum Diktat</string>
+    <string name="ime_dictate_digits">Ziffern diktieren</string>
+    <string name="ime_digits_hint">Ziffern einzeln sprechen</string>
+    <string name="ime_digits_retry">Zahl nicht erkannt. Sprich die Ziffern einzeln.</string>
     <string name="ime_needs_model">Noch kein Sprachmodell — öffne Scrib und lade eines herunter.</string>
     <string name="ime_needs_endpoint">Noch kein Transkriptions-Endpoint — öffne Scrib und richte einen ein.</string>
     <string name="ime_layout_buttons_title">Tastaturlayout-Schaltflächen</string>

@@ -114,6 +114,9 @@
     <string name="ime_keyboard">Клавіатура</string>
     <string name="ime_number_pad">Цифрова панель</string>
     <string name="ime_back_to_dictation">Повернутися до диктування</string>
+    <string name="ime_dictate_digits">Диктувати цифри</string>
+    <string name="ime_digits_hint">Вимовляйте цифри по одній</string>
+    <string name="ime_digits_retry">Не вдалося розпізнати номер. Вимовляйте цифри по одній.</string>
     <string name="ime_needs_model">Моделі ще немає — відкрийте Scrib і завантажте її.</string>
     <string name="ime_needs_endpoint">Точку розпізнавання ще не налаштовано — відкрийте Scrib і налаштуйте її.</string>
     <string name="ime_layout_buttons_title">Кнопки розкладок</string>

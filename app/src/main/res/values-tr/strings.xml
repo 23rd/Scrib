@@ -114,6 +114,9 @@
     <string name="ime_keyboard">Klavye</string>
     <string name="ime_number_pad">Sayısal tuş takımı</string>
     <string name="ime_back_to_dictation">Dikteye dön</string>
+    <string name="ime_dictate_digits">Rakamları dikte et</string>
+    <string name="ime_digits_hint">Rakamları tek tek söyle</string>
+    <string name="ime_digits_retry">Numara tanınmadı. Rakamları tek tek söyle.</string>
     <string name="ime_needs_model">Henüz konuşma modeli yok — Scrib\'i açıp bir tane indirin.</string>
     <string name="ime_needs_endpoint">Henüz yazıya dökme uç noktası yok — Scrib’u açıp bir tane ayarlayın.</string>
     <string name="ime_layout_buttons_title">Klavye düzeni düğmeleri</string>

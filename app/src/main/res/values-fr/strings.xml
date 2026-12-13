@@ -114,6 +114,9 @@
     <string name="ime_keyboard">Clavier</string>
     <string name="ime_number_pad">Pavé numérique</string>
     <string name="ime_back_to_dictation">Revenir à la dictée</string>
+    <string name="ime_dictate_digits">Dicter des chiffres</string>
+    <string name="ime_digits_hint">Dis les chiffres un par un</string>
+    <string name="ime_digits_retry">Nombre non reconnu. Dis les chiffres un par un.</string>
     <string name="ime_needs_model">Aucun modèle vocal — ouvrez Scrib et téléchargez-en un.</string>
     <string name="ime_needs_endpoint">Aucun point de terminaison de transcription : ouvrez Scrib et configurez-en un.</string>
     <string name="ime_layout_buttons_title">Boutons de disposition</string>

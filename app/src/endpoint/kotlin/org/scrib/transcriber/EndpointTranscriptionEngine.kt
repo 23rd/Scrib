@@ -58,7 +58,11 @@ class EndpointTranscriptionEngine(
         }
     }
 
-    override fun openStream(request: StreamRequest?, callback: ITranscriptionCallback): AudioStream {
+    override fun openStream(
+        request: StreamRequest?,
+        callback: ITranscriptionCallback,
+        applyWordReplacements: Boolean,
+    ): AudioStream {
         val language = request?.languageHint?.takeIf { it.isNotEmpty() }
         return AudioStream(request, callback) { samples, sampleCount, _, prompt, _ ->
             val wav = WavWriter.encode(samples, sampleCount, SAMPLE_RATE)
@@ -68,7 +72,10 @@ class EndpointTranscriptionEngine(
                 Log.w(TAG, "Stream segment failed ($target): ${e.message}", e)
                 throw e
             }
-            TranscribedSegment(Dictionary.applyReplacements(appContext, transcript.text), language)
+            TranscribedSegment(
+                if (applyWordReplacements) Dictionary.applyReplacements(appContext, transcript.text) else transcript.text,
+                language
+            )
         }
     }
 

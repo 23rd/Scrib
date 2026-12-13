@@ -66,12 +66,15 @@ class SherpaTranscriptionEngine private constructor(private val appContext: Cont
         }
     }
 
-    override fun openStream(request: StreamRequest?, callback: ITranscriptionCallback): AudioStream {
+    override fun openStream(
+        request: StreamRequest?,
+        callback: ITranscriptionCallback,
+        applyWordReplacements: Boolean,
+    ): AudioStream {
         val language = request?.languageHint ?: activeLanguage()
         return AudioStream(request, callback) { samples, sampleCount, _, _, _ ->
-            val text = Dictionary.applyReplacements(
-                appContext, decodeWindow(copyWindow(samples, 0, sampleCount), request?.languageHint)
-            )
+            val raw = decodeWindow(copyWindow(samples, 0, sampleCount), request?.languageHint)
+            val text = if (applyWordReplacements) Dictionary.applyReplacements(appContext, raw) else raw
             Log.d(TAG, "stream chunk: $sampleCount samples -> ${text.length} chars")
             TranscribedSegment(text, language)
         }
