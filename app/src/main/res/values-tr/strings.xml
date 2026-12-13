@@ -112,6 +112,8 @@
     <string name="ime_speak">Konuş</string>
     <string name="ime_backspace">Sil</string>
     <string name="ime_keyboard">Klavye</string>
+    <string name="ime_number_pad">Sayısal tuş takımı</string>
+    <string name="ime_back_to_dictation">Dikteye dön</string>
     <string name="ime_needs_model">Henüz konuşma modeli yok — Scrib\'i açıp bir tane indirin.</string>
     <string name="ime_needs_endpoint">Henüz yazıya dökme uç noktası yok — Scrib’u açıp bir tane ayarlayın.</string>
     <string name="ime_layout_buttons_title">Klavye düzeni düğmeleri</string>

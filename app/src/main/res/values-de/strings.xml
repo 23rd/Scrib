@@ -112,6 +112,8 @@
     <string name="ime_speak">Sprechen</string>
     <string name="ime_backspace">Löschen</string>
     <string name="ime_keyboard">Tastatur</string>
+    <string name="ime_number_pad">Ziffernblock</string>
+    <string name="ime_back_to_dictation">Zurück zum Diktat</string>
     <string name="ime_needs_model">Noch kein Sprachmodell — öffne Scrib und lade eines herunter.</string>
     <string name="ime_needs_endpoint">Noch kein Transkriptions-Endpoint — öffne Scrib und richte einen ein.</string>
     <string name="ime_layout_buttons_title">Tastaturlayout-Schaltflächen</string>

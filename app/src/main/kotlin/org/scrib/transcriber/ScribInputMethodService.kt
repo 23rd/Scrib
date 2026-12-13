@@ -27,6 +27,7 @@ import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.text.TextUtils
 import android.util.TypedValue
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -91,6 +92,7 @@ class ScribInputMethodService : InputMethodService() {
         fresh.onKeyboard = { leave() }
         fresh.onKeyboardLayout = { target -> leave(target) }
         fresh.onBackspace = { deletePrevious() }
+        fresh.onDialPadBackspace = { sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL) }
         fresh.onCustomKey = { snippet -> insertCustom(snippet) }
         fresh.onModel = { key -> selectModel(key) }
         view = fresh
@@ -101,6 +103,7 @@ class ScribInputMethodService : InputMethodService() {
         // A restart can change InputType even while the keyboard window remains on screen.
         // Cancel and invalidate the previous take before reports can reach the new editor.
         if (automaticTake) abandon()
+        if (!restarting) view?.closeDialPad()
         super.onStartInput(info, restarting)
     }
 
@@ -137,11 +140,13 @@ class ScribInputMethodService : InputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        view?.closeDialPad()
         abandon()
         inputViewStarted = false
     }
 
     override fun onWindowHidden() {
+        view?.closeDialPad()
         if (automaticTake) abandon()
         inputViewStarted = false
         super.onWindowHidden()
@@ -507,6 +512,7 @@ class ScribInputMethodService : InputMethodService() {
             alert = notice != null || blocker != Blocker.None,
             listening = stage == Stage.Listening,
             enabled = stage != Stage.Finishing,
+            canOpenDialPad = stage == Stage.Idle,
             modelName = ModelManager.activeDisplayName(this),
             models = if (stage == Stage.Idle) modelChoices() else emptyList(),
             keyboardTargets = keyboardTargets(),
@@ -525,9 +531,8 @@ class ScribInputMethodService : InputMethodService() {
     }
 }
 
-// Built by hand rather than inflated: the window is a status line, a level meter and three round
-// keys, and a layout file would say less about it than this does.
-    private class DictationView(
+// Voice controls and the optional number pad share the same input window and palette.
+private class DictationView(
     context: Context,
     private val palette: KeyboardPalette,
     private val keyboardHeight: KeyboardHeight,
@@ -537,9 +542,15 @@ class ScribInputMethodService : InputMethodService() {
     var onKeyboard: () -> Unit = {}
     var onKeyboardLayout: (KeyboardLayoutTarget) -> Unit = {}
     var onBackspace: () -> Unit = {}
+    var onDialPadBackspace: () -> Unit = {}
     var onCustomKey: (String) -> Unit = {}
     var onModel: (String) -> Unit = {}
 
+    private val voiceHeader = LinearLayout(context)
+    private val voicePanel = LinearLayout(context)
+    private val dialPad = LinearLayout(context)
+    private val dialPadTitle = TextView(context)
+    private val dialPadToggle = RoundKey(context, palette, filled = false)
     private val status = TextView(context)
     private val model = TextView(context)
     private val modelScroller = HorizontalScrollView(context)
@@ -562,6 +573,7 @@ class ScribInputMethodService : InputMethodService() {
     private var customScrollRestored = false
     private var choices: List<ModelManager.ModelChoice> = emptyList()
     private var modelsOpen = false
+    private var dialPadOpen = false
 
     init {
         orientation = VERTICAL
@@ -569,10 +581,47 @@ class ScribInputMethodService : InputMethodService() {
         setPadding(dp(20), dp(keyboardHeight.topPaddingDp), dp(20), basePadding)
         applyBottomInset()
 
+        val header = FrameLayout(context)
+        voiceHeader.orientation = VERTICAL
+        header.addView(voiceHeader, FrameLayout.LayoutParams(
+            LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL
+        ).apply {
+            marginStart = dp(48)
+            marginEnd = dp(48)
+        })
+        dialPadTitle.text = context.getString(R.string.ime_number_pad)
+        dialPadTitle.textSize = 15f
+        dialPadTitle.gravity = Gravity.CENTER
+        dialPadTitle.setTextColor(quietColor)
+        dialPadTitle.visibility = GONE
+        header.addView(dialPadTitle, FrameLayout.LayoutParams(
+            LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL
+        ).apply {
+            marginStart = dp(48)
+            marginEnd = dp(48)
+        })
+        dialPadToggle.label = "123"
+        dialPadToggle.contentDescription = context.getString(R.string.ime_number_pad)
+        dialPadToggle.setOnClickListener {
+            it.keyTap()
+            if (dialPadOpen) closeDialPad() else openDialPad()
+        }
+        header.addView(dialPadToggle, FrameLayout.LayoutParams(
+            dp(48), dp(48), Gravity.END or Gravity.CENTER_VERTICAL
+        ))
+        addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        voicePanel.orientation = VERTICAL
+        addView(voicePanel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        dialPad.orientation = VERTICAL
+        // Keep the familiar digit order in right-to-left locales, too.
+        dialPad.layoutDirection = LAYOUT_DIRECTION_LTR
+        dialPad.visibility = GONE
+        addView(dialPad, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+
         status.textSize = 13.5f
         status.gravity = Gravity.CENTER
         status.setTextColor(quietColor)
-        addView(status, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        voiceHeader.addView(status, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
         model.textSize = 11f
         model.gravity = Gravity.CENTER
@@ -580,7 +629,7 @@ class ScribInputMethodService : InputMethodService() {
         model.alpha = 0.75f
         model.isClickable = false
         model.setOnClickListener { it.keyTap(); toggleModels() }
-        addView(model, LayoutParams(LayoutParams.MATCH_PARENT, dp(32)).apply {
+        voiceHeader.addView(model, LayoutParams(LayoutParams.MATCH_PARENT, dp(32)).apply {
             topMargin = dp(2)
         })
 
@@ -593,12 +642,12 @@ class ScribInputMethodService : InputMethodService() {
             visibility = GONE
             addView(modelKeys, FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         }
-        addView(modelScroller, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+        voicePanel.addView(modelScroller, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(8)
         })
 
         meter.color = color(R.color.ime_primary)
-        addView(meter, LayoutParams(LayoutParams.MATCH_PARENT, dp(keyboardHeight.meterDp)).apply {
+        voicePanel.addView(meter, LayoutParams(LayoutParams.MATCH_PARENT, dp(keyboardHeight.meterDp)).apply {
             topMargin = dp(keyboardHeight.rowGapDp)
         })
 
@@ -634,10 +683,10 @@ class ScribInputMethodService : InputMethodService() {
                 KeyboardLayouts.saveCustomScroll(context, scrollX)
             }
         }
-        addView(customScroller, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+        voicePanel.addView(customScroller, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(12)
         })
-        addView(controlRow, LayoutParams(LayoutParams.MATCH_PARENT, dp(64)).apply {
+        voicePanel.addView(controlRow, LayoutParams(LayoutParams.MATCH_PARENT, dp(64)).apply {
             topMargin = dp(keyboardHeight.rowGapDp)
         })
         controlRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
@@ -651,11 +700,15 @@ class ScribInputMethodService : InputMethodService() {
         alert: Boolean,
         listening: Boolean,
         enabled: Boolean,
+        canOpenDialPad: Boolean,
         modelName: String?,
         models: List<ModelManager.ModelChoice>,
         keyboardTargets: List<KeyboardLayoutTarget>,
         customKeys: List<String>
     ) {
+        if (!canOpenDialPad) closeDialPad()
+        dialPadToggle.isEnabled = canOpenDialPad
+        dialPadToggle.alpha = if (canOpenDialPad) 1f else 0.45f
         status.text = message
         status.setTextColor(if (alert) alertColor else quietColor)
         val switchable = models.size > 1
@@ -676,6 +729,58 @@ class ScribInputMethodService : InputMethodService() {
         meter.alpha = if (listening) 1f else 0.4f
         updateKeyboardKeys(keyboardTargets)
         updateCustomKeys(customKeys)
+    }
+
+    private fun openDialPad() {
+        if (dialPad.childCount == 0) populateDialPad()
+        closeModels()
+        showDialPad(true)
+    }
+
+    fun closeDialPad() {
+        if (dialPadOpen) showDialPad(false)
+    }
+
+    private fun showDialPad(open: Boolean) {
+        dialPadOpen = open
+        voiceHeader.visibility = if (open) GONE else VISIBLE
+        voicePanel.visibility = if (open) GONE else VISIBLE
+        dialPadTitle.visibility = if (open) VISIBLE else GONE
+        dialPad.visibility = if (open) VISIBLE else GONE
+        dialPadToggle.label = if (open) null else "123"
+        dialPadToggle.contentDescription = context.getString(
+            if (open) R.string.ime_back_to_dictation else R.string.ime_number_pad
+        )
+    }
+
+    private fun populateDialPad() {
+        val rows = if (resources.configuration.screenHeightDp in 1..440) {
+            listOf(listOf("1", "2", "3", "4", "5", "+"), listOf("6", "7", "8", "9", "0", null))
+        } else {
+            listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("+", "0", null))
+        }
+        for (labels in rows) {
+            val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
+            for (label in labels) {
+                val key = RoundKey(context, palette, filled = false, labelScale = 0.40f)
+                key.label = label
+                key.glyph = RoundKey.Glyph.Backspace
+                key.contentDescription = label ?: context.getString(R.string.ime_backspace)
+                if (label == null) {
+                    key.setOnClickListener { it.keyTap(); onDialPadBackspace() }
+                    key.onRepeat = { onDialPadBackspace() }
+                } else {
+                    key.setOnClickListener { it.keyTap(); onCustomKey(label) }
+                }
+                row.addView(key, LayoutParams(0, dp(48), 1f).apply {
+                    marginStart = dp(3)
+                    marginEnd = dp(3)
+                })
+            }
+            dialPad.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(5)
+            })
+        }
     }
 
     // The whole list is one row of pills under the current model, opened by tapping that name and
@@ -888,7 +993,12 @@ class ScribInputMethodService : InputMethodService() {
 
 // One round key, drawn rather than themed, so the filled microphone and the two quiet keys beside
 // it are the same shape at different weights.
-private class RoundKey(context: Context, private val palette: KeyboardPalette, private val filled: Boolean) : View(context) {
+private class RoundKey(
+    context: Context,
+    private val palette: KeyboardPalette,
+    filled: Boolean,
+    private val labelScale: Float = 0.25f,
+) : View(context) {
 
     enum class Glyph { Mic, Stop, Keyboard, Backspace }
 
@@ -928,6 +1038,8 @@ private class RoundKey(context: Context, private val palette: KeyboardPalette, p
     init {
         isClickable = true
     }
+
+    override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
 
     override fun setPressed(pressed: Boolean) {
         super.setPressed(pressed)
@@ -974,7 +1086,7 @@ private class RoundKey(context: Context, private val palette: KeyboardPalette, p
             paint.style = Paint.Style.FILL
             paint.textAlign = Paint.Align.CENTER
             paint.typeface = Typeface.DEFAULT_BOLD
-            paint.textSize = size * 0.25f
+            paint.textSize = size * labelScale
             canvas.drawText(text, cx, cy - (paint.ascent() + paint.descent()) / 2f, paint)
             return
         }

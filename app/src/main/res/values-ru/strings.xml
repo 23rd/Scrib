@@ -112,6 +112,8 @@
     <string name="ime_speak">Говорить</string>
     <string name="ime_backspace">Удалить</string>
     <string name="ime_keyboard">Клавиатура</string>
+    <string name="ime_number_pad">Цифровая панель</string>
+    <string name="ime_back_to_dictation">Вернуться к диктовке</string>
     <string name="ime_needs_model">Модели ещё нет — откройте Scrib и скачайте её.</string>
     <string name="ime_needs_endpoint">Эндпоинт распознавания ещё не задан — откройте Scrib и настройте его.</string>
     <string name="ime_layout_buttons_title">Кнопки раскладок</string>

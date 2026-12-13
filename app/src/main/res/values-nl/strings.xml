@@ -112,6 +112,8 @@
     <string name="ime_speak">Spreken</string>
     <string name="ime_backspace">Wissen</string>
     <string name="ime_keyboard">Toetsenbord</string>
+    <string name="ime_number_pad">Numeriek toetsenblok</string>
+    <string name="ime_back_to_dictation">Terug naar dicteren</string>
     <string name="ime_needs_model">Nog geen spraakmodel — open Scrib en download er een.</string>
     <string name="ime_needs_endpoint">Nog geen transcriptie-endpoint — open Scrib en stel er een in.</string>
     <string name="ime_layout_buttons_title">Toetsenbordlayoutknoppen</string>

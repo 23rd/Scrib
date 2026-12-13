@@ -112,6 +112,8 @@
     <string name="ime_speak">Falar</string>
     <string name="ime_backspace">Apagar</string>
     <string name="ime_keyboard">Teclado</string>
+    <string name="ime_number_pad">Teclado numérico</string>
+    <string name="ime_back_to_dictation">Voltar ao ditado</string>
     <string name="ime_needs_model">Ainda não há modelo de voz — abra o Scrib e baixe um.</string>
     <string name="ime_needs_endpoint">Ainda sem endpoint de transcrição — abra o Scrib e configure um.</string>
     <string name="ime_layout_buttons_title">Botões de layout</string>
