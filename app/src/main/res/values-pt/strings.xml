@@ -226,6 +226,11 @@
     <string name="dict_entry_on">Ativado — aplicado aos resultados</string>
     <string name="dict_dialog_title">Substituições de palavras</string>
     <string name="dict_dialog_body">Uma regra por linha: «ouvido=texto».</string>
+    <string name="dict_groups">Grupos</string>
+    <string name="dict_all_rules">Todas as regras</string>
+    <string name="dict_add_group">Novo grupo</string>
+    <string name="dict_group_name">Nome do grupo</string>
+    <string name="dict_ungrouped">Sem grupo</string>
     <string name="dict_enable">Ativado</string>
     <string name="dict_import">Importar</string>
     <string name="dict_export">Exportar</string>

@@ -334,7 +334,7 @@ object Dictionary {
     }
 
     private fun appendMissingSeedRules(rules: String, fromVersion: Int): String {
-        val existing = rules.lines().map { it.trim() }.toHashSet()
+        val existing = DictionaryGroup.parse(rules).flatMap { it.lines }.map { it.trim() }.toHashSet()
         val missing = ((fromVersion + 1)..CURRENT_RULES_VERSION)
             .flatMap { SEEDED_UPDATES[it] ?: emptyList() }
             .filter { it !in existing }
@@ -346,16 +346,16 @@ object Dictionary {
     }
 
     private fun migrateLines(rules: String): String {
-        val lines = rules.lines().toMutableList()
-        for (i in lines.indices) {
-            for ((old, new) in RULE_MIGRATIONS) {
-                if (lines[i] == old) {
-                    lines[i] = new
-                    break
-                }
-            }
-        }
-        return lines.joinToString("\n")
+        val migrations = RULE_MIGRATIONS.toMap()
+        return DictionaryGroup.format(DictionaryGroup.parse(rules).map { group ->
+            group.copy(lines = group.lines.map { migrations[it] ?: it })
+        })
+    }
+
+    fun save(context: Context, enabled: Boolean, rules: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_ENABLED, enabled).putString(KEY_RULES, rules)
+            .putInt(KEY_RULES_VERSION, CURRENT_RULES_VERSION).apply()
     }
 
     fun setRules(context: Context, rules: String) {
@@ -371,35 +371,48 @@ object Dictionary {
     }
 
     fun applyRules(text: String, raw: String): String {
-        if (text.isBlank() || raw.isBlank()) {
-            return text
-        }
+        if (text.isBlank() || raw.isBlank()) return text
         return try {
-            val result = raw.lines().fold(text) { acc, line ->
-                val trimmed = line.trim()
-                if (trimmed.isEmpty() || trimmed.startsWith("#")) {
-                    return@fold acc
-                }
-                val (from, to) = if ('=' in trimmed) {
-                    val parts = trimmed.split("=", limit = 2)
-                    parts[0].trim() to parts[1].trim()
-                } else {
-                    trimmed to ""
-                }
-                if (from.isEmpty()) {
-                    return@fold acc
-                }
-                val pattern = Regex(
-                    "(?<![${WORD_CHARS}])${Regex.escape(from)}(?![${WORD_CHARS}])",
-                    RegexOption.IGNORE_CASE
-                )
-                pattern.replace(acc, to)
-            }
-            val core = result.replace(Regex(" {2,}"), " ").trim()
+            val rules = compiledRules(raw)
+            if (rules.isEmpty()) return text
+            val result = rules.fold(text) { acc, rule -> rule.pattern.replace(acc, rule.replacement) }
+            val core = repeatedSpaces.replace(result, " ").trim()
             text.takeWhile { it.isWhitespace() } + core + text.takeLastWhile { it.isWhitespace() }
         } catch (e: Exception) {
-            Log.w(TAG, "applyReplacements failed: ${e.message}")
+            Log.w(TAG, "applyReplacements failed: ${e.message}", e)
             text
+        }
+    }
+
+    private data class Rule(val pattern: Regex, val replacement: String)
+    private data class Compiled(val raw: String, val rules: List<Rule>)
+
+    private val compileLock = Any()
+    private val repeatedSpaces = Regex(" {2,}")
+
+    @Volatile
+    private var compiled: Compiled? = null
+
+    private fun compiledRules(raw: String): List<Rule> {
+        compiled?.takeIf { it.raw == raw }?.let { return it.rules }
+        return synchronized(compileLock) {
+            compiled?.takeIf { it.raw == raw }?.let { return@synchronized it.rules }
+            // Stream updates reuse this immutable plan. Saving or importing another
+            // dictionary changes the text key, including any group switch changes.
+            val rules = DictionaryGroup.activeLines(raw).mapNotNull { line ->
+                if (!DictionaryGroup.isRule(line)) return@mapNotNull null
+                val from = line.substringBefore('=').trim()
+                val to = line.substringAfter('=', "").trim()
+                Rule(
+                    Regex(
+                        "(?<![${WORD_CHARS}])${Regex.escape(from)}(?![${WORD_CHARS}])",
+                        RegexOption.IGNORE_CASE,
+                    ),
+                    to,
+                )
+            }
+            compiled = Compiled(raw, rules)
+            rules
         }
     }
 }

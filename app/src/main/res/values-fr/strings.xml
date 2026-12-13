@@ -226,6 +226,11 @@
     <string name="dict_entry_on">Activé — appliqué aux résultats</string>
     <string name="dict_dialog_title">Remplacements de mots</string>
     <string name="dict_dialog_body">Une règle par ligne : «entendu=texte».</string>
+    <string name="dict_groups">Groupes</string>
+    <string name="dict_all_rules">Toutes les règles</string>
+    <string name="dict_add_group">Nouveau groupe</string>
+    <string name="dict_group_name">Nom du groupe</string>
+    <string name="dict_ungrouped">Sans groupe</string>
     <string name="dict_enable">Activé</string>
     <string name="dict_import">Importer</string>
     <string name="dict_export">Exporter</string>

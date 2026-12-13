@@ -226,6 +226,11 @@
     <string name="dict_entry_on">Aan — toegepast op resultaten</string>
     <string name="dict_dialog_title">Woordvervangingen</string>
     <string name="dict_dialog_body">Eén regel per regel: «gehoord=tekst».</string>
+    <string name="dict_groups">Groepen</string>
+    <string name="dict_all_rules">Alle regels</string>
+    <string name="dict_add_group">Nieuwe groep</string>
+    <string name="dict_group_name">Groepsnaam</string>
+    <string name="dict_ungrouped">Zonder groep</string>
     <string name="dict_enable">Ingeschakeld</string>
     <string name="dict_import">Importeren</string>
     <string name="dict_export">Exporteren</string>

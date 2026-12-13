@@ -226,6 +226,11 @@
     <string name="dict_entry_on">Включено — действует на результаты распознавания</string>
     <string name="dict_dialog_title">Замены слов</string>
     <string name="dict_dialog_body">По одному правилу на строку: «слышит=вставить».</string>
+    <string name="dict_groups">Группы</string>
+    <string name="dict_all_rules">Все правила</string>
+    <string name="dict_add_group">Новая группа</string>
+    <string name="dict_group_name">Название группы</string>
+    <string name="dict_ungrouped">Без группы</string>
     <string name="dict_enable">Включено</string>
     <string name="dict_import">Импорт</string>
     <string name="dict_export">Экспорт</string>

@@ -226,6 +226,11 @@
     <string name="dict_entry_on">Увімкнено — діє на результати</string>
     <string name="dict_dialog_title">Заміни слів</string>
     <string name="dict_dialog_body">По одному правилу на рядок: «чує=вставити».</string>
+    <string name="dict_groups">Групи</string>
+    <string name="dict_all_rules">Усі правила</string>
+    <string name="dict_add_group">Нова група</string>
+    <string name="dict_group_name">Назва групи</string>
+    <string name="dict_ungrouped">Без групи</string>
     <string name="dict_enable">Увімкнено</string>
     <string name="dict_import">Імпорт</string>
     <string name="dict_export">Експорт</string>

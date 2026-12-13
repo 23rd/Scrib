@@ -226,6 +226,11 @@
     <string name="dict_entry_on">Włączone — dotyczy wyników</string>
     <string name="dict_dialog_title">Zamiany słów</string>
     <string name="dict_dialog_body">Jedna reguła na wiersz: «usłyszano=tekst».</string>
+    <string name="dict_groups">Grupy</string>
+    <string name="dict_all_rules">Wszystkie reguły</string>
+    <string name="dict_add_group">Nowa grupa</string>
+    <string name="dict_group_name">Nazwa grupy</string>
+    <string name="dict_ungrouped">Bez grupy</string>
     <string name="dict_enable">Włączone</string>
     <string name="dict_import">Importuj</string>
     <string name="dict_export">Eksportuj</string>

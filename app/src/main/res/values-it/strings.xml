@@ -226,6 +226,11 @@
     <string name="dict_entry_on">Attivo — applicato ai risultati</string>
     <string name="dict_dialog_title">Sostituzioni di parole</string>
     <string name="dict_dialog_body">Una regola per riga: «sentito=testo».</string>
+    <string name="dict_groups">Gruppi</string>
+    <string name="dict_all_rules">Tutte le regole</string>
+    <string name="dict_add_group">Nuovo gruppo</string>
+    <string name="dict_group_name">Nome del gruppo</string>
+    <string name="dict_ungrouped">Senza gruppo</string>
     <string name="dict_enable">Attivato</string>
     <string name="dict_import">Importa</string>
     <string name="dict_export">Esporta</string>

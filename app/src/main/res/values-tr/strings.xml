@@ -226,6 +226,11 @@
     <string name="dict_entry_on">Açık — sonuçlara uygulanır</string>
     <string name="dict_dialog_title">Sözcük değiştirmeler</string>
     <string name="dict_dialog_body">Satır başına bir kural: «duyulan=metin».</string>
+    <string name="dict_groups">Gruplar</string>
+    <string name="dict_all_rules">Tüm kurallar</string>
+    <string name="dict_add_group">Yeni grup</string>
+    <string name="dict_group_name">Grup adı</string>
+    <string name="dict_ungrouped">Grupsuz</string>
     <string name="dict_enable">Etkin</string>
     <string name="dict_import">İçe aktar</string>
     <string name="dict_export">Dışa aktar</string>

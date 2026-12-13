@@ -226,6 +226,11 @@
     <string name="dict_entry_on">An — gilt für Transkriptionsergebnisse</string>
     <string name="dict_dialog_title">Wortersetzungen</string>
     <string name="dict_dialog_body">Eine Regel pro Zeile: «Gehört=Text».</string>
+    <string name="dict_groups">Gruppen</string>
+    <string name="dict_all_rules">Alle Regeln</string>
+    <string name="dict_add_group">Neue Gruppe</string>
+    <string name="dict_group_name">Gruppenname</string>
+    <string name="dict_ungrouped">Ohne Gruppe</string>
     <string name="dict_enable">Aktiviert</string>
     <string name="dict_import">Importieren</string>
     <string name="dict_export">Exportieren</string>

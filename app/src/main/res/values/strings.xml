@@ -263,6 +263,11 @@
     <string name="dict_entry_on">On — applied to transcription results</string>
     <string name="dict_dialog_title">Word replacements</string>
     <string name="dict_dialog_body">One rule per line: «heard=text».</string>
+    <string name="dict_groups">Groups</string>
+    <string name="dict_all_rules">All rules</string>
+    <string name="dict_add_group">New group</string>
+    <string name="dict_group_name">Group name</string>
+    <string name="dict_ungrouped">Ungrouped</string>
     <string name="dict_enable">Enabled</string>
     <string name="dict_import">Import</string>
     <string name="dict_export">Export</string>
