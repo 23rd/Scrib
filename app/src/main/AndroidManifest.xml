@@ -83,6 +83,7 @@
         <activity
             android:name=".DictionaryActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Scrib"/>
 
         <activity
