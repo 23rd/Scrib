@@ -1,3 +1,8 @@
+# 0.39
+• La tastiera vocale include un tastierino per digitare o dettare le cifre.
+• Le sostituzioni di parole si possono organizzare in gruppi attivabili separatamente. Durante la dettatura sono più rapide.
+• La tastiera non copre più l’editor delle sostituzioni.
+
 # 0.38
 • Tastiera Scrib: Material You, altezza regolabile, cancellazione più rapida o per parole e possibilità di lasciare la tastiera aperta dopo l’arresto.
 • Trascina le schede per riordinarle. Visualizza in anteprima e ritaglia audio e video, anche se aperti da Android.

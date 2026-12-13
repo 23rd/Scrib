@@ -1,3 +1,8 @@
+# 0.39
+• O teclado de voz ganhou um teclado numérico para digitar ou ditar algarismos.
+• As substituições de palavras podem ser ativadas ou desativadas por grupo e são mais rápidas durante o ditado.
+• O teclado deixou de tapar o editor de substituições.
+
 # 0.38
 • Teclado Scrib: Material You, altura ajustável, eliminação mais rápida ou por palavras e opção de manter o teclado aberto após parar.
 • Arraste para reordenar os separadores. Pré-visualize e corte áudio ou vídeo, mesmo ao abrir ficheiros no Android.

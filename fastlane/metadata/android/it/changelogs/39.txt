@@ -1,0 +1,3 @@
+• La tastiera vocale include un tastierino per digitare o dettare le cifre.
+• Le sostituzioni di parole si possono organizzare in gruppi attivabili separatamente. Durante la dettatura sono più rapide.
+• La tastiera non copre più l’editor delle sostituzioni.

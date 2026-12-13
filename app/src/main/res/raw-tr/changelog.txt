@@ -1,3 +1,8 @@
+# 0.39
+• Ses klavyesine rakam yazmak ve dikte etmek için sayısal tuş takımı eklendi.
+• Sözcük değiştirme grupları ayrı ayrı açılıp kapatılabilir. Dikte sırasında değiştirmeler daha hızlı uygulanır.
+• Klavye artık sözcük değiştirme düzenleyicisinin üzerini kapatmıyor.
+
 # 0.38
 • Scrib klavyesi: Material You, ayarlanabilir yükseklik, daha hızlı silme veya sözcük silme ve durdurduktan sonra klavyeyi açık tutma seçeneği.
 • Sekmeleri sürükleyerek sıralayın. Android’den açılanlar dâhil ses ve video dosyalarını önizleyin ve kırpın.

@@ -1,3 +1,8 @@
+# 0.39
+• Le clavier vocal dispose d’un pavé numérique pour saisir ou dicter des chiffres.
+• Les groupes de remplacements de mots s’activent séparément. Les remplacements sont plus rapides pendant la dictée.
+• Le clavier ne masque plus l’éditeur de remplacements.
+
 # 0.38
 • Clavier Scrib : Material You, hauteur réglable, effacement accéléré ou par mots, et option pour garder le clavier ouvert après l’arrêt.
 • Réorganisez les onglets par glisser-déposer. Prévisualisez et découpez les fichiers audio ou vidéo, même ouverts depuis Android.

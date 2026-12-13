@@ -1,0 +1,3 @@
+• Le clavier vocal dispose d’un pavé numérique pour saisir ou dicter des chiffres.
+• Les groupes de remplacements de mots s’activent séparément. Les remplacements sont plus rapides pendant la dictée.
+• Le clavier ne masque plus l’éditeur de remplacements.

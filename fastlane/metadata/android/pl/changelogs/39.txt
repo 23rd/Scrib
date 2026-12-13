@@ -1,0 +1,3 @@
+• Klawiatura głosowa ma panel do wpisywania i dyktowania cyfr.
+• Zamiany słów można włączać i wyłączać grupami. Podczas dyktowania są stosowane szybciej.
+• Klawiatura nie zasłania już edytora zamian słów.

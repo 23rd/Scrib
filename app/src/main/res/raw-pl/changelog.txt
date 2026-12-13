@@ -1,3 +1,8 @@
+# 0.39
+• Klawiatura głosowa ma panel do wpisywania i dyktowania cyfr.
+• Zamiany słów można włączać i wyłączać grupami. Podczas dyktowania są stosowane szybciej.
+• Klawiatura nie zasłania już edytora zamian słów.
+
 # 0.38
 • Klawiatura Scrib: Material You, regulowana wysokość, szybsze kasowanie lub usuwanie całych słów i możliwość pozostawienia klawiatury otwartej po zatrzymaniu.
 • Przeciągaj karty, aby zmieniać kolejność. Przeglądaj i przycinaj audio lub wideo, także po otwarciu z Androida.

@@ -1,3 +1,8 @@
+# 0.39
+• Ziffern lassen sich auf dem neuen Ziffernblock der Sprachtastatur tippen oder diktieren.
+• Wortersetzungen lassen sich in Gruppen ein- und ausschalten und werden beim Diktieren schneller angewendet.
+• Die Tastatur verdeckt den Editor für Wortersetzungen nicht mehr.
+
 # 0.38
 • Scrib-Tastatur: Material You, einstellbare Höhe, schnelleres Löschen, ganze Wörter löschen und die Tastatur nach dem Stopp offen lassen.
 • Tabs per Drag-and-drop sortieren. Audio und Video vorab abspielen und zuschneiden, auch beim Öffnen aus Android.

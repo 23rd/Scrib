@@ -1,0 +1,3 @@
+• Ses klavyesine rakam yazmak ve dikte etmek için sayısal tuş takımı eklendi.
+• Sözcük değiştirme grupları ayrı ayrı açılıp kapatılabilir. Dikte sırasında değiştirmeler daha hızlı uygulanır.
+• Klavye artık sözcük değiştirme düzenleyicisinin üzerini kapatmıyor.

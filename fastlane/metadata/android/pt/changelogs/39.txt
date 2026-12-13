@@ -1,0 +1,3 @@
+• O teclado de voz ganhou um teclado numérico para digitar ou ditar algarismos.
+• As substituições de palavras podem ser ativadas ou desativadas por grupo e são mais rápidas durante o ditado.
+• O teclado deixou de tapar o editor de substituições.

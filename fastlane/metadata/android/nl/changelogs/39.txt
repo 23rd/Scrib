@@ -1,0 +1,3 @@
+• Het spraaktoetsenbord heeft een cijferblok om cijfers te typen of te dicteren.
+• Woordvervangingen zijn per groep in en uit te schakelen en werken sneller tijdens het dicteren.
+• Het toetsenbord bedekt de editor voor woordvervangingen niet meer.

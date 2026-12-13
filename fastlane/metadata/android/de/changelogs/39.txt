@@ -1,0 +1,3 @@
+• Ziffern lassen sich auf dem neuen Ziffernblock der Sprachtastatur tippen oder diktieren.
+• Wortersetzungen lassen sich in Gruppen ein- und ausschalten und werden beim Diktieren schneller angewendet.
+• Die Tastatur verdeckt den Editor für Wortersetzungen nicht mehr.

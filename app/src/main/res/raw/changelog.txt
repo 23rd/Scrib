@@ -1,3 +1,8 @@
+# 0.39
+• Added a number pad to the voice keyboard for typing or dictating digits.
+• Organize word replacements into groups you can switch on and off. Replacements now run faster during dictation.
+• Fixed the keyboard covering the word replacements editor.
+
 # 0.38
 • Scrib Keyboard supports Material You, adjustable height, faster Backspace, deleting whole words, and staying open after Stop.
 • Drag to reorder dock tabs. Preview and trim audio or video, including files opened from Android.

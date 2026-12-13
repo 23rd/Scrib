@@ -1,3 +1,8 @@
+# 0.39
+• El teclado de voz incluye un teclado numérico para escribir o dictar dígitos.
+• Las sustituciones de palabras se pueden agrupar, activar y desactivar por separado. Ahora se aplican más rápido al dictar.
+• El teclado ya no tapa el editor de sustituciones.
+
 # 0.38
 • Teclado Scrib: Material You, altura ajustable, borrado más rápido o por palabras y opción de mantenerlo abierto al detener la grabación.
 • Arrastra para reordenar las pestañas. Previsualiza y recorta audio o vídeo, incluso al abrir archivos desde Android.
