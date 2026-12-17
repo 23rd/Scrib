@@ -1,3 +1,6 @@
+# 0.40
+• Lors de l’enregistrement et de la transcription, la langue enregistrée est ignorée si le modèle GGML sélectionné ne la prend pas en charge.
+
 # 0.39
 • Le clavier vocal dispose d’un pavé numérique pour saisir ou dicter des chiffres.
 • Les groupes de remplacements de mots s’activent séparément. Les remplacements sont plus rapides pendant la dictée.

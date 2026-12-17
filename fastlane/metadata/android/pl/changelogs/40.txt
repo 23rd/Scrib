@@ -1,0 +1,1 @@
+• Podczas nagrywania i transkrypcji zapisany język jest pomijany, jeśli wybrany model GGML go nie obsługuje.

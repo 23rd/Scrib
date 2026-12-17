@@ -1,3 +1,6 @@
+# 0.40
+• Al grabar y transcribir, se ignora el idioma guardado si el modelo GGML seleccionado no lo admite.
+
 # 0.39
 • El teclado de voz incluye un teclado numérico para escribir o dictar dígitos.
 • Las sustituciones de palabras se pueden agrupar, activar y desactivar por separado. Ahora se aplican más rápido al dictar.

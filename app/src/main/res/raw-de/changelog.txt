@@ -1,3 +1,6 @@
+# 0.40
+• Beim Aufnehmen und Transkribieren wird eine gespeicherte Sprache ignoriert, wenn das gewählte GGML-Modell sie nicht unterstützt.
+
 # 0.39
 • Ziffern lassen sich auf dem neuen Ziffernblock der Sprachtastatur tippen oder diktieren.
 • Wortersetzungen lassen sich in Gruppen ein- und ausschalten und werden beim Diktieren schneller angewendet.

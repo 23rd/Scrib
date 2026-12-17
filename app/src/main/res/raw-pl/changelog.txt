@@ -1,3 +1,6 @@
+# 0.40
+• Podczas nagrywania i transkrypcji zapisany język jest pomijany, jeśli wybrany model GGML go nie obsługuje.
+
 # 0.39
 • Klawiatura głosowa ma panel do wpisywania i dyktowania cyfr.
 • Zamiany słów można włączać i wyłączać grupami. Podczas dyktowania są stosowane szybciej.

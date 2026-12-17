@@ -1,3 +1,6 @@
+# 0.40
+• Kayıt ve yazıya dökme sırasında, seçili GGML modeli desteklemiyorsa kayıtlı dil ayarı yok sayılır.
+
 # 0.39
 • Ses klavyesine rakam yazmak ve dikte etmek için sayısal tuş takımı eklendi.
 • Sözcük değiştirme grupları ayrı ayrı açılıp kapatılabilir. Dikte sırasında değiştirmeler daha hızlı uygulanır.

@@ -1,0 +1,1 @@
+• Record and transcribe now ignores a saved language if the current GGML model does not support it.

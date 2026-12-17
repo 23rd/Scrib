@@ -1,3 +1,6 @@
+# 0.40
+• Ao gravar e transcrever, o idioma salvo é ignorado se o modelo GGML selecionado não for compatível com ele.
+
 # 0.39
 • O teclado de voz ganhou um teclado numérico para digitar ou ditar algarismos.
 • As substituições de palavras podem ser ativadas ou desativadas por grupo e são mais rápidas durante o ditado.

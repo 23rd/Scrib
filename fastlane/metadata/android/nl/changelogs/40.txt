@@ -1,0 +1,1 @@
+• Bij opnemen en transcriberen wordt een opgeslagen taal genegeerd als het gekozen GGML-model die niet ondersteunt.

@@ -1,0 +1,1 @@
+• Beim Aufnehmen und Transkribieren wird eine gespeicherte Sprache ignoriert, wenn das gewählte GGML-Modell sie nicht unterstützt.

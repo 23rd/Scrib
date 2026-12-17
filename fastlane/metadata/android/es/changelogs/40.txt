@@ -1,0 +1,1 @@
+• Al grabar y transcribir, se ignora el idioma guardado si el modelo GGML seleccionado no lo admite.

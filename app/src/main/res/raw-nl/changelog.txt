@@ -1,3 +1,6 @@
+# 0.40
+• Bij opnemen en transcriberen wordt een opgeslagen taal genegeerd als het gekozen GGML-model die niet ondersteunt.
+
 # 0.39
 • Het spraaktoetsenbord heeft een cijferblok om cijfers te typen of te dicteren.
 • Woordvervangingen zijn per groep in en uit te schakelen en werken sneller tijdens het dicteren.

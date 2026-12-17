@@ -1,0 +1,1 @@
+• Kayıt ve yazıya dökme sırasında, seçili GGML modeli desteklemiyorsa kayıtlı dil ayarı yok sayılır.

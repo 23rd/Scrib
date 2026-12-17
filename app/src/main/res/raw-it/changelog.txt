@@ -1,3 +1,6 @@
+# 0.40
+• Durante la registrazione e la trascrizione, la lingua salvata viene ignorata se il modello GGML selezionato non la supporta.
+
 # 0.39
 • La tastiera vocale include un tastierino per digitare o dettare le cifre.
 • Le sostituzioni di parole si possono organizzare in gruppi attivabili separatamente. Durante la dettatura sono più rapide.
