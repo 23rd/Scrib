@@ -79,7 +79,7 @@ class RecordingForegroundService : Service() {
                 channels = 1
                 languageHint = ModelManager.language(this@RecordingForegroundService)
             }
-            val stream = TranscriptionEngine.get(this).openStream(request, report(current))
+            val stream = TranscriptionEngine.get(this).openRecordingStream(request, report(current))
             current.stream = stream
             stream.reportTimestamps = true
             val capture = MicrophoneStream(

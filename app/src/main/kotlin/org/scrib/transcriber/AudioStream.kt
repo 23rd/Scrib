@@ -30,6 +30,7 @@ fun interface SegmentTranscriber {
 class AudioStream(
     request: StreamRequest?,
     private val callback: ITranscriptionCallback,
+    private var resolveInitialLanguage: ((String) -> String?)? = null,
     private val transcriber: SegmentTranscriber
 ) {
 
@@ -200,6 +201,11 @@ class AudioStream(
     }
 
     private fun transcribeSegment(length: Int, startSample: Long) {
+        // Resolve the stored hint on the worker, before recognition can pin a detected language.
+        resolveInitialLanguage?.let { resolve ->
+            language = language?.let(resolve)
+            resolveInitialLanguage = null
+        }
         val prompt = committed.takeLast(PROMPT_CHARS).toString()
         val result = transcriber.transcribe(segment, length, language, prompt, cancellation)
         synchronized(lock) {

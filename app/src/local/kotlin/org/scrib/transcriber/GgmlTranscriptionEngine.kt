@@ -60,8 +60,23 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
         request: StreamRequest?,
         callback: ITranscriptionCallback,
         applyWordReplacements: Boolean,
+    ): AudioStream = createStream(request, callback, applyWordReplacements)
+
+    override fun openRecordingStream(
+        request: StreamRequest?,
+        callback: ITranscriptionCallback,
+    ): AudioStream = createStream(request, callback, true) { hint ->
+        // The recorder's stored language can outlive a change of recognition model.
+        hint.takeIf { it in model().info.languages }
+    }
+
+    private fun createStream(
+        request: StreamRequest?,
+        callback: ITranscriptionCallback,
+        applyWordReplacements: Boolean,
+        resolveInitialLanguage: ((String) -> String?)? = null,
     ): AudioStream =
-        AudioStream(request, callback) { samples, sampleCount, language, prompt, cancellation ->
+        AudioStream(request, callback, resolveInitialLanguage) { samples, sampleCount, language, prompt, cancellation ->
             val abort = TranscribeAbort.create()
             try {
                 cancellation.onCancel { abort.cancel() }
