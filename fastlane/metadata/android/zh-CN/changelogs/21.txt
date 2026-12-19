@@ -1,0 +1,5 @@
+• 新增 Scrib Remote，这是一款只通过你自己的端点进行转写、不运行其他内容的第三个应用
+• 新增三个构建版本的按架构 APK
+• 为 Whisper、Parakeet、SenseVoice、Canary、Moonshine、GigaAM 等模型新增统一的语音引擎
+• 修复了在 Android 14 以下版本端点转写失败的问题
+• 在语音键盘中新增失败原因显示

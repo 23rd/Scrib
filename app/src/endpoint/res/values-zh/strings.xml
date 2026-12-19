@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="endpoint_header">远程端点</string>
+    <string name="endpoint_not_configured">尚未设置端点。请将 Scrib 指向你控制的兼容 OpenAI 的服务器——发送到那里的音频会离开手机。</string>
+    <string name="endpoint_setup">设置端点</string>
+    <string name="endpoint_active">已启用</string>
+    <string name="endpoint_model_line">模型：%1$s</string>
+    <string name="endpoint_privacy">启用此项时，每次录音都会上传到上方的服务器。设备端模型会将音频保留在手机上。</string>
+    <string name="endpoint_use">使用此端点</string>
+    <string name="endpoint_stop_using">停止使用</string>
+    <string name="endpoint_edit">编辑</string>
+    <string name="endpoint_dialog_title">转写端点</string>
+    <string name="endpoint_dialog_hint">支持 OpenAI 音频 API 的任意服务器：你自己的或托管服务器。地址可以只填写主机名；会自动添加 /v1。</string>
+    <string name="endpoint_url">服务器地址</string>
+    <string name="endpoint_key">API 密钥</string>
+    <string name="endpoint_provider">服务</string>
+    <string name="endpoint_provider_openai">兼容 OpenAI</string>
+    <string name="endpoint_provider_cloudflare">Cloudflare Workers AI</string>
+    <string name="endpoint_account">账户 ID</string>
+    <string name="endpoint_account_hint">Cloudflare 控制台中的 32 个字符的 ID</string>
+    <string name="endpoint_token">API 令牌</string>
+    <string name="endpoint_name">名称（可选）</string>
+    <string name="endpoint_name_hint">显示在模型卡片和语音键盘中。留空则使用域名。</string>
+    <string name="endpoint_model">模型</string>
+    <string name="endpoint_fetch">获取模型列表</string>
+    <string name="endpoint_test">测试</string>
+    <string name="endpoint_save">保存</string>
+    <string name="endpoint_cancel">取消</string>
+    <string name="endpoint_forget">忘记</string>
+    <string name="endpoint_models_found">服务器提供 %1$d 个模型</string>
+    <string name="endpoint_test_ok">服务器已响应。有 %1$d 个可用模型。</string>
+    <string name="endpoint_test_ok_other">服务器已响应，返回 %1$d 个模型，但没有 %2$s。请从列表中选择。</string>
+</resources>

@@ -1,0 +1,2 @@
+• 在 Scrib Max 中新增原生 Opus 解码，长文件的转写速度提升了数倍
+• 为 Open Transcribe API 新增时间范围支持

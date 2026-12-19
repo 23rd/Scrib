@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="other_engines">SHERPA 模型</string>
+    <string name="status_selftest_whisper_only">自检仅适用于 ggml 模型——请切换到其中之一进行检查。</string>
+    <string name="sherpa_empty_hint">添加受支持的 sherpa-onnx ASR 模型。</string>
+    <string name="add_sherpa">添加 sherpa 模型…</string>
+    <string name="sherpa_add_title">新建 sherpa 模型</string>
+    <string name="sherpa_name_label">名称</string>
+    <string name="sherpa_type_label">模型类型</string>
+    <string name="sherpa_type_default">标准 transducer（Zipformer、Conformer…）</string>
+    <string name="sherpa_type_nemo">NeMo transducer（GigaAM、Parakeet…）</string>
+    <string name="sherpa_type_streaming">流式 transducer（Zipformer…）</string>
+    <string name="sherpa_type_streaming_zipformer2">流式 transducer（Zipformer2…）</string>
+    <string name="sherpa_type_sense_voice">SenseVoice（模型 + tokens）</string>
+    <string name="sherpa_type_moonshine">Moonshine（编码器 + 合并解码器）</string>
+    <string name="sherpa_type_canary">Canary（编码器 + 解码器）</string>
+    <string name="sherpa_type_dolphin">Dolphin CTC（模型 + tokens）</string>
+    <string name="sherpa_type_omnilingual">Omnilingual ASR CTC（模型 + tokens）</string>
+    <string name="sherpa_type_nemo_ctc">NeMo CTC（模型 + tokens）</string>
+    <string name="sherpa_type_zipformer_ctc">Zipformer CTC（模型 + tokens）</string>
+    <string name="sherpa_type_fire_red_aed">FireRed ASR AED（编码器 + 解码器）</string>
+    <string name="sherpa_type_fire_red_ctc">FireRed ASR CTC（模型 + tokens）</string>
+    <string name="sherpa_langs_label">语言（可选）</string>
+    <string name="sherpa_langs_hint">ru, en</string>
+    <string name="sherpa_slot_model">模型 — *.onnx</string>
+    <string name="sherpa_slot_encoder">编码器 — *.onnx</string>
+    <string name="sherpa_slot_decoder">解码器 — *.onnx</string>
+    <string name="sherpa_slot_merged_decoder">合并解码器 — *.ort</string>
+    <string name="sherpa_slot_joiner">Joiner — *.onnx</string>
+    <string name="sherpa_slot_tokens">Tokens — *.txt</string>
+    <string name="sherpa_choose">选择</string>
+    <string name="sherpa_folder_button">在文件夹中查找…</string>
+    <string name="sherpa_need_name">输入名称</string>
+    <string name="sherpa_need_files">为此模型类型选择所有文件</string>
+    <string name="sherpa_need_type">选择检测到的模型类型</string>
+    <string name="sherpa_detected">已检测到：%1$s ✓</string>
+    <string name="sherpa_change">更改</string>
+    <string name="sherpa_choose_type">选择</string>
+    <string name="sherpa_choose_detected">这是哪种模型类型？</string>
+    <string name="sherpa_detection_ambiguous">有几种模型类型与这些文件匹配。请选择一种。</string>
+    <string name="sherpa_folder_unknown">没有受支持的模型类型与这些文件匹配</string>
+    <string name="sherpa_folder_failed">未能读取所选文件夹</string>
+    <string name="sherpa_scanning">正在扫描文件夹…</string>
+    <string name="sherpa_import_failed">导入失败：%1$s</string>
+    <string name="sherpa_add_confirm">添加</string>
+</resources>

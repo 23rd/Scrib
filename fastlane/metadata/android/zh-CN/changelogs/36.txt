@@ -1,0 +1,2 @@
+修复了在 Moonshine Streaming 中选择音频范围时出现空转写的问题。
+修复了在 32 位 Android 上使用 Moonshine Streaming 处理长录音时的崩溃问题。
