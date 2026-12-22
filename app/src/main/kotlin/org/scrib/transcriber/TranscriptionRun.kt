@@ -10,6 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
@@ -281,41 +282,57 @@ object TranscriptionRun {
                     result = TranscriptionRunResult.CANCELLED
                     StateLog.log("run cancelled: file=$name")
                 } else {
-                    _state.update {
-                        it?.copy(
-                            text = text.ifBlank { app.getString(R.string.transcribe_no_speech) },
-                            segments = segments, running = false, percent = 100, etaMs = null
-                        )
-                    }
-                    StateLog.log("run done: file=$name text=${text.take(120)}")
+                    // Keep the result non-dismissible until its persistent copies are ready.
+                    // Dismissing a completed dialog must not discard its History entry or let
+                    // the worker recreate the just-dismissed last-transcript mirror.
+                    metricsJob?.cancelAndJoin()
                     val settled = processMemory(app)
                     synchronized(metricsLock) {
                         modelPssMb = settled.pssMb
                         modelMemoryDeltaMb = maxOf(0, settled.pssMb - initialMemory.pssMb)
                     }
-                    publishMetrics()
-                    if (!ephemeral) {
-                        _state.value?.metrics?.let { metrics ->
-                            BenchmarkStore.record(
-                                app,
-                                BenchmarkRun(
-                                    timestampMs = System.currentTimeMillis(),
-                                    modelName = modelName,
-                                    fileName = name,
-                                    metrics = metrics
+                    val completed = _state.value?.copy(
+                        text = text.ifBlank { app.getString(R.string.transcribe_no_speech) },
+                        segments = segments, running = false, percent = 100, etaMs = null,
+                        metrics = currentMetrics()
+                    )
+                    if (completed == null || cancellation.isCancelled) {
+                        _state.value = null
+                        result = TranscriptionRunResult.CANCELLED
+                    } else {
+                        val saved = if (persistTranscript && segments.isNotEmpty()) {
+                            TranscriptStore.save(app, completed)
+                            TranscriptHistory.save(app, completed)
+                        } else {
+                            null
+                        }
+                        val published = synchronized(this@TranscriptionRun) {
+                            !cancellation.isCancelled && _state.updateAndGet { current ->
+                                current?.let { completed.copy(format = it.format) }
+                            } != null
+                        }
+                        if (!published) {
+                            if (persistTranscript) TranscriptStore.clear(app)
+                            saved?.let { TranscriptHistory.delete(app, it.id) }
+                            _state.value = null
+                            result = TranscriptionRunResult.CANCELLED
+                        } else {
+                            if (saved != null) _historyUpdates.value += 1
+                            result = TranscriptionRunResult.SUCCESS
+                            StateLog.log("run done: file=$name text=${text.take(120)}")
+                            if (!ephemeral) {
+                                BenchmarkStore.record(
+                                    app,
+                                    BenchmarkRun(
+                                        timestampMs = System.currentTimeMillis(),
+                                        modelName = modelName,
+                                        fileName = name,
+                                        metrics = completed.metrics
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
-
-                    if (persistTranscript && segments.isNotEmpty()) {
-                        _state.value?.let {
-                            TranscriptStore.save(app, it)
-                            TranscriptHistory.save(app, it)
-                            _historyUpdates.value += 1
-                        }
-                    }
-                    result = TranscriptionRunResult.SUCCESS
                 }
             } catch (e: DecodeStoppedException) {
                 if (cancellation.isCancelled) {
