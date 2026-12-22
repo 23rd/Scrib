@@ -1,3 +1,6 @@
+# 0.41
+• As transcrições de ficheiros concluídas são guardadas no histórico antes de a janela de resultados poder ser fechada.
+
 # 0.40
 • Ao gravar e transcrever, o idioma salvo é ignorado se o modelo GGML selecionado não for compatível com ele.
 

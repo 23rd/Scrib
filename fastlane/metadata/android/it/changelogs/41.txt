@@ -1,0 +1,1 @@
+• Le trascrizioni dei file completate vengono salvate nella cronologia prima che si possa chiudere la finestra dei risultati.

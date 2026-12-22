@@ -1,0 +1,1 @@
+• Completed file transcripts are saved to history before the result dialog can be dismissed.

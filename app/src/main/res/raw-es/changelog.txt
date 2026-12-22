@@ -1,3 +1,6 @@
+# 0.41
+• Las transcripciones de archivos completadas se guardan en el historial antes de que se pueda cerrar el diálogo de resultados.
+
 # 0.40
 • Al grabar y transcribir, se ignora el idioma guardado si el modelo GGML seleccionado no lo admite.
 

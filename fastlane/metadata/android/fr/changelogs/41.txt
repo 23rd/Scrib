@@ -1,0 +1,1 @@
+• Les transcriptions de fichiers terminées sont enregistrées dans l’historique avant que la boîte de résultat puisse être fermée.

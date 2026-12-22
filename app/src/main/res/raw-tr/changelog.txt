@@ -1,3 +1,6 @@
+# 0.41
+• Tamamlanan dosya transkripsiyonları, sonuç penceresi kapatılabilir hâle gelmeden önce geçmişe kaydedilir.
+
 # 0.40
 • Kayıt ve yazıya dökme sırasında, seçili GGML modeli desteklemiyorsa kayıtlı dil ayarı yok sayılır.
 

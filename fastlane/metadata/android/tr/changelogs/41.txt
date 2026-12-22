@@ -1,0 +1,1 @@
+• Tamamlanan dosya transkripsiyonları, sonuç penceresi kapatılabilir hâle gelmeden önce geçmişe kaydedilir.

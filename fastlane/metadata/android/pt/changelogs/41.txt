@@ -1,0 +1,1 @@
+• As transcrições de ficheiros concluídas são guardadas no histórico antes de a janela de resultados poder ser fechada.

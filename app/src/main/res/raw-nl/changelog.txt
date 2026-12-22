@@ -1,3 +1,6 @@
+# 0.41
+• Voltooide bestandstranscripties worden in de geschiedenis opgeslagen voordat het resultaatvenster kan worden gesloten.
+
 # 0.40
 • Bij opnemen en transcriberen wordt een opgeslagen taal genegeerd als het gekozen GGML-model die niet ondersteunt.
 

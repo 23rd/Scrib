@@ -1,3 +1,6 @@
+# 0.41
+• Les transcriptions de fichiers terminées sont enregistrées dans l’historique avant que la boîte de résultat puisse être fermée.
+
 # 0.40
 • Lors de l’enregistrement et de la transcription, la langue enregistrée est ignorée si le modèle GGML sélectionné ne la prend pas en charge.
 

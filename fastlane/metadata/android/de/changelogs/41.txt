@@ -1,0 +1,1 @@
+• Abgeschlossene Dateitranskriptionen werden im Verlauf gespeichert, bevor der Ergebnisdialog geschlossen werden kann.

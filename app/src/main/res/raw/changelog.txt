@@ -1,3 +1,6 @@
+# 0.41
+• Completed file transcripts are saved to history before the result dialog can be dismissed.
+
 # 0.40
 • Record and transcribe now ignores a saved language if the current GGML model does not support it.
 

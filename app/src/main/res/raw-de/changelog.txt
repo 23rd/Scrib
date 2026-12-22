@@ -1,3 +1,6 @@
+# 0.41
+• Abgeschlossene Dateitranskriptionen werden im Verlauf gespeichert, bevor der Ergebnisdialog geschlossen werden kann.
+
 # 0.40
 • Beim Aufnehmen und Transkribieren wird eine gespeicherte Sprache ignoriert, wenn das gewählte GGML-Modell sie nicht unterstützt.
 
