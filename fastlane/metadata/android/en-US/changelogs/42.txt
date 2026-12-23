@@ -1,0 +1,1 @@
+• Fixed unsupported language errors when dictating digits on the keyboard.

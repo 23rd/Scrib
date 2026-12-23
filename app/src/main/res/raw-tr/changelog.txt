@@ -1,3 +1,6 @@
+# 0.42
+• Klavyede rakam dikte ederken desteklenmeyen dil hatası düzeltildi.
+
 # 0.41
 • Tamamlanan dosya transkripsiyonları, sonuç penceresi kapatılabilir hâle gelmeden önce geçmişe kaydedilir.
 

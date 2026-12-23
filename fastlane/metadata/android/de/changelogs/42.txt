@@ -1,0 +1,1 @@
+• Fehler durch nicht unterstützte Sprachen beim Diktieren von Ziffern auf der Tastatur behoben.

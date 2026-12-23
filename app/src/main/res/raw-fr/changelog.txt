@@ -1,3 +1,6 @@
+# 0.42
+• Correction des erreurs de langue non prise en charge lors de la dictée de chiffres au clavier.
+
 # 0.41
 • Les transcriptions de fichiers terminées sont enregistrées dans l’historique avant que la boîte de résultat puisse être fermée.
 

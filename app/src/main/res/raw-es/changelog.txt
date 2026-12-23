@@ -1,3 +1,6 @@
+# 0.42
+• Corregido el error de idioma no compatible al dictar dígitos en el teclado.
+
 # 0.41
 • Las transcripciones de archivos completadas se guardan en el historial antes de que se pueda cerrar el diálogo de resultados.
 

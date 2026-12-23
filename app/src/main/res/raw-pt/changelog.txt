@@ -1,3 +1,6 @@
+# 0.42
+• Corrigido o erro de idioma não suportado ao ditar algarismos no teclado.
+
 # 0.41
 • As transcrições de ficheiros concluídas são guardadas no histórico antes de a janela de resultados poder ser fechada.
 

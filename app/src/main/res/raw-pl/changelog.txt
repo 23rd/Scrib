@@ -1,3 +1,6 @@
+# 0.42
+• Naprawiono błąd nieobsługiwanego języka przy dyktowaniu cyfr na klawiaturze.
+
 # 0.41
 • Ukończone transkrypcje plików są zapisywane w historii, zanim okno wyników będzie można zamknąć.
 

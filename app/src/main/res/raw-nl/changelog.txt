@@ -1,3 +1,6 @@
+# 0.42
+• Fout met niet-ondersteunde talen bij het dicteren van cijfers op het toetsenbord opgelost.
+
 # 0.41
 • Voltooide bestandstranscripties worden in de geschiedenis opgeslagen voordat het resultaatvenster kan worden gesloten.
 

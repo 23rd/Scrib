@@ -1,3 +1,6 @@
+# 0.42
+• Corretto l'errore di lingua non supportata durante la dettatura di cifre sulla tastiera.
+
 # 0.41
 • Le trascrizioni dei file completate vengono salvate nella cronologia prima che si possa chiudere la finestra dei risultati.
 

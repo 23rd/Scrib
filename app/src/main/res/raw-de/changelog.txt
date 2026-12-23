@@ -1,3 +1,6 @@
+# 0.42
+• Fehler durch nicht unterstützte Sprachen beim Diktieren von Ziffern auf der Tastatur behoben.
+
 # 0.41
 • Abgeschlossene Dateitranskriptionen werden im Verlauf gespeichert, bevor der Ergebnisdialog geschlossen werden kann.
 
