@@ -70,6 +70,9 @@ class AudioStream(
     private var language: String?
     private var closed: () -> Unit = {}
 
+    // Read by the local result callback on the stream worker, after language resolution.
+    internal fun resultLanguage(): String? = language
+
     init {
         val rate = request?.sampleRate.let { if (it == null || it <= 0) SAMPLE_RATE else it }
         val channels = request?.channels.let { if (it == null || it <= 0) 1 else it }

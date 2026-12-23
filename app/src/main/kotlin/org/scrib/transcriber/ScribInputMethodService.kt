@@ -241,7 +241,13 @@ class ScribInputMethodService : InputMethodService() {
         } else {
             TranscriptionEngine.get(applicationContext)
         }
-        val audio = engine.openStream(request, report(id, digits, digitLanguage), applyWordReplacements = !digits)
+        lateinit var audio: AudioStream
+        val callback = report(id, digits) { audio.resultLanguage() }
+        audio = if (digits) {
+            engine.openRecordingStream(request, callback, applyWordReplacements = false)
+        } else {
+            engine.openStream(request, callback)
+        }
         // This stream is bound to a concrete local engine; never resolve the generic route
         // again for an automatic take, even if model selection changes during construction.
         if (automatic && EndpointPlugins.plugin?.isActive(this) == true) {
@@ -375,7 +381,7 @@ class ScribInputMethodService : InputMethodService() {
         }
     }
 
-    private fun report(id: Int, digits: Boolean, digitLanguage: String?) =
+    private fun report(id: Int, digits: Boolean, resultLanguage: () -> String?) =
         object : ITranscriptionCallback.Stub() {
 
             override fun onTranscriptionProgress(text: String?) {
@@ -390,6 +396,7 @@ class ScribInputMethodService : InputMethodService() {
 
             override fun onTranscriptionResult(text: String?) {
                 val value = text ?: ""
+                val digitLanguage = if (digits) resultLanguage() else null
                 main.post {
                     if (id == session) {
                         if (digits) {

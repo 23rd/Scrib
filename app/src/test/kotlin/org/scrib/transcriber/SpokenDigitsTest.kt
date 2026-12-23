@@ -24,6 +24,14 @@ class SpokenDigitsTest {
         assertEquals("809", SpokenDigits.format("ocho cero nueve", "auto"))
     }
 
+    @Test fun acceptsDigitsWhenRecognitionClearsAStaleLanguageHint() {
+        assertNull(SpokenDigits.format("zero seven nine", "zh"))
+        assertEquals("079", SpokenDigits.format("zero seven nine", null))
+        assertEquals("079", SpokenDigits.format("zero seven nine", ""))
+        assertEquals("079", SpokenDigits.format("zero seven nine", "en"))
+        assertNull(SpokenDigits.format("zero seven maybe nine", ""))
+    }
+
     @Test fun rejectsProseAndUnsupportedNumberFormsEntirely() {
         assertNull(SpokenDigits.format("один из вариантов", "ru"))
         assertNull(SpokenDigits.format("zero three maybe nine", "en"))

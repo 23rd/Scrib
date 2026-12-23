@@ -61,7 +61,8 @@ interface TranscriptionEngine {
     fun openRecordingStream(
         request: StreamRequest?,
         callback: ITranscriptionCallback,
-    ): AudioStream = openStream(request, callback)
+        applyWordReplacements: Boolean = true,
+    ): AudioStream = openStream(request, callback, applyWordReplacements)
 
     // Hands the model's native memory back until the next request needs it. Blocks while a
     // transcription is running, so it does not belong on the main thread.
