@@ -223,6 +223,21 @@ class LocalAudioRangeTest {
     }
 
     @Test
+    fun vadCompactionCopiesOnlySpeechSamplesInOrder() {
+        val samples = pcm(10 * 16_000)
+        val audio = GgmlTranscriptionEngine.RunAudio.compact(
+            samples, 10 * 16_000, listOf(VadSpan(1_000, 2_000), VadSpan(6_000, 7_000))
+        )!!
+        val packed = audio.slice(0, audio.sampleCount).asFloatBuffer()
+        assertEquals(2 * 16_000, audio.sampleCount)
+        assertEquals(16_000f, packed.get(0), 0f)
+        assertEquals(31_999f, packed.get(15_999), 0f)
+        assertEquals(96_000f, packed.get(16_000), 0f)
+        assertEquals(111_999f, packed.get(31_999), 0f)
+        assertEquals(0, samples.position())
+    }
+
+    @Test
     fun vadCompactedAudioWithoutRangeKeepsDecodedFileTime() {
         val spans = listOf(VadSpan(1_000, 4_000), VadSpan(6_000, 9_000))
         val audio = GgmlTranscriptionEngine.RunAudio.compact(

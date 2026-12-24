@@ -543,7 +543,11 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
                     val to = bounds[i][1]
                     starts[i] = at
                     offsets[i] = from
-                    target.put(at, source, from, to - from)
+                    source.clear()
+                    source.limit(to)
+                    source.position(from)
+                    target.position(at)
+                    target.put(source)
                     at += to - from
                 }
                 return RunAudio(packed, at, baseMs, starts, offsets)
