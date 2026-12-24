@@ -1,3 +1,7 @@
+# 0.46
+• Dodano opcję wstrzymywania odtwarzania multimediów podczas nagrywania.
+• Dodano opcję zaznaczania ostatnio podyktowanego tekstu po zakończeniu transkrypcji w klawiaturze.
+
 # 0.45
 • Naprawiono długą transkrypcję Moonshine, zakresy audio i pomijanie ciszy na starszym Androidzie.
 • Ponowne rozpoczęcie bieżącego dyktowania z klawiatury.

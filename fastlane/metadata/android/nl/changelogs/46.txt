@@ -1,0 +1,2 @@
+• Een optie toegevoegd om media tijdens het opnemen te pauzeren.
+• Een optie toegevoegd om de laatst gedicteerde tekst te selecteren zodra de toetsenbordtranscriptie is voltooid.

@@ -1,0 +1,2 @@
+• Ajout d’une option permettant de mettre les médias en pause pendant l’enregistrement.
+• Ajout d’une option pour sélectionner le dernier texte dicté à la fin de la transcription au clavier.

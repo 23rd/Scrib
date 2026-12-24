@@ -1,0 +1,2 @@
+• Aggiunta un’opzione per mettere in pausa i contenuti multimediali durante la registrazione.
+• Aggiunta un’opzione per selezionare l’ultimo testo dettato al termine della trascrizione da tastiera.

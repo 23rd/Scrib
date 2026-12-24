@@ -1,3 +1,7 @@
+# 0.46
+• Een optie toegevoegd om media tijdens het opnemen te pauzeren.
+• Een optie toegevoegd om de laatst gedicteerde tekst te selecteren zodra de toetsenbordtranscriptie is voltooid.
+
 # 0.45
 • Lange Moonshine-transcripties, audiobereiken en stilte overslaan op oudere Android-versies hersteld.
 • Het huidige toetsenborddictee opnieuw starten.

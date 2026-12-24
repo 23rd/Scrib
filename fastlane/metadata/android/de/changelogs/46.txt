@@ -1,0 +1,2 @@
+• Option zum Pausieren der Medienwiedergabe während der Aufnahme hinzugefügt.
+• Option zum Markieren des zuletzt diktierten Textes nach Abschluss der Tastaturtranskription hinzugefügt.

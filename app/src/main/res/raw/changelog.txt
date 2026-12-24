@@ -1,3 +1,7 @@
+# 0.46
+• Added an option to pause media while recording.
+• Added an option to select the latest dictated text when keyboard transcription finishes.
+
 # 0.45
 • Fixed long Moonshine transcription, selected audio ranges and silence skipping on older Android.
 • Added restarting the current keyboard dictation.

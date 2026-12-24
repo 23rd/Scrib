@@ -1,3 +1,7 @@
+# 0.46
+• Option zum Pausieren der Medienwiedergabe während der Aufnahme hinzugefügt.
+• Option zum Markieren des zuletzt diktierten Textes nach Abschluss der Tastaturtranskription hinzugefügt.
+
 # 0.45
 • Lange Moonshine-Transkriptionen, gewählte Audioausschnitte und Stille auf älteren Android-Versionen korrigiert.
 • Aktuelles Tastaturdiktat neu starten.

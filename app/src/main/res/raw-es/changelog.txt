@@ -1,3 +1,7 @@
+# 0.46
+• Añadida una opción para pausar la reproducción multimedia durante la grabación.
+• Añadida una opción para seleccionar el último texto dictado al terminar la transcripción con el teclado.
+
 # 0.45
 • Corregida la transcripción larga con Moonshine, los intervalos y la omisión de silencios en Android antiguos.
 • Reinicia el dictado actual del teclado.

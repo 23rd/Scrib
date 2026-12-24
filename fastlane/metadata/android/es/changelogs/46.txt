@@ -1,0 +1,2 @@
+• Añadida una opción para pausar la reproducción multimedia durante la grabación.
+• Añadida una opción para seleccionar el último texto dictado al terminar la transcripción con el teclado.

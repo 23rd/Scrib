@@ -1,3 +1,7 @@
+# 0.46
+• Kayıt sırasında medya oynatmayı duraklatma seçeneği eklendi.
+• Klavye transkripsiyonu tamamlandığında son dikte edilen metni seçme seçeneği eklendi.
+
 # 0.45
 • Uzun Moonshine transkripsiyonu, ses aralıkları ve eski Android sürümlerinde sessizliği atlama düzeltildi.
 • Mevcut klavye diktesini yeniden başlatın.

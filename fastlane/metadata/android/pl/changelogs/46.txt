@@ -1,0 +1,2 @@
+• Dodano opcję wstrzymywania odtwarzania multimediów podczas nagrywania.
+• Dodano opcję zaznaczania ostatnio podyktowanego tekstu po zakończeniu transkrypcji w klawiaturze.
