@@ -354,4 +354,15 @@
     <string name="denoise_model_change_failed">Could not change the model. The previous model is still active.</string>
     <string name="denoise_reset_model">Use built-in model</string>
     <string name="file_denoise_default_sub">Preselect noise reduction when opening one audio or video file for local transcription.</string>
+    <string name="transcript_review">Review transcript</string>
+    <string name="transcript_review_hint">Edit the text or preview your active word replacements. They may already have run during transcription; compare with the original before saving a separate plain-text copy in History.</string>
+    <string name="transcript_review_original">Original text</string>
+    <string name="transcript_review_draft">Reviewed text</string>
+    <string name="transcript_review_show_original">Show original</string>
+    <string name="transcript_review_show_draft">Show edits</string>
+    <string name="transcript_review_preview_rules">Preview word replacements</string>
+    <string name="transcript_review_no_replacements">No changes from active word replacements.</string>
+    <string name="transcript_review_reset">Reset edits</string>
+    <string name="transcript_review_save_copy">Save copy</string>
+    <string name="transcript_reviewed_copy_title">Reviewed: %1$s</string>
 </resources>

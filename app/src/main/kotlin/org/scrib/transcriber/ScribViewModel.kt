@@ -582,6 +582,17 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
         push()
     }
 
+    internal suspend fun saveReviewedCopy(source: TranscriptReviewSource, text: String): Boolean {
+        val saved = withContext(Dispatchers.IO) {
+            TranscriptHistory.saveReviewedCopy(ctx, source, text)
+        }
+        if (saved) {
+            historyCache = null
+            push()
+        }
+        return saved
+    }
+
     fun saveHistoryEntryToFile(id: String, uri: Uri, format: TranscriptFormat) {
         val entry = history().firstOrNull { it.id == id } ?: return
         viewModelScope.launch(Dispatchers.IO) {

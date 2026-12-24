@@ -291,4 +291,15 @@
     <string name="run_stats_model_delta">Прирост памяти от модели</string>
     <string name="run_stats_ratio">Коэффициент реального времени</string>
     <string name="run_stats_millis">%1$d мс</string>
+    <string name="transcript_review">Проверить расшифровку</string>
+    <string name="transcript_review_hint">Исправьте текст вручную или просмотрите результат активных замен. Они могли уже применяться при распознавании; сравните с оригиналом перед сохранением отдельной текстовой копии в истории.</string>
+    <string name="transcript_review_original">Исходный текст</string>
+    <string name="transcript_review_draft">Исправленный текст</string>
+    <string name="transcript_review_show_original">Показать оригинал</string>
+    <string name="transcript_review_show_draft">Показать правки</string>
+    <string name="transcript_review_preview_rules">Просмотреть замены слов</string>
+    <string name="transcript_review_no_replacements">Активные замены не изменили текст.</string>
+    <string name="transcript_review_reset">Сбросить правки</string>
+    <string name="transcript_review_save_copy">Сохранить копию</string>
+    <string name="transcript_reviewed_copy_title">Проверено: %1$s</string>
 </resources>

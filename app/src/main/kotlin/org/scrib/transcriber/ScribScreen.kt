@@ -121,7 +121,7 @@ internal enum class ScribTab(val labelRes: Int, val icon: Int) {
 }
 
 @Composable
-fun ScribScreen(
+internal fun ScribScreen(
     state: ScribUiState,
     onDownload: (String) -> Unit,
     onCancel: (String) -> Unit,
@@ -162,6 +162,7 @@ fun ScribScreen(
     onRenameHistory: (String, String) -> Unit,
     onClearHistory: () -> Unit,
     onSaveHistoryFile: (String, Uri, TranscriptFormat) -> Unit,
+    onSaveReviewedCopy: suspend (TranscriptReviewSource, String) -> Boolean,
     onTogglePinned: (String) -> Unit,
     benchmarkRuns: List<BenchmarkRun>,
     onAbout: () -> Unit
@@ -521,7 +522,8 @@ fun ScribScreen(
         transcription?.let { t ->
         TranscriptionDialog(
             t, showStats = state.liveStats, onCancel = onCancelTranscription, onClose = onDismissTranscription,
-            onSave = onSaveTranscript, onFormat = onTranscriptFormat
+            onSave = onSaveTranscript, onFormat = onTranscriptFormat,
+            onSaveReviewedCopy = onSaveReviewedCopy
         )
         }
     }
@@ -530,7 +532,8 @@ fun ScribScreen(
             HistoryEntryDialog(
                 entry,
                 onClose = { openHistoryId = null },
-                onSaveFile = { uri, format -> onSaveHistoryFile(id, uri, format) }
+                onSaveFile = { uri, format -> onSaveHistoryFile(id, uri, format) },
+                onSaveReviewedCopy = onSaveReviewedCopy
             )
         }
     }
@@ -2204,7 +2207,8 @@ private fun TranscriptionDialog(
     onCancel: () -> Unit,
     onClose: () -> Unit,
     onSave: (Uri) -> Unit,
-    onFormat: (TranscriptFormat) -> Unit
+    onFormat: (TranscriptFormat) -> Unit,
+    onSaveReviewedCopy: suspend (TranscriptReviewSource, String) -> Boolean
 ) {
     val cs = MaterialTheme.colorScheme
     val clipboard = LocalClipboardManager.current
@@ -2222,6 +2226,16 @@ private fun TranscriptionDialog(
     val finished = !t.running && t.error == null && t.text.isNotBlank()
     val hasText = t.error == null && t.text.isNotBlank()
     val timed = t.format != TranscriptFormat.TXT && t.segments.isNotEmpty()
+    val canReview = finished && (t.batchTotal <= 1 || t.batchIndex + 1 >= t.batchTotal)
+    var reviewing by remember(t.fileName, t.startedAtElapsedMs) { mutableStateOf(false) }
+    if (canReview && reviewing) {
+        TranscriptReviewDialog(
+            source = TranscriptReviewSource(t.fileName, t.modelName, t.fileName, t.text),
+            onClose = { reviewing = false },
+            onSaveCopy = onSaveReviewedCopy
+        )
+        return
+    }
     AlertDialog(
         onDismissRequest = { if (!t.running) onClose() },
         title = {
@@ -2295,6 +2309,14 @@ private fun TranscriptionDialog(
                         }) {
                             Icon(painterResource(R.drawable.ic_action_share), stringResource(R.string.action_share))
                         }
+                        if (canReview) {
+                            TactileIconButton(onClick = { reviewing = true }) {
+                                Icon(
+                                    painterResource(R.drawable.ic_edit),
+                                    stringResource(R.string.transcript_review)
+                                )
+                            }
+                        }
                         if (finished) {
                             TactileIconButton(onClick = { saveLauncher.launch("$baseName.${t.format.extension}") }) {
                                 Icon(
@@ -2325,7 +2347,8 @@ private fun TranscriptionDialog(
 private fun HistoryEntryDialog(
     entry: TranscriptHistory.Entry,
     onClose: () -> Unit,
-    onSaveFile: (Uri, TranscriptFormat) -> Unit
+    onSaveFile: (Uri, TranscriptFormat) -> Unit,
+    onSaveReviewedCopy: suspend (TranscriptReviewSource, String) -> Boolean
 ) {
     val cs = MaterialTheme.colorScheme
     val clipboard = LocalClipboardManager.current
@@ -2333,6 +2356,15 @@ private fun HistoryEntryDialog(
     // A custom title stands in for the file name everywhere the transcript is named: the dialog
     // header and the names offered to Share/Save.
     val displayName = entry.title ?: entry.fileName
+    var reviewing by remember(entry.id) { mutableStateOf(false) }
+    if (reviewing) {
+        TranscriptReviewDialog(
+            source = TranscriptReviewSource(entry.fileName, entry.modelName, displayName, entry.text),
+            onClose = { reviewing = false },
+            onSaveCopy = onSaveReviewedCopy
+        )
+        return
+    }
     val baseName = (entry.title ?: entry.fileName.substringBeforeLast('.')).ifBlank { "transcript" }
     val formats = remember(entry) { entry.exportFormats() }
     var selection by rememberSaveable(entry.id) { mutableStateOf(TranscriptFormat.TXT) }
@@ -2372,6 +2404,12 @@ private fun HistoryEntryDialog(
                         context.startActivity(Intent.createChooser(send, null))
                     }) {
                         Icon(painterResource(R.drawable.ic_action_share), stringResource(R.string.action_share))
+                    }
+                    TactileIconButton(onClick = { reviewing = true }) {
+                        Icon(
+                            painterResource(R.drawable.ic_edit),
+                            stringResource(R.string.transcript_review)
+                        )
                     }
                     TactileIconButton(onClick = {
                         pendingFormat = format

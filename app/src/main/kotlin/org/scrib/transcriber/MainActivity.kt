@@ -107,6 +107,7 @@ class MainActivity : ComponentActivity() {
                         onRenameHistory = vm::renameHistoryEntry,
                         onClearHistory = vm::clearHistory,
                         onSaveHistoryFile = vm::saveHistoryEntryToFile,
+                        onSaveReviewedCopy = vm::saveReviewedCopy,
                         onTogglePinned = vm::togglePinned,
                         benchmarkRuns = state.benchmarkRuns,
                         onAbout = { showAbout = true }

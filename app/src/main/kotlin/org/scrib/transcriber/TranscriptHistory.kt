@@ -31,6 +31,20 @@ object TranscriptHistory {
         return entry
     }
 
+    internal fun saveReviewedCopy(
+        context: Context, source: TranscriptReviewSource, text: String
+    ): Boolean {
+        val copy = source.newEntry(
+            text = text,
+            id = java.util.UUID.randomUUID().toString(),
+            savedAtMs = System.currentTimeMillis(),
+            title = context.getString(R.string.transcript_reviewed_copy_title, source.title)
+        ) ?: return false
+        val saved = write(context, copy)
+        if (!saved) delete(context, copy.id)
+        return saved
+    }
+
     fun load(context: Context): List<Entry> =
         dir(context).listFiles()
             ?.mapNotNull { file -> runCatching { read(file) }.getOrNull() }
@@ -59,8 +73,8 @@ object TranscriptHistory {
         }
     }
 
-    private fun write(context: Context, entry: Entry) {
-        try {
+    private fun write(context: Context, entry: Entry): Boolean {
+        return try {
             val segments = JSONArray()
             entry.segments.forEach {
                 segments.put(
@@ -81,8 +95,10 @@ object TranscriptHistory {
                 .put(SEGMENTS, segments)
             dir(context).mkdirs()
             file(context, entry.id).writeText(json.toString())
+            true
         } catch (e: Throwable) {
             Log.w(LOG_TAG, "Couldn't keep the transcript", e)
+            false
         }
     }
 
