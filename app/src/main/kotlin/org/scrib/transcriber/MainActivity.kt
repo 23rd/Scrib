@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
                         onKeyboardAutoListen = vm::setKeyboardAutoListen,
                         onKeyboardKeepOpen = vm::setKeyboardKeepOpen,
                         onKeyboardDeleteWords = vm::setKeyboardDeleteWords,
+                        onKeyboardSelectFinal = vm::setKeyboardSelectFinal,
                         onKeyboardHeight = vm::setKeyboardHeight,
                         onConfigureKeyboardLayouts = vm::setKeyboardLayouts,
                         onImportSherpa = vm::importSherpa,

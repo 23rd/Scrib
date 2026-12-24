@@ -118,6 +118,7 @@ class ScribInputMethodService : InputMethodService() {
         // A restart can change InputType even while the keyboard window remains on screen.
         // Cancel and invalidate the previous take before reports can reach the new editor.
         if (!restarting || automaticTake || digitTake || batchFile != null || stage == Stage.Restarting) abandon()
+        else takeText.invalidate()
         if (!restarting) view?.closeDialPad()
         super.onStartInput(info, restarting)
     }
@@ -414,15 +415,30 @@ class ScribInputMethodService : InputMethodService() {
         render()
     }
 
-    private fun cursor(connection: InputConnection): Int? {
+    private fun cursor(connection: InputConnection): Int? =
+        editorSelection(connection)?.takeIf { it.first == it.second }?.first
+
+    private fun editorSelection(connection: InputConnection): Pair<Int, Int>? {
         val request = ExtractedTextRequest().apply {
             hintMaxChars = 1
             hintMaxLines = 1
         }
         val text = runCatching { connection.getExtractedText(request, 0) }.getOrNull() ?: return null
-        return if (text.selectionStart >= 0 && text.selectionStart == text.selectionEnd && text.startOffset >= 0) {
-            text.startOffset + text.selectionStart
-        } else null
+        if (text.selectionStart < 0 || text.selectionEnd < 0 || text.startOffset < 0 ||
+            maxOf(text.selectionStart, text.selectionEnd) > Int.MAX_VALUE - text.startOffset
+        ) return null
+        return (text.startOffset + text.selectionStart) to (text.startOffset + text.selectionEnd)
+    }
+
+    private fun selectFinalTake() {
+        if (stage != Stage.Finishing || !ModelManager.keyboardSelectFinal(this)) return
+        val connection = currentInputConnection ?: return
+        val editor = currentInputEditorInfo
+        if (!KeyboardAutoListenPolicy.allowsEditor(editor?.inputType, editor?.imeOptions ?: 0, true)) return
+        val range = takeText.selection(cursor(connection)) { count ->
+            runCatching { connection.getTextBeforeCursor(count, 0)?.toString() }.getOrNull()
+        } ?: return
+        runCatching { connection.setSelection(range.start, range.end) }
     }
 
     // Closes the microphone and waits for the tail: the last utterance is still being decoded.
@@ -576,6 +592,7 @@ class ScribInputMethodService : InputMethodService() {
                             }
                         } else {
                             insert(formatted)
+                            selectFinalTake()
                         }
                         val feedback = if (Build.VERSION.SDK_INT >= 30) {
                             HapticFeedbackConstants.CONFIRM
@@ -617,9 +634,12 @@ class ScribInputMethodService : InputMethodService() {
             return
         }
         val committed = spaced(connection, delta)
-        val before = cursor(connection)
-        if (!connection.commitText(committed, 1)) return
-        takeText.committed(committed, before)
+        val before = editorSelection(connection)
+        if (!connection.commitText(committed, 1)) {
+            takeText.invalidate()
+            return
+        }
+        takeText.committed(committed, before?.first, before?.second)
         if (progress && delta.any(Char::isLetterOrDigit)) {
             val now = SystemClock.uptimeMillis()
             if (now - lastWordHapticAt >= WORD_HAPTIC_INTERVAL_MS) {

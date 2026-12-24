@@ -312,4 +312,6 @@
     <string name="dict_numbers_body">Только ручная диктовка в клавиатуре. Числа, дроби, проценты и время форматируются после остановки; другие языки и автоматическое прослушивание не меняются.</string>
     <string name="pause_media_on_recording">Приостанавливать медиа при записи</string>
     <string name="pause_media_on_recording_sub">Запрашивать приостановку воспроизведения во время записи. Некоторые проигрыватели или версии Android могут не поддерживать это.</string>
+    <string name="keyboard_select_final_title">Выделять результат диктовки</string>
+    <string name="keyboard_select_final_sub">После остановки голосовой клавиатуры выделяется только текст завершённой диктовки, если он не был изменён.</string>
 </resources>

@@ -41,6 +41,8 @@
     <string name="keyboard_delete_words_sub">Backspace removes the previous word instead of one character in regular text fields.</string>
     <string name="keyboard_keep_open_title">Keep Scrib keyboard open</string>
     <string name="keyboard_keep_open_sub">Stopping finishes transcription without switching back to the previous keyboard.</string>
+    <string name="keyboard_select_final_title">Select final dictation</string>
+    <string name="keyboard_select_final_sub">After stopping the voice keyboard, select only the text from the just-finished take when it has not been edited.</string>
     <string name="keyboard_auto_listen_title">Listen when keyboard opens</string>
     <string name="keyboard_auto_listen_sub">Starts recording in regular text fields when a local model is active.</string>
     <string name="file_entry_sub">Pick an audio or video file and transcribe it</string>

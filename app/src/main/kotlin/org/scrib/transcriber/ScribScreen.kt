@@ -142,6 +142,7 @@ internal fun ScribScreen(
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
     onKeyboardDeleteWords: (Boolean) -> Unit,
+    onKeyboardSelectFinal: (Boolean) -> Unit,
     onKeyboardHeight: (KeyboardHeight) -> Unit,
     onConfigureKeyboardLayouts: (Boolean, List<String>, List<String>) -> Unit,
     onImportSherpa: (String, String, List<String>?, Map<String, Uri>, (Throwable?) -> Unit) -> Unit,
@@ -381,6 +382,7 @@ internal fun ScribScreen(
                     onKeyboardAutoListen = onKeyboardAutoListen,
                     onKeyboardKeepOpen = onKeyboardKeepOpen,
                     onKeyboardDeleteWords = onKeyboardDeleteWords,
+                    onKeyboardSelectFinal = onKeyboardSelectFinal,
                     onKeyboardHeight = onKeyboardHeight,
                     floatingDock = floatingDock,
                     onFloatingDock = { enabled ->
@@ -1165,6 +1167,7 @@ private fun SettingsTab(
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
     onKeyboardDeleteWords: (Boolean) -> Unit,
+    onKeyboardSelectFinal: (Boolean) -> Unit,
     onKeyboardHeight: (KeyboardHeight) -> Unit,
     floatingDock: Boolean,
     onFloatingDock: (Boolean) -> Unit,
@@ -1331,6 +1334,12 @@ private fun SettingsTab(
                 KeyboardToggleEntry(state.keyboardDeleteWords, onKeyboardDeleteWords,
                     R.string.keyboard_delete_words_title, R.string.keyboard_delete_words_sub)
             }
+        }
+        item {
+            KeyboardToggleEntry(
+                state.keyboardSelectFinal, onKeyboardSelectFinal,
+                R.string.keyboard_select_final_title, R.string.keyboard_select_final_sub
+            )
         }
         item {
             KeyboardToggleEntry(

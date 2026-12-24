@@ -59,6 +59,7 @@ data class ScribUiState(
     val keyboardAutoListen: Boolean,
     val keyboardKeepOpen: Boolean,
     val keyboardDeleteWords: Boolean,
+    val keyboardSelectFinal: Boolean,
     val keyboardHeight: KeyboardHeight,
     val keyboardUsage: ModelManager.KeyboardUsage,
     val keyboardLayouts: KeyboardLayoutSettings,
@@ -223,6 +224,7 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
             keyboardAutoListen = ModelManager.keyboardAutoListen(ctx),
             keyboardKeepOpen = ModelManager.keyboardKeepOpen(ctx),
             keyboardDeleteWords = ModelManager.keyboardDeleteWords(ctx),
+            keyboardSelectFinal = ModelManager.keyboardSelectFinal(ctx),
             keyboardHeight = ModelManager.keyboardHeight(ctx),
             keyboardUsage = ModelManager.keyboardUsage(ctx),
             keyboardLayouts = keyboardLayouts ?: KeyboardLayouts.settings(ctx).also { keyboardLayouts = it },
@@ -353,6 +355,12 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
     fun setKeyboardKeepOpen(enabled: Boolean) {
         if (BenchmarkBatchGate.isActive) return
         ModelManager.setKeyboardKeepOpen(ctx, enabled)
+        push()
+    }
+
+    fun setKeyboardSelectFinal(enabled: Boolean) {
+        if (BenchmarkBatchGate.isActive) return
+        ModelManager.setKeyboardSelectFinal(ctx, enabled)
         push()
     }
 
