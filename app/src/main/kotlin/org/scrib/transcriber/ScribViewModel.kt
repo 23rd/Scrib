@@ -102,9 +102,10 @@ data class TranscribeUi(
     val usesEndpoint: Boolean = false,
     val audioPrepared: Boolean = false
 ) {
-    // What the screen shows and what Copy, Share and Save hand over. Falls back to the plain text
-    // while the run is still going and when nothing was recognised.
-    val formatted: String get() = if (segments.isEmpty()) text else segments.format(format)
+    // The completed plain text is authoritative: timed recording callbacks trim segments,
+    // so rejoining them can lose spaces. Only timed exports need segment formatting.
+    val formatted: String get() =
+        if (format == TranscriptFormat.TXT || segments.isEmpty()) text else segments.format(format)
 }
 
 class ScribViewModel(app: Application) : AndroidViewModel(app) {
