@@ -209,6 +209,9 @@ class TranscribeSession internal constructor(private var ptr: Long, private val 
     val aborted: Boolean
         get() = TranscribeLib.nativeWasAborted(ptr)
 
+    val truncated: Boolean
+        get() = TranscribeLib.nativeWasTruncated(ptr)
+
     fun segments(): List<TranscribeSegmentData> {
         val count = TranscribeLib.nativeSegmentCount(ptr)
         if (count <= 0) {
@@ -287,6 +290,11 @@ class TranscribeSession internal constructor(private var ptr: Long, private val 
         private const val TASK_TRANSLATE = 1
 
         private const val STATUS_ABORTED = 13
+        internal const val STATUS_OUTPUT_TRUNCATED = 18
+        internal const val STATUS_OUTPUT_REPETITION = 19
+
+        internal fun isIncomplete(status: Int): Boolean =
+            status == STATUS_OUTPUT_TRUNCATED || status == STATUS_OUTPUT_REPETITION
 
         fun check(status: Int) {
             when (status) {
@@ -352,6 +360,7 @@ private class TranscribeLib {
         external fun nativeWordText(sessionPtr: Long, index: Int): String?
         external fun nativeWordBounds(sessionPtr: Long, fromIndex: Int): LongArray
         external fun nativeWasAborted(sessionPtr: Long): Boolean
+        external fun nativeWasTruncated(sessionPtr: Long): Boolean
 
         external fun nativeStreamBegin(
             sessionPtr: Long,

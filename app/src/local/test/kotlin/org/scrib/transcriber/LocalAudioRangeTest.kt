@@ -19,6 +19,103 @@ class LocalAudioRangeTest {
     }
 
 
+    @Test
+    fun offlineMoonshineUsesShortWindowsOnBothProcessWidths() {
+        val moonshine = TranscribeModelInfo(
+            "moonshine", "tiny", listOf("en"), false, false, false, false, false, 48_000L
+        )
+        assertEquals(20 * 16_000, GgmlTranscriptionEngine.fileWindowSamples(moonshine, false))
+        assertEquals(20 * 16_000, GgmlTranscriptionEngine.fileWindowSamples(moonshine, true))
+    }
+
+    @Test
+    fun truncatedAndRepeatingWindowsAreRetriedWithoutDuplicatingTextOrTime() {
+        val sampleRate = 16_000
+        val start = 10 * sampleRate
+        val length = 20 * sampleRate + 1
+        val audio = GgmlTranscriptionEngine.RunAudio.whole(
+            pcm(start + length), start + length, 120_000L
+        )
+        val attempts = mutableListOf<Pair<Int, Int>>()
+        val accepted = mutableListOf<Pair<Int, Int>>()
+        val segments = mutableListOf<TranscriptSegment>()
+        GgmlTranscriptionEngine.decodeFileWindow(
+            start, length, true,
+            decode = { offset, count ->
+                attempts.add(offset to count)
+                when {
+                    count == length -> GgmlTranscriptionEngine.RunResult(
+                        "must not survive", emptyList(), TranscribeSession.STATUS_OUTPUT_TRUNCATED
+                    )
+                    offset == start && count == length / 2 -> GgmlTranscriptionEngine.RunResult(
+                        "must not repeat", emptyList(), TranscribeSession.STATUS_OUTPUT_REPETITION
+                    )
+                    else -> GgmlTranscriptionEngine.RunResult("window", emptyList())
+                }
+            },
+            accept = { result, offset, count ->
+                assertEquals(0, result.incompleteStatus)
+                accepted.add(offset to count)
+                segments.addAll(audio.segmentsOf(result, offset, count) { it })
+            }
+        )
+        assertEquals(5, attempts.size)
+        assertEquals(
+            listOf(
+                start to 5 * sampleRate,
+                (start + 5 * sampleRate) to 5 * sampleRate,
+                (start + 10 * sampleRate) to (10 * sampleRate + 1)
+            ), accepted
+        )
+        assertEquals(listOf("window", "window", "window"), segments.map { it.text })
+        assertEquals(130_000L, segments.first().startMs)
+        assertEquals(150_000L, segments.last().endMs)
+        assertEquals(segments[0].endMs, segments[1].startMs)
+        assertEquals(segments[1].endMs, segments[2].startMs)
+        assertEquals("window window window", finishSegments(segments).format(TranscriptFormat.TXT))
+    }
+
+    @Test
+    fun irrecoverableShortWindowReportsIncompleteStatusAndPartialText() {
+        val attempts = mutableListOf<Pair<Int, Int>>()
+        val accepted = mutableListOf<String>()
+        val result = GgmlTranscriptionEngine.RunResult(
+            "partial", emptyList(), TranscribeSession.STATUS_OUTPUT_TRUNCATED
+        )
+        GgmlTranscriptionEngine.decodeFileWindow(
+            0, 16_000, true,
+            decode = { offset, count ->
+                attempts.add(offset to count)
+                result
+            },
+            accept = { value, _, _ ->
+                assertEquals(TranscribeSession.STATUS_OUTPUT_TRUNCATED, value.incompleteStatus)
+                accepted.add(value.text)
+            }
+        )
+        assertEquals(listOf(0 to 16_000), attempts)
+        assertEquals(listOf("partial"), accepted)
+    }
+
+    @Test
+    fun unrelatedModelsDoNotRetryIncompleteWindows() {
+        var attempts = 0
+        val result = GgmlTranscriptionEngine.RunResult(
+            "partial", emptyList(), TranscribeSession.STATUS_OUTPUT_REPETITION
+        )
+        GgmlTranscriptionEngine.decodeFileWindow(
+            0, 20 * 16_000, false,
+            decode = { _, _ ->
+                attempts++
+                result
+            },
+            accept = { value, _, _ ->
+                assertEquals(TranscribeSession.STATUS_OUTPUT_REPETITION, value.incompleteStatus)
+            }
+        )
+        assertEquals(1, attempts)
+    }
+
     private fun pcm(samples: Int) = pcmBuffer(FloatArray(samples) { it.toFloat() })
 
     @Test

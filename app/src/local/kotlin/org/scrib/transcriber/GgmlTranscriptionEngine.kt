@@ -83,7 +83,9 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
                 cancellation.onCancel { abort.cancel() }
                 val live = session()
                 val audio = RunAudio.whole(samples, sampleCount)
-                val text = runUtterance(live, model()!!.info, audio, 0, sampleCount, language, abort).text
+                val result = runUtterance(live, model()!!.info, audio, 0, sampleCount, language, abort)
+                TranscribeSession.check(result.incompleteStatus)
+                val text = result.text
                 val spoken = live.detectedLanguage ?: language
                 TranscribedSegment(
                     if (applyWordReplacements) Dictionary.applyReplacements(appContext, text) else text,
@@ -222,18 +224,24 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
             )
             val audio = runAudio(pcm, info, rangeStartMs)
             val window = windowSamples(info)
+            val retryIncomplete = isMoonshine(info)
             onRecognitionStart()
-            if (window in 1 until audio.sampleCount) {
+            if (window in 1 until audio.sampleCount || retryIncomplete) {
                 return transcribeWindows(
-                    live, info, audio, window, hinted, abort, cancellation, onProgress, onPartial
+                    live, info, audio, window.takeIf { it > 0 } ?: audio.sampleCount,
+                    hinted, abort, cancellation, onProgress, onPartial, retryIncomplete
                 )
             }
             // A single native run has no progress callbacks. Keep the existing
             // indeterminate indicator until it actually finishes.
-            val result = runUtterance(live, info, audio, 0, audio.sampleCount, hinted, abort, onPartial)
+            val result = runUtterance(live, info, audio, 0, audio.sampleCount, hinted, abort)
             if (cancellation.isCancelled) {
                 throw CancelledException()
             }
+            if (info.streaming || result.incompleteStatus != 0) {
+                onPartial(result.text)
+            }
+            TranscribeSession.check(result.incompleteStatus)
             onProgress(100)
             return finishSegments(
                 audio.segmentsOf(result, 0, audio.sampleCount) { text ->
@@ -258,34 +266,42 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
         abort: TranscribeAbort,
         cancellation: CancellationToken,
         onProgress: (Int) -> Unit,
-        onPartial: (String) -> Unit
+        onPartial: (String) -> Unit,
+        retryIncomplete: Boolean
     ): List<TranscriptSegment> {
-        var windows = (audio.sampleCount + window - 1) / window
+        var windows = 1 + (audio.sampleCount - 1) / window
         if (windows > 1 && audio.sampleCount - (windows - 1) * window < MIN_TRANSCRIBABLE_WINDOW_SAMPLES) {
             windows -= 1
         }
         val segments = ArrayList<TranscriptSegment>(windows)
         val cumulative = StringBuilder()
+        if (windows > 1) onProgress(0)
         for (i in 0 until windows) {
             if (cancellation.isCancelled) {
                 throw CancelledException()
             }
             val offset = i * window
             val length = if (i == windows - 1) audio.sampleCount - offset else window
-            onProgress(i * 100 / windows)
-            val result = runUtterance(
-                live, info, audio, offset, length, language, abort,
-                onPartial = { partial ->
-                    cumulative.appendRecognitionWindow(partial, live.detectedLanguage ?: language)
+            decodeFileWindow(
+                offset, length, retryIncomplete,
+                decode = { start, count ->
+                    if (cancellation.isCancelled) throw CancelledException()
+                    val result = runUtterance(live, info, audio, start, count, language, abort)
+                    if (cancellation.isCancelled) throw CancelledException()
+                    result
+                },
+                accept = { result, start, count ->
+                    // A failed attempt is not a committed window. Retry its audio before publishing
+                    // text; if it still fails at the minimum size, expose the partial and the error.
+                    cumulative.appendRecognitionWindow(result.text, live.detectedLanguage ?: language)
                     onPartial(cumulative.toString())
-                }
-            )
-            if (cancellation.isCancelled) {
-                throw CancelledException()
-            }
-            segments.addAll(
-                audio.segmentsOf(result, offset, length) { text ->
-                    Dictionary.applyReplacements(appContext, text)
+                    TranscribeSession.check(result.incompleteStatus)
+                    segments.addAll(
+                        audio.segmentsOf(result, start, count) { text ->
+                            Dictionary.applyReplacements(appContext, text)
+                        }
+                    )
+                    onProgress(((start.toLong() + count) * 100 / audio.sampleCount).toInt())
                 }
             )
         }
@@ -330,13 +346,15 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
         offset: Int,
         length: Int,
         language: String?,
-        abort: TranscribeAbort,
-        onPartial: ((String) -> Unit)? = null
+        abort: TranscribeAbort
     ): RunResult {
         val samples = audio.slice(offset, length)
         if (!info.streaming) {
-            TranscribeSession.check(live.run(samples, length, language, null, false, abort))
-            return RunResult(live.fullText.orEmpty(), live.segments())
+            val status = live.run(samples, length, language, null, false, abort)
+            if (!TranscribeSession.isIncomplete(status)) {
+                TranscribeSession.check(status)
+            }
+            return RunResult(live.fullText.orEmpty(), live.segments(), status)
         }
         live.streamBegin(language, null, false, abort)
         try {
@@ -347,8 +365,10 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
             throw e
         }
         val text = live.fullText ?: live.committedText.orEmpty()
-        onPartial?.invoke(text)
-        return RunResult(text, live.segments())
+        // The streaming API can finish successfully despite hitting the output cap. Read the
+        // flag before the next stream begins; a truncated transcript is not a complete result.
+        val status = if (live.truncated) TranscribeSession.STATUS_OUTPUT_TRUNCATED else 0
+        return RunResult(text, live.segments(), status)
     }
 
     @Synchronized
@@ -412,7 +432,11 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
     }
 
     // internal only so the range re-base stays unit-testable without a loaded model.
-    internal data class RunResult(val text: String, val segments: List<TranscribeSegmentData>)
+    internal data class RunResult(
+        val text: String,
+        val segments: List<TranscribeSegmentData>,
+        val incompleteStatus: Int = 0
+    )
 
     // internal only so the range re-base stays unit-testable without a loaded model.
     internal class RunAudio private constructor(
@@ -534,13 +558,39 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
 
         const val WINDOW_SAMPLES = SAMPLE_RATE * 30
 
+        private fun isMoonshine(info: TranscribeModelInfo): Boolean =
+            info.arch.replace('-', '_') in listOf("moonshine", "moonshine_streaming")
+
         internal fun fileWindowSamples(info: TranscribeModelInfo, is64Bit: Boolean): Int {
-            // A single long Moonshine Streaming run can abort inside GGML on 32-bit Android.
-            // Bound native inference; leave live streams and other architectures unchanged.
-            if (!is64Bit && info.arch.replace('-', '_') == "moonshine_streaming") {
-                return SAMPLE_RATE * 10
+            // Offline Moonshine is output-bound rather than input-bound. Use shorter windows
+            // than other non-streaming models, and retry a truncated window at half its length.
+            when (info.arch.replace('-', '_')) {
+                "moonshine" -> return SAMPLE_RATE * 20
+                // A single long Moonshine Streaming run can abort inside GGML on 32-bit Android.
+                "moonshine_streaming" -> if (!is64Bit) return SAMPLE_RATE * 10
             }
             return if (info.longForm || info.streaming) 0 else WINDOW_SAMPLES
+        }
+
+        // Consume completed, contiguous windows in chronological order. A truncated/repeating
+        // result is never accepted as complete, and no audio is lost or counted twice on retry.
+        internal fun decodeFileWindow(
+            offset: Int,
+            length: Int,
+            retryIncomplete: Boolean,
+            decode: (Int, Int) -> RunResult,
+            accept: (RunResult, Int, Int) -> Unit
+        ) {
+            val result = decode(offset, length)
+            if (retryIncomplete && TranscribeSession.isIncomplete(result.incompleteStatus) &&
+                length >= 2 * MIN_TRANSCRIBABLE_WINDOW_SAMPLES
+            ) {
+                val first = length / 2
+                decodeFileWindow(offset, first, retryIncomplete, decode, accept)
+                decodeFileWindow(offset + first, length - first, retryIncomplete, decode, accept)
+            } else {
+                accept(result, offset, length)
+            }
         }
 
         const val MIN_TRANSCRIBABLE_WINDOW_SAMPLES = SAMPLE_RATE

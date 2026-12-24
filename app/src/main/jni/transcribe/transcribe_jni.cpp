@@ -604,6 +604,12 @@ Java_org_scrib_transcriber_TranscribeLib_00024Companion_nativeWasAborted(JNIEnv 
     return live != nullptr && transcribe_was_aborted(live->session) ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jboolean JNICALL
+Java_org_scrib_transcriber_TranscribeLib_00024Companion_nativeWasTruncated(JNIEnv *, jobject, jlong sessionPtr) {
+    auto *live = reinterpret_cast<live_session *>(sessionPtr);
+    return live != nullptr && transcribe_was_truncated(live->session) ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT void JNICALL
 Java_org_scrib_transcriber_TranscribeLib_00024Companion_nativeResetTimings(JNIEnv *, jobject, jlong sessionPtr) {
     auto *live = reinterpret_cast<live_session *>(sessionPtr);
