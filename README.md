@@ -32,6 +32,13 @@ from your device — a legacy Whisper `.bin` or a `.gguf` of any family.
 
 Models are downloaded separately and are not bundled in the app.
 
+GitHub builds also offer **Fritter**, an optional English Parakeet fine-tune
+for technical vocabulary, by [Daniel Rosehill](https://huggingface.co/Fritter-ASR/Fritter).
+The catalog offers the Q4_K_M quantization of Fritter v1.6 (about 475 MB),
+licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+for non-commercial use with attribution. It is not a recommended or automatic
+download and is not listed in the F-Droid build.
+
 [tc]: https://github.com/handy-computer/transcribe.cpp
 
 ## Three builds

@@ -61,10 +61,10 @@ jobs:
         include:
           - id: scrib
             name: Scrib
-            flags: '-PwithTinyAsr'
+            flags: '-PwithTinyAsr -PwithCommunityModels'
           - id: max
             name: Scrib-Max
-            flags: '-PwithSherpa -PwithTinyAsr'
+            flags: '-PwithSherpa -PwithTinyAsr -PwithCommunityModels'
           - id: remote
             name: Scrib-Remote
             flags: '-PwithRemote'

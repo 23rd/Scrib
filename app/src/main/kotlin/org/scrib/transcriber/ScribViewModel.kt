@@ -162,7 +162,10 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
         val standard = if (!BuildConfig.LOCAL_MODELS) emptyList() else ModelCatalog.MODELS.map { m ->
             ModelRow(
                 id = m.fileName, name = m.displayName,
-                badge = str(if (m.multilingual) R.string.badge_multilingual else R.string.badge_english_only),
+                badge = listOfNotNull(
+                    str(if (m.multilingual) R.string.badge_multilingual else R.string.badge_english_only),
+                    m.license
+                ).joinToString(" · "),
                 multilingual = m.multilingual,
                 sizeMb = (m.approxBytes / 1_000_000).toInt(), tier = m.tier,
                 recommended = m.recommended, custom = false,

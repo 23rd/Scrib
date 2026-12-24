@@ -310,7 +310,11 @@ object ModelManager {
         }
         val dest = fileFor(context, model.fileName)
         if (valid(dest)) return dest
-        downloadUrl(model.url, dest, onProgress, isCancelled)
+        ResumableModelDownload.download(
+            model.url, dest, MIN_VALID_SIZE, onProgress, isCancelled,
+            expectedSize = model.approxBytes.takeIf { model.sha256 != null && it > 0 },
+            expectedSha256 = model.sha256
+        )
         if (activeFileName(context) == null) setActive(context, model.fileName)
         return dest
     }

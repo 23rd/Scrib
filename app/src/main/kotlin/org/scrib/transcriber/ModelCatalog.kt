@@ -9,7 +9,9 @@ data class WhisperModel(
     val multilingual: Boolean,
     val tier: Int,
     val recommended: Boolean = false,
-    val custom: Boolean = false
+    val custom: Boolean = false,
+    val license: String? = null,
+    val sha256: String? = null
 )
 
 object ModelCatalog {
@@ -46,6 +48,20 @@ object ModelCatalog {
         recommended: Boolean = false
     ) = WhisperModel(id, displayName, fileName, GGUF + id + "/resolve/main/" + fileName, approxBytes, multilingual, tier, recommended)
 
+    private const val FRITTER_FILE = "Fritter-Q4_K_M.gguf"
+    private const val FRITTER_REV = "e47de97f5fe10dcd9d9b340cc00df6491d4f2c05"
+    private val fritter = WhisperModel(
+        id = "fritter-0.6b-v1.6",
+        displayName = "Fritter",
+        fileName = FRITTER_FILE,
+        url = "https://huggingface.co/Fritter-ASR/Fritter/resolve/$FRITTER_REV/gguf/$FRITTER_FILE",
+        approxBytes = 475_491_872,
+        multilingual = false,
+        tier = 4,
+        license = "CC BY-NC 4.0",
+        sha256 = "042a7e238527cc5aba7bebecea18a02fb7691d2cba290e938a2c3aaa269911d5"
+    )
+
     val MODELS: List<WhisperModel> = listOf(
         standard("tiny-q8_0", "Tiny", "ggml-tiny-q8_0.bin", 43_500_000, true, 1),
         standard("base-q8_0", "Base", "ggml-base-q8_0.bin", 81_800_000, true, 2, recommended = true),
@@ -66,7 +82,10 @@ object ModelCatalog {
         gguf("gigaam-v3-ctc-gguf", "GigaAM v3", "gigaam-v3-ctc-Q4_K_M.gguf", 182_200_000, false, 4),
         gguf("parakeet-tdt-0.6b-v3-gguf", "Parakeet Multilingual", "parakeet-tdt-0.6b-v3-Q4_K_M.gguf", 485_400_000, true, 4),
         gguf("nemotron-3.5-asr-streaming-0.6b-gguf", "Nemotron Streaming", "nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf", 495_800_000, true, 5)
-    ) + if (BuildConfig.TINY_ASR) listOf(TinyAsrAssets.catalogEntry) else emptyList()
+    ) + listOfNotNull(
+        fritter.takeIf { BuildConfig.COMMUNITY_MODELS },
+        TinyAsrAssets.catalogEntry.takeIf { BuildConfig.TINY_ASR }
+    )
 
     val PARAKEET_LANGUAGES: List<String> = listOf(
         "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hr", "hu", "it",
@@ -82,7 +101,8 @@ object ModelCatalog {
         }
         // A gguf file carries the quant in its name rather than a language marker, so the families
         // that only ever transcribe English are recognised by what they are called.
-        return name.contains("moonshine") || name.contains("gigaam") || name.contains("110m")
+        return name.contains("moonshine") || name.contains("gigaam") || name.contains("110m") ||
+            name.startsWith("fritter-")
     }
 
     fun customModel(fileName: String, url: String): WhisperModel = WhisperModel(

@@ -13,6 +13,7 @@ if (max && remote) {
 }
 def local = !remote
 def tinyAsr = local && project.hasProperty('withTinyAsr')
+def communityModels = local && project.hasProperty('withCommunityModels')
 def suffix = max ? '.max' : remote ? '.remote' : ''
 def appName = max ? 'Scrib Max' : remote ? 'Scrib Remote' : 'Scrib'
 def launcher = max ? 'ic_launcher_max' : remote ? 'ic_launcher_remote' : 'ic_launcher'
@@ -38,6 +39,7 @@ android {
         // plugin whether there are models to show.
         buildConfigField 'boolean', 'LOCAL_MODELS', local.toString()
         buildConfigField 'boolean', 'TINY_ASR', tinyAsr.toString()
+        buildConfigField 'boolean', 'COMMUNITY_MODELS', communityModels.toString()
         // Remote is the one build where every recording goes to a server, which the About screen
         // and the first-run card have to say out loud rather than imply.
         buildConfigField 'boolean', 'ENDPOINTS_ONLY', remote.toString()
