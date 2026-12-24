@@ -276,7 +276,7 @@ class GgmlTranscriptionEngine(private val appContext: Context) : TranscriptionEn
             val result = runUtterance(
                 live, info, audio, offset, length, language, abort,
                 onPartial = { partial ->
-                    cumulative.append(partial)
+                    cumulative.appendRecognitionWindow(partial, live.detectedLanguage ?: language)
                     onPartial(cumulative.toString())
                 }
             )
