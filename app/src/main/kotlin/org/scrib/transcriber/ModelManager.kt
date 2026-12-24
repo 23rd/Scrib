@@ -16,6 +16,7 @@ object ModelManager {
     private const val KEY_EXTERNAL_SIZE = "externalModelSize"
     private const val KEY_SKIP_SILENCE = "skipSilence"
     private const val KEY_LIVE_STATS = "liveStats"
+    private const val KEY_TRANSCRIBE_AFTER_STOP = "transcribeAfterStop"
     private const val KEY_LANGUAGE = "language"
     private const val KEY_PINNED = "pinnedModels"
     private const val KEY_KEYBOARD_STATS = "keyboardStats"
@@ -342,6 +343,14 @@ object ModelManager {
     fun setLiveStats(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_LIVE_STATS, enabled).apply()
+    }
+
+    fun transcribeAfterStop(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_TRANSCRIBE_AFTER_STOP, false)
+
+    fun setTranscribeAfterStop(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_TRANSCRIBE_AFTER_STOP, enabled).apply()
     }
 
     fun keyboardStats(context: Context): Boolean =

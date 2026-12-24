@@ -15,6 +15,7 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -38,6 +39,8 @@ import org.opentranscribe.api.ErrorType
 import org.opentranscribe.api.ITranscriptionCallback
 import org.opentranscribe.api.StreamRequest
 import org.opentranscribe.api.TranscriptionError
+import org.opentranscribe.api.TranscriptionRequest
+import java.io.File
 import java.util.concurrent.Executors
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -65,6 +68,9 @@ class ScribInputMethodService : InputMethodService() {
     private var takeEngine: TranscriptionEngine? = null
     private var stream: AudioStream? = null
     private var microphone: MicrophoneStream? = null
+    private var fileRecorder: VoiceRecorder? = null
+    private var batchFile: File? = null
+    private var batchCancellation: CancellationToken? = null
     private var captureClosed = false
     private var restartAfter: Int? = null
     private var restartAutomatic = false
@@ -111,7 +117,7 @@ class ScribInputMethodService : InputMethodService() {
     override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
         // A restart can change InputType even while the keyboard window remains on screen.
         // Cancel and invalidate the previous take before reports can reach the new editor.
-        if (!restarting || automaticTake || digitTake || stage == Stage.Restarting) abandon()
+        if (!restarting || automaticTake || digitTake || batchFile != null || stage == Stage.Restarting) abandon()
         if (!restarting) view?.closeDialPad()
         super.onStartInput(info, restarting)
     }
@@ -157,7 +163,7 @@ class ScribInputMethodService : InputMethodService() {
 
     override fun onWindowHidden() {
         view?.closeDialPad()
-        if (automaticTake || digitTake || stage == Stage.Restarting) abandon()
+        if (automaticTake || digitTake || batchFile != null || stage == Stage.Restarting) abandon()
         inputViewStarted = false
         super.onWindowHidden()
     }
@@ -249,6 +255,11 @@ class ScribInputMethodService : InputMethodService() {
         } else {
             TranscriptionEngine.get(applicationContext)
         }
+        if (automatic && EndpointPlugins.plugin?.isActive(this) == true) return
+        if (!digits && ModelManager.transcribeAfterStop(this)) {
+            listenToFile(engine, id, automatic)
+            return
+        }
         lateinit var audio: AudioStream
         val callback = report(id, digits) { audio.resultLanguage() }
         audio = if (digits) {
@@ -291,20 +302,88 @@ class ScribInputMethodService : InputMethodService() {
         render()
     }
 
+    // The optional mode writes only to a private temporary file. No engine is called until Stop.
+    private fun listenToFile(engine: TranscriptionEngine, id: Int, automatic: Boolean) {
+        val recorder = VoiceRecorder(this)
+        var file: File? = null
+        try {
+            val dir = File(cacheDir, "dictation-recordings").apply { mkdirs() }
+            dir.listFiles()?.forEach { it.delete() }
+            file = File.createTempFile("dictation-", ".m4a", dir)
+            recorder.start(file)
+        } catch (e: Throwable) {
+            file?.delete()
+            reset()
+            notice = getString(R.string.record_failed)
+            render()
+            return
+        }
+        batchFile = file
+        fileRecorder = recorder
+        takeEngine = engine
+        takeStartMs = System.currentTimeMillis()
+        ModelManager.addKeyboardSession(this)
+        automaticTake = automatic
+        stage = Stage.Listening
+        render()
+        pollFileLevel(id, recorder)
+    }
+
+    private fun pollFileLevel(id: Int, recorder: VoiceRecorder) {
+        if (id != session || stage != Stage.Listening || fileRecorder !== recorder) return
+        view?.push(recorder.level())
+        main.postDelayed({ pollFileLevel(id, recorder) }, 100L)
+    }
+
+    private fun transcribeFile(file: File) {
+        val recorder = fileRecorder
+        fileRecorder = null
+        if (recorder?.stop() != true || file.length() == 0L) {
+            settled(getString(R.string.record_empty))
+            return
+        }
+        val engine = takeEngine ?: run {
+            settled(getString(R.string.transcribe_failed))
+            return
+        }
+        val token = CancellationToken()
+        batchCancellation = token
+        val id = session
+        val hint = ModelManager.language(this)
+        val request = TranscriptionRequest().apply { languageHint = hint }
+        val callback = report(id, false, finalOnly = true) { hint }
+        background.execute {
+            try {
+                if (!token.isCancelled) {
+                    ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use {
+                        engine.transcribe(it, request, callback, token)
+                    }
+                }
+            } catch (e: Throwable) {
+                if (!token.isCancelled) callback.onTranscriptionError(
+                    transcriptionError(ErrorType.UNEXPECTED, e.message)
+                )
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
     // Only undo this take's exact accepted text, not a manual edit or another editor.
     private fun restart() {
         if (stage != Stage.Listening || digitTake) return
         val connection = currentInputConnection ?: return
         val length = takeText.rollbackLength(cursor(connection)) { count ->
-            connection.getTextBeforeCursor(count, 0)?.toString()
+            runCatching { connection.getTextBeforeCursor(count, 0)?.toString() }.getOrNull()
         }
-        if (length == null || (length > 0 && !connection.deleteSurroundingText(length, 0))) {
+        if (length == null || (length > 0 &&
+                !runCatching { connection.deleteSurroundingText(length, 0) }.getOrDefault(false))) {
             notice = getString(R.string.ime_restart_edited)
             render()
             return
         }
         val id = session
-        val closed = captureClosed
+        val closed = captureClosed || batchFile != null
         val automatic = automaticTake
         abandon()
         restartAfter = id
@@ -330,7 +409,7 @@ class ScribInputMethodService : InputMethodService() {
             hintMaxChars = 1
             hintMaxLines = 1
         }
-        val text = connection.getExtractedText(request, 0) ?: return null
+        val text = runCatching { connection.getExtractedText(request, 0) }.getOrNull() ?: return null
         return if (text.selectionStart >= 0 && text.selectionStart == text.selectionEnd && text.startOffset >= 0) {
             text.startOffset + text.selectionStart
         } else null
@@ -344,6 +423,10 @@ class ScribInputMethodService : InputMethodService() {
         stage = Stage.Finishing
         ModelManager.addKeyboardTime(this, System.currentTimeMillis() - takeStartMs)
         render()
+        batchFile?.let { file ->
+            transcribeFile(file)
+            return
+        }
         val id = session
         main.postDelayed({
             if (id == session && stage == Stage.Finishing) {
@@ -375,6 +458,12 @@ class ScribInputMethodService : InputMethodService() {
         automaticTake = false
         digitTake = false
         stream = null
+        batchCancellation?.cancel()
+        batchCancellation = null
+        fileRecorder?.stop()
+        fileRecorder = null
+        batchFile?.delete()
+        batchFile = null
         // A stream may fail or settle by itself while the recorder is still running.
         microphone?.stop()
         microphone = null
@@ -389,6 +478,7 @@ class ScribInputMethodService : InputMethodService() {
 
     private fun settled(message: String?, digits: Boolean = false) {
         val complete = stage == Stage.Finishing && message == null
+        batchCancellation = null
         reset()
         if (digits) digitNotice = message else notice = message
         render()
@@ -440,12 +530,17 @@ class ScribInputMethodService : InputMethodService() {
         }
     }
 
-    private fun report(id: Int, digits: Boolean, resultLanguage: () -> String?) =
+    private fun report(
+        id: Int,
+        digits: Boolean,
+        finalOnly: Boolean = false,
+        resultLanguage: () -> String?
+    ) =
         object : ITranscriptionCallback.Stub() {
 
             override fun onTranscriptionProgress(text: String?) {
                 // Validate the entire number first; a partial result must never reach the editor.
-                if (digits) return
+                if (digits || finalOnly) return
                 val value = text ?: return
                 main.post { if (id == session) insert(value, progress = true) }
             }
@@ -597,6 +692,7 @@ class ScribInputMethodService : InputMethodService() {
             blocker == Blocker.Model -> getString(
                 if (BuildConfig.ENDPOINTS_ONLY) R.string.ime_needs_endpoint else R.string.ime_needs_model
             )
+            stage == Stage.Listening && batchFile != null -> getString(R.string.ime_listening_deferred)
             stage == Stage.Listening -> getString(R.string.ime_listening)
             stage == Stage.Finishing -> getString(R.string.ime_finishing)
             stage == Stage.Restarting -> getString(R.string.ime_restarting)

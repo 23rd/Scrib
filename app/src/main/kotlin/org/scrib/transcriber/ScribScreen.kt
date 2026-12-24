@@ -136,6 +136,7 @@ internal fun ScribScreen(
     onPickLanguage: (LanguageOption?) -> Unit,
     onSkipSilence: (Boolean) -> Unit,
     onLiveStats: (Boolean) -> Unit,
+    onTranscribeAfterStop: (Boolean) -> Unit,
     onKeyboardStats: (Boolean) -> Unit,
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
@@ -373,6 +374,7 @@ internal fun ScribScreen(
                     onRequestDelete = { deleteTarget = it },
                     onSkipSilence = onSkipSilence,
                     onLiveStats = onLiveStats,
+                    onTranscribeAfterStop = onTranscribeAfterStop,
                     onKeyboardStats = onKeyboardStats,
                     onKeyboardAutoListen = onKeyboardAutoListen,
                     onKeyboardKeepOpen = onKeyboardKeepOpen,
@@ -1155,6 +1157,7 @@ private fun SettingsTab(
     onRequestDelete: (String) -> Unit,
     onSkipSilence: (Boolean) -> Unit,
     onLiveStats: (Boolean) -> Unit,
+    onTranscribeAfterStop: (Boolean) -> Unit,
     onKeyboardStats: (Boolean) -> Unit,
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
@@ -1325,6 +1328,13 @@ private fun SettingsTab(
                 KeyboardToggleEntry(state.keyboardDeleteWords, onKeyboardDeleteWords,
                     R.string.keyboard_delete_words_title, R.string.keyboard_delete_words_sub)
             }
+        }
+        item {
+            KeyboardToggleEntry(
+                state.transcribeAfterStop, onTranscribeAfterStop,
+                R.string.transcribe_after_stop, R.string.transcribe_after_stop_sub,
+                glyph = "◉"
+            )
         }
         item { KeyboardHeightEntry(state.keyboardHeight, onKeyboardHeight) }
         item { LiveStatsEntry(state.liveStats, onLiveStats) }

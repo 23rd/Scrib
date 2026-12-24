@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
                         onPickLanguage = vm::setupForLanguage,
                         onSkipSilence = vm::setSkipSilence,
                         onLiveStats = vm::setLiveStats,
+                        onTranscribeAfterStop = vm::setTranscribeAfterStop,
                         onKeyboardStats = vm::setKeyboardStats,
                         onKeyboardAutoListen = vm::setKeyboardAutoListen,
                         onKeyboardKeepOpen = vm::setKeyboardKeepOpen,

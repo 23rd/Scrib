@@ -305,4 +305,7 @@
     <string name="ime_restart">Начать диктовку заново</string>
     <string name="ime_restarting">Перезапуск…</string>
     <string name="ime_restart_edited">Текст диктовки изменён. Остановите запись и удалите его вручную.</string>
+    <string name="transcribe_after_stop">Распознавать после записи</string>
+    <string name="transcribe_after_stop_sub">Сначала запишите речь, затем нажмите «Стоп» для распознавания. Фоновая запись доступна в режиме реального времени.</string>
+    <string name="ime_listening_deferred">Запись до остановки…</string>
 </resources>

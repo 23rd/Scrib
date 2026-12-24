@@ -53,6 +53,7 @@ data class ScribUiState(
     val skipSilence: Boolean,
     val vadSupported: Boolean,
     val liveStats: Boolean,
+    val transcribeAfterStop: Boolean,
     val keyboardStats: Boolean,
     val keyboardAutoListen: Boolean,
     val keyboardKeepOpen: Boolean,
@@ -215,6 +216,7 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
             skipSilence = BuildConfig.LOCAL_MODELS && ModelManager.skipSilence(ctx), vadProgress = vadPct,
             vadSupported = BuildConfig.LOCAL_MODELS && ModelManager.activeModelUsesVad(ctx),
             liveStats = ModelManager.liveStats(ctx),
+            transcribeAfterStop = ModelManager.transcribeAfterStop(ctx),
             keyboardStats = ModelManager.keyboardStats(ctx),
             keyboardAutoListen = ModelManager.keyboardAutoListen(ctx),
             keyboardKeepOpen = ModelManager.keyboardKeepOpen(ctx),
@@ -313,6 +315,12 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
     fun setLiveStats(enabled: Boolean) {
         if (BenchmarkBatchGate.isActive) return
         ModelManager.setLiveStats(ctx, enabled)
+        push()
+    }
+
+    fun setTranscribeAfterStop(enabled: Boolean) {
+        if (BenchmarkBatchGate.isActive) return
+        ModelManager.setTranscribeAfterStop(ctx, enabled)
         push()
     }
 
@@ -631,7 +639,7 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
         if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             toast(R.string.record_denied); return
         }
-        if (RecordingForegroundService.localRecording(ctx)) {
+        if (RecordingForegroundService.localRecording(ctx) && !ModelManager.transcribeAfterStop(ctx)) {
             RecordingForegroundService.start(ctx)
             return
         }
