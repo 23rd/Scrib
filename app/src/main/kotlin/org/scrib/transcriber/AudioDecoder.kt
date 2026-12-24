@@ -199,10 +199,12 @@ object AudioDecoder {
                             return
                         }
                         try {
-                            if (info.presentationTimeUs < startUs || info.presentationTimeUs >= endUs) {
-                                // Before the requested start the buffer is dropped; at or past
-                                // the end the decode is over by plan — an intended stop that must
-                                // not surface as DecodeStoppedException below.
+                            if ((range == null && info.presentationTimeUs < startUs) ||
+                                info.presentationTimeUs >= endUs
+                            ) {
+                                // At or past the requested end the decode is over by plan.
+                                // A range may also begin partway through an earlier buffer;
+                                // that buffer is clipped below, not dropped by its start PTS.
                                 mc.releaseOutputBuffer(index, false)
                                 if (info.presentationTimeUs >= endUs) {
                                     intendedEnd.set(true)
@@ -216,10 +218,21 @@ object AudioDecoder {
                             if (info.size > 0) {
                                 val buffer = mc.getOutputBuffer(index)
                                 if (buffer != null) {
-                                    val bytes = ByteArray(info.size)
-                                    buffer.position(info.offset)
-                                    buffer.get(bytes)
-                                    pending.put(Chunk(bytes, info.size))
+                                    val slice = if (range == null) {
+                                        PcmSlice(0, info.size)
+                                    } else {
+                                        pcmRangeSlice(
+                                            info.size, info.presentationTimeUs, rate[0],
+                                            pcmBytesPerFrame(channels[0].coerceAtLeast(1), encoding[0]),
+                                            startUs, endUs
+                                        )
+                                    }
+                                    if (slice.size > 0) {
+                                        val bytes = ByteArray(slice.size)
+                                        buffer.position(info.offset + slice.offset)
+                                        buffer.get(bytes)
+                                        pending.put(Chunk(bytes, slice.size))
+                                    }
                                 }
                             }
                             mc.releaseOutputBuffer(index, false)
@@ -490,6 +503,46 @@ object AudioDecoder {
     }
 
     private class Chunk(val bytes: ByteArray, val size: Int)
+
+    internal data class PcmSlice(val offset: Int, val size: Int)
+
+    private fun pcmBytesPerFrame(channels: Int, encoding: Int): Int =
+        channels * when (encoding) {
+            AudioFormat.ENCODING_PCM_16BIT -> 2
+            AudioFormat.ENCODING_PCM_FLOAT -> 4
+            else -> throw DecodeException("Unsupported PCM encoding $encoding")
+        }
+
+    // MediaCodec's PTS identifies the first PCM frame, not the whole buffer. Keep only frames
+    // starting in [startUs, endUs), including the overlapping parts of the first and last buffer.
+    // The offsets are relative to BufferInfo.offset. Use integer frame math, rounding up at
+    // both boundaries; clamp before multiplying so distant timestamps cannot overflow.
+    internal fun pcmRangeSlice(
+        size: Int,
+        ptsUs: Long,
+        rate: Int,
+        bytesPerFrame: Int,
+        startUs: Long,
+        endUs: Long
+    ): PcmSlice {
+        require(size >= 0 && rate > 0 && bytesPerFrame > 0)
+        if (size % bytesPerFrame != 0) {
+            // The platform PCM output is frame-aligned. Do not silently lose partial frames
+            // at a range boundary if a codec violates that assumption.
+            throw DecodeException("Decoder returned an incomplete PCM frame")
+        }
+        val frames = size / bytesPerFrame
+        fun firstAtOrAfter(timeUs: Long): Int {
+            if (timeUs <= ptsUs || frames == 0) return 0
+            val durationUs = (frames.toLong() * 1_000_000L + rate - 1L) / rate
+            val elapsedUs = timeUs - ptsUs
+            if (elapsedUs < 0L || elapsedUs >= durationUs) return frames
+            return ((elapsedUs * rate + 999_999L) / 1_000_000L).toInt()
+        }
+        val first = firstAtOrAfter(startUs)
+        val end = firstAtOrAfter(endUs).coerceAtLeast(first)
+        return PcmSlice(first * bytesPerFrame, (end - first) * bytesPerFrame)
+    }
 
     // Accumulates the converted samples in native memory, sized up front from the track duration
     // so the usual case is a single allocation with no growth copies.
