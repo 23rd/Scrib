@@ -1,0 +1,1 @@
+• Naprawiono brakujące spacje między fragmentami rozpoznawania w wynikach na żywo.

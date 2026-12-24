@@ -1,0 +1,1 @@
+• Corregidos los espacios que faltaban entre segmentos de reconocimiento en los resultados en directo.

@@ -1,3 +1,6 @@
+# 0.43
+• Canlı sonuçlarda tanıma bölümleri arasındaki eksik boşluklar düzeltildi.
+
 # 0.42
 • Klavyede rakam dikte ederken desteklenmeyen dil hatası düzeltildi.
 

@@ -1,3 +1,6 @@
+# 0.43
+• Fixed missing spaces between streaming recognition windows in live results.
+
 # 0.42
 • Fixed unsupported language errors when dictating digits on the keyboard.
 

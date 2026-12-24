@@ -1,3 +1,6 @@
+# 0.43
+• Corregidos los espacios que faltaban entre segmentos de reconocimiento en los resultados en directo.
+
 # 0.42
 • Corregido el error de idioma no compatible al dictar dígitos en el teclado.
 

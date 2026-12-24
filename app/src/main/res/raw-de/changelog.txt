@@ -1,3 +1,6 @@
+# 0.43
+• Fehlende Leerzeichen zwischen Erkennungsabschnitten im Live-Ergebnis behoben.
+
 # 0.42
 • Fehler durch nicht unterstützte Sprachen beim Diktieren von Ziffern auf der Tastatur behoben.
 

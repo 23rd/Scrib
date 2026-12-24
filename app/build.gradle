@@ -28,8 +28,8 @@ android {
         applicationId "org.scrib.transcriber${suffix}"
         minSdk 26
         targetSdk 35
-        versionCode 42
-        versionName '0.42'
+        versionCode 43
+        versionName '0.43'
 
         resValue 'string', 'app_name', appName
 

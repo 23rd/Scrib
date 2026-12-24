@@ -1,3 +1,6 @@
+# 0.43
+• Ontbrekende spaties tussen herkenningssegmenten in live resultaten verholpen.
+
 # 0.42
 • Fout met niet-ondersteunde talen bij het dicteren van cijfers op het toetsenbord opgelost.
 

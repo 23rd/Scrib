@@ -1,0 +1,1 @@
+• Corrigidos os espaços em falta entre segmentos de reconhecimento nos resultados em tempo real.

@@ -1,3 +1,6 @@
+# 0.43
+• Corrigidos os espaços em falta entre segmentos de reconhecimento nos resultados em tempo real.
+
 # 0.42
 • Corrigido o erro de idioma não suportado ao ditar algarismos no teclado.
 

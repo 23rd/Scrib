@@ -1,3 +1,6 @@
+# 0.43
+• Correction des espaces manquants entre les segments de reconnaissance dans les résultats en direct.
+
 # 0.42
 • Correction des erreurs de langue non prise en charge lors de la dictée de chiffres au clavier.
 

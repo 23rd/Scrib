@@ -1,3 +1,6 @@
+# 0.43
+• Naprawiono brakujące spacje między fragmentami rozpoznawania w wynikach na żywo.
+
 # 0.42
 • Naprawiono błąd nieobsługiwanego języka przy dyktowaniu cyfr na klawiaturze.
 
