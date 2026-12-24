@@ -261,7 +261,13 @@ class ScribInputMethodService : InputMethodService() {
             return
         }
         lateinit var audio: AudioStream
-        val callback = report(id, digits) { audio.resultLanguage() }
+        val selectedLanguage = ModelManager.language(this)
+        val formatNumbers = !digits && !automatic && Dictionary.numberNormalizationEnabled(this) &&
+            (selectedLanguage.isNullOrEmpty() || selectedLanguage == "auto" ||
+                NumberNormalization.isEnglish(selectedLanguage))
+        val callback = report(id, digits, formatNumbers = formatNumbers) {
+            audio.resultLanguage() ?: selectedLanguage.takeIf { formatNumbers }
+        }
         audio = if (digits) {
             engine.openRecordingStream(request, callback, applyWordReplacements = false)
         } else {
@@ -351,7 +357,10 @@ class ScribInputMethodService : InputMethodService() {
         val id = session
         val hint = ModelManager.language(this)
         val request = TranscriptionRequest().apply { languageHint = hint }
-        val callback = report(id, false, finalOnly = true) { hint }
+        // File callbacks do not report detected language, so format only an explicit English hint.
+        val formatNumbers = !automaticTake && Dictionary.numberNormalizationEnabled(this) &&
+            NumberNormalization.isEnglish(hint)
+        val callback = report(id, false, finalOnly = true, formatNumbers = formatNumbers) { hint }
         background.execute {
             try {
                 if (!token.isCancelled) {
@@ -534,13 +543,14 @@ class ScribInputMethodService : InputMethodService() {
         id: Int,
         digits: Boolean,
         finalOnly: Boolean = false,
+        formatNumbers: Boolean = false,
         resultLanguage: () -> String?
     ) =
         object : ITranscriptionCallback.Stub() {
 
             override fun onTranscriptionProgress(text: String?) {
                 // Validate the entire number first; a partial result must never reach the editor.
-                if (digits || finalOnly) return
+                if (digits || finalOnly || formatNumbers) return
                 val value = text ?: return
                 main.post { if (id == session) insert(value, progress = true) }
             }
@@ -550,11 +560,12 @@ class ScribInputMethodService : InputMethodService() {
 
             override fun onTranscriptionResult(text: String?) {
                 val value = text ?: ""
-                val digitLanguage = if (digits) resultLanguage() else null
+                val recognizedLanguage = if (digits || formatNumbers) resultLanguage() else null
+                val formatted = if (formatNumbers) NumberNormalization.format(value, recognizedLanguage) else value
                 main.post {
                     if (id == session) {
                         if (digits) {
-                            val number = SpokenDigits.format(value, digitLanguage)
+                            val number = SpokenDigits.format(value, recognizedLanguage)
                             if (number == null) {
                                 settled(getString(R.string.ime_digits_retry), digits = true)
                                 return@post
@@ -563,7 +574,7 @@ class ScribInputMethodService : InputMethodService() {
                                 ModelManager.addKeyboardWords(this@ScribInputMethodService, number)
                             }
                         } else {
-                            insert(value)
+                            insert(formatted)
                         }
                         val feedback = if (Build.VERSION.SDK_INT >= 30) {
                             HapticFeedbackConstants.CONFIRM

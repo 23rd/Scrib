@@ -371,4 +371,6 @@
     <string name="transcribe_after_stop">Transcribe after recording</string>
     <string name="transcribe_after_stop_sub">Record first, then recognize when you tap Stop. Background recording is available in live mode.</string>
     <string name="ime_listening_deferred">Recording until you stop…</string>
+    <string name="dict_numbers_title">English number formatting</string>
+    <string name="dict_numbers_body">Manual keyboard dictation only. Formats numbers, decimals, percentages and common times after Stop; other languages and automatic listening are unchanged.</string>
 </resources>

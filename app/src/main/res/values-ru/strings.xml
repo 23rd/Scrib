@@ -308,4 +308,6 @@
     <string name="transcribe_after_stop">Распознавать после записи</string>
     <string name="transcribe_after_stop_sub">Сначала запишите речь, затем нажмите «Стоп» для распознавания. Фоновая запись доступна в режиме реального времени.</string>
     <string name="ime_listening_deferred">Запись до остановки…</string>
+    <string name="dict_numbers_title">Форматирование английских чисел</string>
+    <string name="dict_numbers_body">Только ручная диктовка в клавиатуре. Числа, дроби, проценты и время форматируются после остановки; другие языки и автоматическое прослушивание не меняются.</string>
 </resources>

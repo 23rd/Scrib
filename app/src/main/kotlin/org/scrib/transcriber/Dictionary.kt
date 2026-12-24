@@ -8,6 +8,7 @@ object Dictionary {
     private const val TAG = "Dictionary"
     private const val PREFS = "dictionary"
     private const val KEY_ENABLED = "enabled"
+    private const val KEY_NUMBER_NORMALIZATION = "numberNormalization"
     private const val KEY_RULES = "rules"
     private const val KEY_RULES_VERSION = "rulesVersion"
     private const val CURRENT_RULES_VERSION = 6
@@ -310,6 +311,14 @@ object Dictionary {
 
     fun isEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false)
+
+    fun numberNormalizationEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_NUMBER_NORMALIZATION, false)
+
+    fun setNumberNormalizationEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_NUMBER_NORMALIZATION, enabled).apply()
+    }
 
     fun setEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

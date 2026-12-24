@@ -62,6 +62,7 @@ class DictionaryActivity : ComponentActivity() {
         setContent {
             ScribTheme {
                 var enabled by rememberSaveable { mutableStateOf(Dictionary.isEnabled(this)) }
+                var formatNumbers by rememberSaveable { mutableStateOf(Dictionary.numberNormalizationEnabled(this)) }
                 var text by rememberSaveable { mutableStateOf(Dictionary.getRules(this)) }
                 var showAll by rememberSaveable { mutableStateOf(false) }
                 var expanded by rememberSaveable { mutableStateOf(-1) }
@@ -140,6 +141,24 @@ class DictionaryActivity : ComponentActivity() {
                             fontSize = 13.sp, lineHeight = 18.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        Spacer(Modifier.height(8.dp))
+                        val numbersLabel = stringResource(R.string.dict_numbers_title)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(numbersLabel, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    stringResource(R.string.dict_numbers_body),
+                                    fontSize = 13.sp, lineHeight = 18.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            TactileSwitch(
+                                checked = formatNumbers,
+                                onCheckedChange = { formatNumbers = it },
+                                modifier = Modifier.testTag("scrib/dictionary/numbers")
+                                    .semantics { contentDescription = numbersLabel }
+                            )
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TactileTextButton(
                                 onClick = {
@@ -206,6 +225,7 @@ class DictionaryActivity : ComponentActivity() {
                             TactileButton(
                                 onClick = {
                                     Dictionary.save(this@DictionaryActivity, enabled, text)
+                                    Dictionary.setNumberNormalizationEnabled(this@DictionaryActivity, formatNumbers)
                                     toast(getString(R.string.dict_saved))
                                 },
                                 modifier = Modifier.testTag("scrib/dictionary/save"),
