@@ -1,0 +1,6 @@
+• Corregida la transcripción larga con Moonshine, los intervalos y la omisión de silencios en Android antiguos.
+• Reinicia el dictado actual del teclado.
+• Transcripción opcional al detener la grabación.
+• Formato numérico opcional en dictado manual en inglés.
+• Revisa, edita y guarda una copia separada de la transcripción.
+• Versiones de GitHub: modelo Fritter opcional para inglés técnico.

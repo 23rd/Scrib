@@ -1,3 +1,11 @@
+# 0.45
+• Correction de la transcription longue Moonshine, des plages audio et du saut des silences sur les anciens Android.
+• Recommencez la dictée clavier en cours.
+• Transcription facultative après l’arrêt de l’enregistrement.
+• Formatage numérique anglais facultatif en dictée manuelle.
+• Relisez, modifiez et enregistrez une copie distincte de la transcription.
+• Versions GitHub : modèle Fritter optionnel pour l’anglais technique.
+
 # 0.44
 • Correction des espaces manquants dans la boîte de dialogue de l’enregistrement terminé.
 

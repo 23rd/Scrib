@@ -1,0 +1,6 @@
+• Uzun Moonshine transkripsiyonu, ses aralıkları ve eski Android sürümlerinde sessizliği atlama düzeltildi.
+• Mevcut klavye diktesini yeniden başlatın.
+• Kayıt durdurulduktan sonra isteğe bağlı transkripsiyon.
+• Elle İngilizce diktede isteğe bağlı sayı biçimlendirme.
+• Transkripti inceleyin, düzenleyin ve ayrı bir kopya kaydedin.
+• GitHub sürümleri: teknik İngilizce için isteğe bağlı Fritter modeli.

@@ -1,3 +1,11 @@
+# 0.45
+• Lange Moonshine-transcripties, audiobereiken en stilte overslaan op oudere Android-versies hersteld.
+• Het huidige toetsenborddictee opnieuw starten.
+• Optioneel transcriberen na het stoppen van de opname.
+• Optionele Engelse getalnotatie bij handmatig dicteren.
+• Transcript nakijken, bewerken en als aparte kopie opslaan.
+• GitHub-builds: optioneel Fritter-model voor technisch Engels.
+
 # 0.44
 • Ontbrekende spaties in het dialoogvenster van voltooide opnamen verholpen.
 

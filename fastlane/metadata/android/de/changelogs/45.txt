@@ -1,0 +1,6 @@
+• Lange Moonshine-Transkriptionen, gewählte Audioausschnitte und Stille auf älteren Android-Versionen korrigiert.
+• Aktuelles Tastaturdiktat neu starten.
+• Optional erst nach Aufnahmeende transkribieren.
+• Optionale englische Zahlenformatierung beim manuellen Diktat.
+• Transkript prüfen, bearbeiten und als separate Kopie speichern.
+• GitHub-Builds: optionales Fritter-Modell für technisches Englisch.

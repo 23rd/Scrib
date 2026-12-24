@@ -1,3 +1,11 @@
+# 0.45
+• Fixed long Moonshine transcription, selected audio ranges and silence skipping on older Android.
+• Added restarting the current keyboard dictation.
+• Added optional transcription after stopping recording.
+• Added optional English number formatting for manual keyboard dictation.
+• Review, edit and save a separate transcript copy.
+• GitHub builds: optional Fritter model for technical English.
+
 # 0.44
 • Fixed missing spaces in the completed recording dialog.
 

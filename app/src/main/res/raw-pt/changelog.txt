@@ -1,3 +1,11 @@
+# 0.45
+• Corrigida a transcrição longa com Moonshine, os intervalos de áudio e a omissão de silêncio em Android antigos.
+• Reinicie o ditado atual do teclado.
+• Transcrição opcional após parar a gravação.
+• Formatação numérica opcional no ditado manual em inglês.
+• Revise, edite e guarde uma cópia separada da transcrição.
+• Versões GitHub: modelo Fritter opcional para inglês técnico.
+
 # 0.44
 • Corrigidos os espaços em falta no diálogo de gravação concluída.
 

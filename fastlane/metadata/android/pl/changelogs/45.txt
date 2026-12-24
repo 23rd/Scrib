@@ -1,0 +1,6 @@
+• Naprawiono długą transkrypcję Moonshine, zakresy audio i pomijanie ciszy na starszym Androidzie.
+• Ponowne rozpoczęcie bieżącego dyktowania z klawiatury.
+• Opcjonalna transkrypcja po zatrzymaniu nagrywania.
+• Opcjonalne formatowanie liczb w ręcznym dyktowaniu po angielsku.
+• Przejrzyj, edytuj i zapisz osobną kopię transkrypcji.
+• Wydania GitHub: opcjonalny model Fritter do angielskiego technicznego.

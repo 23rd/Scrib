@@ -1,0 +1,6 @@
+• Corretta la trascrizione lunga con Moonshine, gli intervalli e il salto dei silenzi su Android meno recenti.
+• Riavvio della dettatura corrente da tastiera.
+• Trascrizione facoltativa dopo la registrazione.
+• Formattazione numerica inglese facoltativa nella dettatura manuale.
+• Rivedi, modifica e salva una copia separata della trascrizione.
+• Build GitHub: modello Fritter opzionale per inglese tecnico.
