@@ -83,6 +83,7 @@ class RecordingForegroundService : Service() {
             current.stream = stream
             stream.reportTimestamps = true
             val capture = MicrophoneStream(
+                this,
                 stream,
                 onLevel = { level -> current.level = level },
                 onFailure = { main.post {

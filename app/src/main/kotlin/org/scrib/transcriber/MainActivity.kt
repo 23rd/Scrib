@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
                         onSkipSilence = vm::setSkipSilence,
                         onLiveStats = vm::setLiveStats,
                         onTranscribeAfterStop = vm::setTranscribeAfterStop,
+                        onPauseMediaOnRecording = vm::setPauseMediaOnRecording,
                         onKeyboardStats = vm::setKeyboardStats,
                         onKeyboardAutoListen = vm::setKeyboardAutoListen,
                         onKeyboardKeepOpen = vm::setKeyboardKeepOpen,

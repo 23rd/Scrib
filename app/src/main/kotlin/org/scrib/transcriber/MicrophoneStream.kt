@@ -1,5 +1,6 @@
 package org.scrib.transcriber
 
+import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -11,6 +12,7 @@ import kotlin.math.abs
 // into an AudioStream in the small chunks the contract asks for, and the segmenting there decides
 // where an utterance ends.
 class MicrophoneStream(
+    private val context: Context,
     private val sink: AudioStream,
     private val onLevel: (Float) -> Unit,
     private val onFailure: () -> Unit,
@@ -19,6 +21,9 @@ class MicrophoneStream(
 
     @Volatile
     private var recorder: AudioRecord? = null
+
+    @Volatile
+    private var focus: RecordingAudioFocus? = null
 
     @Volatile
     private var stopped = false
@@ -41,19 +46,19 @@ class MicrophoneStream(
             record.release()
             return false
         }
+        focus = RecordingAudioFocus.acquire(context)
         try {
             record.startRecording()
+            check(record.recordingState == AudioRecord.RECORDSTATE_RECORDING)
+            recorder = record
+            Thread({ run(record) }, "scrib-microphone").start()
+            return true
         } catch (e: Throwable) {
-            record.release()
+            recorder = null
+            runCatching { record.release() }
+            releaseFocus()
             return false
         }
-        if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-            record.release()
-            return false
-        }
-        recorder = record
-        Thread({ run(record) }, "scrib-microphone").start()
-        return true
     }
 
     // Only closes the microphone: the audio already captured still has to be transcribed, so the
@@ -66,13 +71,20 @@ class MicrophoneStream(
         try {
             recorder?.stop()
         } catch (ignore: Exception) {
+        } finally {
+            releaseFocus()
         }
     }
 
+    private fun releaseFocus() {
+        focus?.close()
+        focus = null
+    }
+
     private fun run(record: AudioRecord) {
-        Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-        val buffer = ByteArray(CHUNK_BYTES)
         try {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
+            val buffer = ByteArray(CHUNK_BYTES)
             while (!stopped) {
                 val read = record.read(buffer, 0, buffer.size)
                 if (read <= 0) {
@@ -96,8 +108,12 @@ class MicrophoneStream(
                 record.stop()
             } catch (ignore: Exception) {
             }
-            record.release()
-            onClosed()
+            try {
+                record.release()
+            } finally {
+                releaseFocus()
+                onClosed()
+            }
         }
     }
 

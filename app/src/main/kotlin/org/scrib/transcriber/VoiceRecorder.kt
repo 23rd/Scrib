@@ -11,6 +11,7 @@ import java.io.File
 class VoiceRecorder(private val context: Context) {
 
     private var recorder: MediaRecorder? = null
+    private var focus: RecordingAudioFocus? = null
 
     fun start(output: File) {
         val fresh = newRecorder()
@@ -22,10 +23,18 @@ class VoiceRecorder(private val context: Context) {
             fresh.setAudioSamplingRate(SAMPLE_RATE)
             fresh.setAudioEncodingBitRate(BIT_RATE)
             fresh.setOutputFile(output.absolutePath)
+            fresh.setOnErrorListener { _, _, _ ->
+                if (recorder === fresh) releaseFocus()
+            }
             fresh.prepare()
+            focus = RecordingAudioFocus.acquire(context)
             fresh.start()
         } catch (e: Throwable) {
-            fresh.release()
+            try {
+                fresh.release()
+            } finally {
+                releaseFocus()
+            }
             throw e
         }
         recorder = fresh
@@ -44,7 +53,10 @@ class VoiceRecorder(private val context: Context) {
     // True when the output holds a finished recording. A take stopped in its first moments leaves
     // the encoder with nothing to write, and the file with no track the decoder could read.
     fun stop(): Boolean {
-        val current = recorder ?: return false
+        val current = recorder ?: run {
+            releaseFocus()
+            return false
+        }
         recorder = null
         return try {
             current.stop()
@@ -52,8 +64,17 @@ class VoiceRecorder(private val context: Context) {
         } catch (e: Exception) {
             false
         } finally {
-            current.release()
+            try {
+                current.release()
+            } finally {
+                releaseFocus()
+            }
         }
+    }
+
+    private fun releaseFocus() {
+        focus?.close()
+        focus = null
     }
 
     private fun newRecorder(): MediaRecorder =

@@ -137,6 +137,7 @@ internal fun ScribScreen(
     onSkipSilence: (Boolean) -> Unit,
     onLiveStats: (Boolean) -> Unit,
     onTranscribeAfterStop: (Boolean) -> Unit,
+    onPauseMediaOnRecording: (Boolean) -> Unit,
     onKeyboardStats: (Boolean) -> Unit,
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
@@ -375,6 +376,7 @@ internal fun ScribScreen(
                     onSkipSilence = onSkipSilence,
                     onLiveStats = onLiveStats,
                     onTranscribeAfterStop = onTranscribeAfterStop,
+                    onPauseMediaOnRecording = onPauseMediaOnRecording,
                     onKeyboardStats = onKeyboardStats,
                     onKeyboardAutoListen = onKeyboardAutoListen,
                     onKeyboardKeepOpen = onKeyboardKeepOpen,
@@ -1158,6 +1160,7 @@ private fun SettingsTab(
     onSkipSilence: (Boolean) -> Unit,
     onLiveStats: (Boolean) -> Unit,
     onTranscribeAfterStop: (Boolean) -> Unit,
+    onPauseMediaOnRecording: (Boolean) -> Unit,
     onKeyboardStats: (Boolean) -> Unit,
     onKeyboardAutoListen: (Boolean) -> Unit,
     onKeyboardKeepOpen: (Boolean) -> Unit,
@@ -1334,6 +1337,13 @@ private fun SettingsTab(
                 state.transcribeAfterStop, onTranscribeAfterStop,
                 R.string.transcribe_after_stop, R.string.transcribe_after_stop_sub,
                 glyph = "◉"
+            )
+        }
+        item {
+            KeyboardToggleEntry(
+                state.pauseMediaOnRecording, onPauseMediaOnRecording,
+                R.string.pause_media_on_recording, R.string.pause_media_on_recording_sub,
+                glyph = "Ⅱ"
             )
         }
         item { KeyboardHeightEntry(state.keyboardHeight, onKeyboardHeight) }

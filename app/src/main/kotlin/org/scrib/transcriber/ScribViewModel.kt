@@ -54,6 +54,7 @@ data class ScribUiState(
     val vadSupported: Boolean,
     val liveStats: Boolean,
     val transcribeAfterStop: Boolean,
+    val pauseMediaOnRecording: Boolean,
     val keyboardStats: Boolean,
     val keyboardAutoListen: Boolean,
     val keyboardKeepOpen: Boolean,
@@ -217,6 +218,7 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
             vadSupported = BuildConfig.LOCAL_MODELS && ModelManager.activeModelUsesVad(ctx),
             liveStats = ModelManager.liveStats(ctx),
             transcribeAfterStop = ModelManager.transcribeAfterStop(ctx),
+            pauseMediaOnRecording = ModelManager.pauseMediaOnRecording(ctx),
             keyboardStats = ModelManager.keyboardStats(ctx),
             keyboardAutoListen = ModelManager.keyboardAutoListen(ctx),
             keyboardKeepOpen = ModelManager.keyboardKeepOpen(ctx),
@@ -321,6 +323,12 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
     fun setTranscribeAfterStop(enabled: Boolean) {
         if (BenchmarkBatchGate.isActive) return
         ModelManager.setTranscribeAfterStop(ctx, enabled)
+        push()
+    }
+
+    fun setPauseMediaOnRecording(enabled: Boolean) {
+        if (BenchmarkBatchGate.isActive) return
+        ModelManager.setPauseMediaOnRecording(ctx, enabled)
         push()
     }
 

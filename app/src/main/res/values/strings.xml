@@ -373,4 +373,6 @@
     <string name="ime_listening_deferred">Recording until you stop…</string>
     <string name="dict_numbers_title">English number formatting</string>
     <string name="dict_numbers_body">Manual keyboard dictation only. Formats numbers, decimals, percentages and common times after Stop; other languages and automatic listening are unchanged.</string>
+    <string name="pause_media_on_recording">Pause media while recording</string>
+    <string name="pause_media_on_recording_sub">Ask Android to pause other media during recording. Some players or Android versions may not support this.</string>
 </resources>

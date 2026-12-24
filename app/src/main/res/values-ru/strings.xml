@@ -310,4 +310,6 @@
     <string name="ime_listening_deferred">Запись до остановки…</string>
     <string name="dict_numbers_title">Форматирование английских чисел</string>
     <string name="dict_numbers_body">Только ручная диктовка в клавиатуре. Числа, дроби, проценты и время форматируются после остановки; другие языки и автоматическое прослушивание не меняются.</string>
+    <string name="pause_media_on_recording">Приостанавливать медиа при записи</string>
+    <string name="pause_media_on_recording_sub">Запрашивать приостановку воспроизведения во время записи. Некоторые проигрыватели или версии Android могут не поддерживать это.</string>
 </resources>

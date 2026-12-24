@@ -281,6 +281,7 @@ class ScribInputMethodService : InputMethodService() {
         }
         takeEngine = engine
         val capture = MicrophoneStream(
+            this,
             audio,
             onLevel = { level -> main.post { if (id == session) view?.push(level) } },
             // The microphone dying mid-take is not a reason to lose what it already caught.
