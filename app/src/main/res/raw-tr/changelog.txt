@@ -1,3 +1,6 @@
+# 0.44
+• Tamamlanan kayıt iletişim kutusundaki eksik boşluklar düzeltildi.
+
 # 0.43
 • Canlı sonuçlarda tanıma bölümleri arasındaki eksik boşluklar düzeltildi.
 

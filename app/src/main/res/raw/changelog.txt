@@ -1,3 +1,6 @@
+# 0.44
+• Fixed missing spaces in the completed recording dialog.
+
 # 0.43
 • Fixed missing spaces between streaming recognition windows in live results.
 

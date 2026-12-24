@@ -1,3 +1,6 @@
+# 0.44
+• Fehlende Leerzeichen im Dialog abgeschlossener Aufnahmen behoben.
+
 # 0.43
 • Fehlende Leerzeichen zwischen Erkennungsabschnitten im Live-Ergebnis behoben.
 

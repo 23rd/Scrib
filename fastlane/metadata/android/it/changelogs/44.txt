@@ -1,0 +1,1 @@
+• Corretti gli spazi mancanti nella finestra di dialogo della registrazione completata.

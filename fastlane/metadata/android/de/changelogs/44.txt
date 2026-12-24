@@ -1,0 +1,1 @@
+• Fehlende Leerzeichen im Dialog abgeschlossener Aufnahmen behoben.

@@ -1,3 +1,6 @@
+# 0.44
+• Naprawiono brakujące spacje w oknie zakończonego nagrania.
+
 # 0.43
 • Naprawiono brakujące spacje między fragmentami rozpoznawania w wynikach na żywo.
 

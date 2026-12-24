@@ -1,3 +1,6 @@
+# 0.44
+• Corretti gli spazi mancanti nella finestra di dialogo della registrazione completata.
+
 # 0.43
 • Corretti gli spazi mancanti tra i segmenti di riconoscimento nei risultati in tempo reale.
 

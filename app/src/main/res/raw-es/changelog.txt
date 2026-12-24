@@ -1,3 +1,6 @@
+# 0.44
+• Corregidos los espacios que faltaban en el diálogo de grabación completada.
+
 # 0.43
 • Corregidos los espacios que faltaban entre segmentos de reconocimiento en los resultados en directo.
 

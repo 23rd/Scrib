@@ -1,3 +1,6 @@
+# 0.44
+• Correction des espaces manquants dans la boîte de dialogue de l’enregistrement terminé.
+
 # 0.43
 • Correction des espaces manquants entre les segments de reconnaissance dans les résultats en direct.
 

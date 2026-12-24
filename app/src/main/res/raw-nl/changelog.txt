@@ -1,3 +1,6 @@
+# 0.44
+• Ontbrekende spaties in het dialoogvenster van voltooide opnamen verholpen.
+
 # 0.43
 • Ontbrekende spaties tussen herkenningssegmenten in live resultaten verholpen.
 
