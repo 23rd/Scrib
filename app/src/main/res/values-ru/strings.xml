@@ -302,4 +302,7 @@
     <string name="transcript_review_reset">Сбросить правки</string>
     <string name="transcript_review_save_copy">Сохранить копию</string>
     <string name="transcript_reviewed_copy_title">Проверено: %1$s</string>
+    <string name="ime_restart">Начать диктовку заново</string>
+    <string name="ime_restarting">Перезапуск…</string>
+    <string name="ime_restart_edited">Текст диктовки изменён. Остановите запись и удалите его вручную.</string>
 </resources>

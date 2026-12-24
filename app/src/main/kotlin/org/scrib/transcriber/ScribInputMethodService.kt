@@ -23,6 +23,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.text.TextUtils
@@ -47,7 +48,7 @@ import kotlin.math.sqrt
 // Whisper decodes whole utterances, so words appear at the pauses rather than one at a time.
 class ScribInputMethodService : InputMethodService() {
 
-    private enum class Stage { Idle, Listening, Finishing }
+    private enum class Stage { Idle, Listening, Finishing, Restarting }
 
     private enum class Blocker { None, Microphone, Model }
 
@@ -64,6 +65,10 @@ class ScribInputMethodService : InputMethodService() {
     private var takeEngine: TranscriptionEngine? = null
     private var stream: AudioStream? = null
     private var microphone: MicrophoneStream? = null
+    private var captureClosed = false
+    private var restartAfter: Int? = null
+    private var restartAutomatic = false
+    private val takeText = DictationTakeText()
 
     // What has already been put into the field, so a progress report only adds what is new.
     private var inserted = ""
@@ -91,6 +96,7 @@ class ScribInputMethodService : InputMethodService() {
         keyboardHeight = effectiveKeyboardHeight()
         val fresh = DictationView(this, palette, keyboardHeight)
         fresh.onRecord = { act() }
+        fresh.onRestart = { restart() }
         fresh.onDictateDigits = { act(digits = true) }
         fresh.onKeyboard = { leave() }
         fresh.onKeyboardLayout = { target -> leave(target) }
@@ -105,18 +111,18 @@ class ScribInputMethodService : InputMethodService() {
     override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
         // A restart can change InputType even while the keyboard window remains on screen.
         // Cancel and invalidate the previous take before reports can reach the new editor.
-        if (automaticTake || digitTake) abandon()
+        if (!restarting || automaticTake || digitTake || stage == Stage.Restarting) abandon()
         if (!restarting) view?.closeDialPad()
         super.onStartInput(info, restarting)
     }
 
     override fun onFinishInput() {
-        if (automaticTake || digitTake) abandon()
+        abandon()
         super.onFinishInput()
     }
 
     override fun onUnbindInput() {
-        if (automaticTake || digitTake) abandon()
+        abandon()
         super.onUnbindInput()
     }
 
@@ -151,7 +157,7 @@ class ScribInputMethodService : InputMethodService() {
 
     override fun onWindowHidden() {
         view?.closeDialPad()
-        if (automaticTake || digitTake) abandon()
+        if (automaticTake || digitTake || stage == Stage.Restarting) abandon()
         inputViewStarted = false
         super.onWindowHidden()
     }
@@ -207,7 +213,7 @@ class ScribInputMethodService : InputMethodService() {
             Blocker.None -> when (stage) {
                 Stage.Idle -> listen(digits = digits)
                 Stage.Listening -> finish()
-                Stage.Finishing -> Unit
+                Stage.Finishing, Stage.Restarting -> Unit
             }
         }
     }
@@ -230,6 +236,8 @@ class ScribInputMethodService : InputMethodService() {
         val id = session
         if (digits) digitNotice = null else notice = null
         inserted = ""
+        takeText.clear()
+        captureClosed = false
         lastWordHapticAt = -WORD_HAPTIC_INTERVAL_MS
         val request = StreamRequest()
         request.sampleRate = MicrophoneStream.SAMPLE_RATE
@@ -259,7 +267,11 @@ class ScribInputMethodService : InputMethodService() {
             audio,
             onLevel = { level -> main.post { if (id == session) view?.push(level) } },
             // The microphone dying mid-take is not a reason to lose what it already caught.
-            onFailure = { main.post { if (id == session) finish() } }
+            onFailure = { main.post { if (id == session) finish() } },
+            onClosed = { main.post {
+                if (id == session) captureClosed = true
+                if (restartAfter == id && stage == Stage.Restarting) completeRestart()
+            } }
         )
         audio.start()
         if (!capture.start()) {
@@ -277,6 +289,51 @@ class ScribInputMethodService : InputMethodService() {
         digitTake = digits
         stage = Stage.Listening
         render()
+    }
+
+    // Only undo this take's exact accepted text, not a manual edit or another editor.
+    private fun restart() {
+        if (stage != Stage.Listening || digitTake) return
+        val connection = currentInputConnection ?: return
+        val length = takeText.rollbackLength(cursor(connection)) { count ->
+            connection.getTextBeforeCursor(count, 0)?.toString()
+        }
+        if (length == null || (length > 0 && !connection.deleteSurroundingText(length, 0))) {
+            notice = getString(R.string.ime_restart_edited)
+            render()
+            return
+        }
+        val id = session
+        val closed = captureClosed
+        val automatic = automaticTake
+        abandon()
+        restartAfter = id
+        restartAutomatic = automatic
+        stage = Stage.Restarting
+        render()
+        if (closed) completeRestart()
+    }
+
+    private fun completeRestart() {
+        if (stage != Stage.Restarting) return
+        val automatic = restartAutomatic
+        restartAfter = null
+        stage = Stage.Idle
+        if (inputViewStarted && currentInputConnection != null && blocker() == Blocker.None) {
+            listen(automatic = automatic)
+        }
+        render()
+    }
+
+    private fun cursor(connection: InputConnection): Int? {
+        val request = ExtractedTextRequest().apply {
+            hintMaxChars = 1
+            hintMaxLines = 1
+        }
+        val text = connection.getExtractedText(request, 0) ?: return null
+        return if (text.selectionStart >= 0 && text.selectionStart == text.selectionEnd && text.startOffset >= 0) {
+            text.startOffset + text.selectionStart
+        } else null
     }
 
     // Closes the microphone and waits for the tail: the last utterance is still being decoded.
@@ -313,6 +370,7 @@ class ScribInputMethodService : InputMethodService() {
 
     private fun reset() {
         session++
+        restartAfter = null
         stage = Stage.Idle
         automaticTake = false
         digitTake = false
@@ -321,6 +379,7 @@ class ScribInputMethodService : InputMethodService() {
         microphone?.stop()
         microphone = null
         inserted = ""
+        takeText.clear()
         takeStartMs = 0
         view?.resetMeter()
         val engine = takeEngine
@@ -450,7 +509,10 @@ class ScribInputMethodService : InputMethodService() {
         if (delta.isEmpty()) {
             return
         }
-        if (!connection.commitText(spaced(connection, delta), 1)) return
+        val committed = spaced(connection, delta)
+        val before = cursor(connection)
+        if (!connection.commitText(committed, 1)) return
+        takeText.committed(committed, before)
         if (progress && delta.any(Char::isLetterOrDigit)) {
             val now = SystemClock.uptimeMillis()
             if (now - lastWordHapticAt >= WORD_HAPTIC_INTERVAL_MS) {
@@ -465,6 +527,7 @@ class ScribInputMethodService : InputMethodService() {
     // A custom key inserts exactly what the user put there — no spacing, no tracking: it is
     // typing, not dictation, and the next progress delta still follows the last dictated text.
     private fun deletePrevious() {
+        takeText.invalidate()
         val editor = currentInputEditorInfo
         val connection = currentInputConnection
         if (ModelManager.keyboardDeleteWords(this) && connection != null &&
@@ -482,6 +545,7 @@ class ScribInputMethodService : InputMethodService() {
         if (snippet.isEmpty()) {
             return
         }
+        takeText.invalidate()
         currentInputConnection?.commitText(KeyboardLayouts.insertText(snippet), 1)
     }
 
@@ -535,13 +599,15 @@ class ScribInputMethodService : InputMethodService() {
             )
             stage == Stage.Listening -> getString(R.string.ime_listening)
             stage == Stage.Finishing -> getString(R.string.ime_finishing)
+            stage == Stage.Restarting -> getString(R.string.ime_restarting)
             else -> getString(R.string.ime_ready)
         }
         view?.render(
             message = message,
             alert = notice != null || blocker != Blocker.None,
             listening = stage == Stage.Listening,
-            enabled = stage != Stage.Finishing,
+            enabled = stage == Stage.Idle || stage == Stage.Listening,
+            canRestart = stage == Stage.Listening && !digitTake,
             canOpenDialPad = stage == Stage.Idle,
             dictatingDigits = digitTake,
             digitMessage = when {
@@ -577,6 +643,7 @@ private class DictationView(
 ) : LinearLayout(context) {
 
     var onRecord: () -> Unit = {}
+    var onRestart: () -> Unit = {}
     var onDictateDigits: () -> Unit = {}
     var onKeyboard: () -> Unit = {}
     var onKeyboardLayout: (KeyboardLayoutTarget) -> Unit = {}
@@ -745,6 +812,7 @@ private class DictationView(
         alert: Boolean,
         listening: Boolean,
         enabled: Boolean,
+        canRestart: Boolean,
         canOpenDialPad: Boolean,
         dictatingDigits: Boolean,
         digitMessage: String?,
@@ -755,8 +823,13 @@ private class DictationView(
         customKeys: List<String>
     ) {
         if (!canOpenDialPad && !dictatingDigits) closeDialPad()
-        dialPadToggle.isEnabled = canOpenDialPad
-        dialPadToggle.alpha = if (canOpenDialPad) 1f else 0.45f
+        dialPadToggle.label = if (canRestart) "↺" else "123"
+        dialPadToggle.contentDescription = context.getString(
+            if (canRestart) R.string.ime_restart else R.string.ime_number_pad
+        )
+        dialPadToggle.setOnClickListener { it.keyTap(); if (canRestart) onRestart() else openDialPad() }
+        dialPadToggle.isEnabled = canOpenDialPad || canRestart
+        dialPadToggle.alpha = if (dialPadToggle.isEnabled) 1f else 0.45f
         dialPadBack.isEnabled = canOpenDialPad
         dialPadBack.alpha = dialPadToggle.alpha
         dialPadNotice.text = digitMessage.orEmpty()

@@ -365,4 +365,7 @@
     <string name="transcript_review_reset">Reset edits</string>
     <string name="transcript_review_save_copy">Save copy</string>
     <string name="transcript_reviewed_copy_title">Reviewed: %1$s</string>
+    <string name="ime_restart">Restart dictation</string>
+    <string name="ime_restarting">Restarting…</string>
+    <string name="ime_restart_edited">The dictated text has been edited. Stop and remove it manually.</string>
 </resources>
