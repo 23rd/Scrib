@@ -1,0 +1,1 @@
+• Muestra la velocidad de reconocimiento como múltiplo del tiempo real y el avance estimado del audio en las estadísticas de archivos.

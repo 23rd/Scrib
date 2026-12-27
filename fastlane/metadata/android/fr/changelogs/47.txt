@@ -1,0 +1,1 @@
+• Affiche la vitesse de reconnaissance par rapport au temps réel et la progression audio estimée dans les statistiques de fichiers.

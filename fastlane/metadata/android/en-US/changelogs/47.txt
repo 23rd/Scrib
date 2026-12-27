@@ -1,0 +1,1 @@
+• Show recognition speed as a real-time multiplier and estimated audio progress in file transcription statistics.

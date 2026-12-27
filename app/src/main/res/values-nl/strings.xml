@@ -290,4 +290,7 @@
     <string name="run_stats_model_memory">Modelgeheugen</string>
     <string name="run_stats_model_delta">Extra geheugen door model</string>
     <string name="run_stats_ratio">Realtijdfactor</string>
+    <string name="run_stats_speed">Herkenningssnelheid: %1$.2f× realtime</string>
+    <string name="run_stats_speed_estimated">Geschatte snelheid: %1$.2f× realtime</string>
+    <string name="run_stats_audio_estimated">Verwerkte audio (geschat): %1$s / %2$s</string>
 </resources>

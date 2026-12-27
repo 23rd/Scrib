@@ -290,5 +290,8 @@
     <string name="run_stats_model_memory">Пам’ять моделі</string>
     <string name="run_stats_model_delta">Приріст пам’яті від моделі</string>
     <string name="run_stats_ratio">Коефіцієнт реального часу</string>
+    <string name="run_stats_speed">Швидкість розпізнавання: %1$.2f× реального часу</string>
+    <string name="run_stats_speed_estimated">Приблизна швидкість: %1$.2f× реального часу</string>
+    <string name="run_stats_audio_estimated">Оброблено аудіо (приблизно): %1$s / %2$s</string>
     <string name="run_stats_millis">%1$d мс</string>
 </resources>

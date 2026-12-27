@@ -1,0 +1,1 @@
+• Toont de herkenningssnelheid ten opzichte van realtime en de geschatte audiovoortgang in bestandsstatistieken.

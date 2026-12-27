@@ -290,4 +290,7 @@
     <string name="run_stats_model_memory">Memoria del modello</string>
     <string name="run_stats_model_delta">Memoria aggiunta dal modello</string>
     <string name="run_stats_ratio">Fattore di tempo reale</string>
+    <string name="run_stats_speed">Velocità di riconoscimento: %1$.2f× tempo reale</string>
+    <string name="run_stats_speed_estimated">Velocità stimata: %1$.2f× tempo reale</string>
+    <string name="run_stats_audio_estimated">Audio elaborato (stimato): %1$s / %2$s</string>
 </resources>

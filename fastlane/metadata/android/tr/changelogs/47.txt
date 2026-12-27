@@ -1,0 +1,1 @@
+• Dosya istatistiklerinde gerçek zamana göre tanıma hızı ve tahmini ses işleme ilerlemesi gösterilir.

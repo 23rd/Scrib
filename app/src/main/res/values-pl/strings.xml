@@ -290,4 +290,7 @@
     <string name="run_stats_model_memory">Pamięć modelu</string>
     <string name="run_stats_model_delta">Przyrost pamięci modelu</string>
     <string name="run_stats_ratio">Współczynnik czasu rzeczywistego</string>
+    <string name="run_stats_speed">Szybkość rozpoznawania: %1$.2f× w czasie rzeczywistym</string>
+    <string name="run_stats_speed_estimated">Szacowana szybkość: %1$.2f× w czasie rzeczywistym</string>
+    <string name="run_stats_audio_estimated">Przetworzone audio (szacunkowo): %1$s / %2$s</string>
 </resources>

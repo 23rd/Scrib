@@ -1,0 +1,1 @@
+• Zeigt die Erkennungsgeschwindigkeit als Echtzeitmultiplikator und den geschätzten Audiofortschritt in den Dateistatistiken an.

@@ -290,4 +290,7 @@
     <string name="run_stats_model_memory">Model belleği</string>
     <string name="run_stats_model_delta">Modelin ek bellek kullanımı</string>
     <string name="run_stats_ratio">Gerçek zaman katsayısı</string>
+    <string name="run_stats_speed">Tanıma hızı: %1$.2f× gerçek zamanlı</string>
+    <string name="run_stats_speed_estimated">Tahmini hız: %1$.2f× gerçek zamanlı</string>
+    <string name="run_stats_audio_estimated">İşlenen ses (tahmini): %1$s / %2$s</string>
 </resources>

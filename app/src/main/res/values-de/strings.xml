@@ -290,4 +290,7 @@
     <string name="run_stats_model_memory">Modellspeicher</string>
     <string name="run_stats_model_delta">Zusatzspeicher durch Modell</string>
     <string name="run_stats_ratio">Echtzeitfaktor</string>
+    <string name="run_stats_speed">Erkennungsgeschwindigkeit: %1$.2f× Echtzeit</string>
+    <string name="run_stats_speed_estimated">Geschätzte Geschwindigkeit: %1$.2f× Echtzeit</string>
+    <string name="run_stats_audio_estimated">Verarbeitetes Audio (geschätzt): %1$s / %2$s</string>
 </resources>

@@ -290,6 +290,9 @@
     <string name="run_stats_model_memory">Память модели</string>
     <string name="run_stats_model_delta">Прирост памяти от модели</string>
     <string name="run_stats_ratio">Коэффициент реального времени</string>
+    <string name="run_stats_speed">Скорость распознавания: %1$.2f× реального времени</string>
+    <string name="run_stats_speed_estimated">Примерная скорость: %1$.2f× реального времени</string>
+    <string name="run_stats_audio_estimated">Обработано аудио (примерно): %1$s / %2$s</string>
     <string name="run_stats_millis">%1$d мс</string>
     <string name="transcript_review">Проверить расшифровку</string>
     <string name="transcript_review_hint">Исправьте текст вручную или просмотрите результат активных замен. Они могли уже применяться при распознавании; сравните с оригиналом перед сохранением отдельной текстовой копии в истории.</string>

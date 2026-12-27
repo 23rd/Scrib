@@ -1,3 +1,6 @@
+# Unreleased
+• Show recognition speed as a real-time multiplier and estimated audio progress in file transcription statistics.
+
 # 0.46
 • Added an option to pause media while recording.
 • Added an option to select the latest dictated text when keyboard transcription finishes.

@@ -119,6 +119,15 @@ internal fun TranscriptionStats(t: TranscribeUi, showStats: Boolean) {
         return
     }
 
+    val progress = recognitionProgress(
+        audioMs = t.metrics.audioDurationMs,
+        inferenceMs = t.metrics.inferenceMs,
+        running = t.running,
+        percent = t.percent,
+        hasStableProgress = t.etaMs != null,
+        selectedRange = t.range != null,
+        usesEndpoint = t.usesEndpoint
+    )
     val stats = remember(t.metrics, t.modelName, t.usesEndpoint) { t.metrics.runStats(t.modelName, t.usesEndpoint) }
     var expanded by rememberSaveable(start, t.fileName, t.batchIndex) { mutableStateOf(false) }
     if (stats.isEmpty()) {
@@ -141,6 +150,27 @@ internal fun TranscriptionStats(t: TranscribeUi, showStats: Boolean) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.run_stats_title), style = typography.labelLarge)
                     Text(summary, style = typography.bodySmall, color = cs.onSurfaceVariant)
+                    if (progress != null) {
+                        val label = if (progress.estimatedAudioMs != null) {
+                            R.string.run_stats_speed_estimated
+                        } else {
+                            R.string.run_stats_speed
+                        }
+                        Text(
+                            stringResource(label, progress.speed),
+                            style = typography.bodySmall, color = cs.onSurfaceVariant
+                        )
+                        progress.estimatedAudioMs?.let { processed ->
+                            Text(
+                                stringResource(
+                                    R.string.run_stats_audio_estimated,
+                                    formatRunClock(processed, locale),
+                                    formatRunClock(t.metrics.audioDurationMs, locale)
+                                ),
+                                style = typography.bodySmall, color = cs.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
                 Icon(
                     painterResource(if (expanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down),
