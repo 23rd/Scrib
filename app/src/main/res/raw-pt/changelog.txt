@@ -1,3 +1,6 @@
+# 0.47
+• Mostra a velocidade de reconhecimento em relação ao tempo real e o progresso estimado do áudio nas estatísticas de arquivos.
+
 # 0.46
 • Adicionada uma opção para pausar a reprodução de multimédia durante a gravação.
 • Adicionada uma opção para selecionar o último texto ditado ao terminar a transcrição no teclado.

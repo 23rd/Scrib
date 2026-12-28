@@ -1,3 +1,6 @@
+# 0.47
+• Dosya istatistiklerinde gerçek zamana göre tanıma hızı ve tahmini ses işleme ilerlemesi gösterilir.
+
 # 0.46
 • Kayıt sırasında medya oynatmayı duraklatma seçeneği eklendi.
 • Klavye transkripsiyonu tamamlandığında son dikte edilen metni seçme seçeneği eklendi.
