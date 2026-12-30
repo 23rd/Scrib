@@ -1,3 +1,6 @@
+# 0.48
+• Metti in pausa e riprendi una registrazione nell’app senza aggiungere la durata della pausa all’audio. Puoi farlo anche dalla notifica per le registrazioni in tempo reale.
+
 # 0.47
 • Mostra la velocità di riconoscimento rispetto al tempo reale e l’avanzamento audio stimato nelle statistiche dei file.
 

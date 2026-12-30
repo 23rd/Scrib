@@ -1,3 +1,6 @@
+# 0.48
+• Pause and resume an in-app recording without adding the paused time to the audio. Pause and resume live recordings from the notification, too.
+
 # 0.47
 • Show recognition speed as a real-time multiplier and estimated audio progress in file transcription statistics.
 

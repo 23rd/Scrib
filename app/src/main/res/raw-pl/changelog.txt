@@ -1,3 +1,6 @@
+# 0.48
+• Wstrzymuj i wznawiaj nagrywanie w aplikacji bez dodawania czasu pauzy do dźwięku. Nagrywanie na żywo można też wstrzymać i wznowić z powiadomienia.
+
 # 0.47
 • Wyświetla szybkość rozpoznawania względem czasu rzeczywistego oraz szacowany postęp audio w statystykach pliku.
 

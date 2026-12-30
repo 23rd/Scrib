@@ -1,0 +1,1 @@
+• Pausiere eine Aufnahme in der App und setze sie fort, ohne die Pausenzeit zum Audio hinzuzufügen. Live-Aufnahmen lassen sich auch über die Benachrichtigung pausieren und fortsetzen.

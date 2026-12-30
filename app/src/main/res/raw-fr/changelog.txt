@@ -1,3 +1,6 @@
+# 0.48
+• Mettez en pause et reprenez un enregistrement intégré sans ajouter le temps de pause à l’audio. Les enregistrements en direct peuvent aussi être mis en pause et repris depuis la notification.
+
 # 0.47
 • Affiche la vitesse de reconnaissance par rapport au temps réel et la progression audio estimée dans les statistiques de fichiers.
 

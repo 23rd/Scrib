@@ -1,0 +1,1 @@
+• Pause and resume an in-app recording without adding the paused time to the audio. Pause and resume live recordings from the notification, too.

@@ -1,3 +1,6 @@
+# 0.48
+• Uygulama içindeki kaydı duraklatıp duraklama süresini sese eklemeden devam ettirin. Canlı kayıtları bildirimden de duraklatıp devam ettirebilirsiniz.
+
 # 0.47
 • Dosya istatistiklerinde gerçek zamana göre tanıma hızı ve tahmini ses işleme ilerlemesi gösterilir.
 

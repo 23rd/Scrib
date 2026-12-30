@@ -1,0 +1,1 @@
+• Mettez en pause et reprenez un enregistrement intégré sans ajouter le temps de pause à l’audio. Les enregistrements en direct peuvent aussi être mis en pause et repris depuis la notification.

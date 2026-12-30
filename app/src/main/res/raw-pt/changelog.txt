@@ -1,3 +1,6 @@
+# 0.48
+• Pausa e retoma gravações na aplicação sem adicionar o tempo de pausa ao áudio. Também podes pausar e retomar gravações em tempo real através da notificação.
+
 # 0.47
 • Mostra a velocidade de reconhecimento em relação ao tempo real e o progresso estimado do áudio nas estatísticas de arquivos.
 

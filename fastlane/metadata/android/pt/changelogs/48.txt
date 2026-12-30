@@ -1,0 +1,1 @@
+• Pausa e retoma gravações na aplicação sem adicionar o tempo de pausa ao áudio. Também podes pausar e retomar gravações em tempo real através da notificação.

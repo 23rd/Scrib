@@ -1,0 +1,1 @@
+• Uygulama içindeki kaydı duraklatıp duraklama süresini sese eklemeden devam ettirin. Canlı kayıtları bildirimden de duraklatıp devam ettirebilirsiniz.

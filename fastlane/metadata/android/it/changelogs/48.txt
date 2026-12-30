@@ -1,0 +1,1 @@
+• Metti in pausa e riprendi una registrazione nell’app senza aggiungere la durata della pausa all’audio. Puoi farlo anche dalla notifica per le registrazioni in tempo reale.

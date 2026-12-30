@@ -1,0 +1,1 @@
+• Pausa y reanuda una grabación en la aplicación sin añadir el tiempo de pausa al audio. También puedes pausar y reanudar las grabaciones en directo desde la notificación.
