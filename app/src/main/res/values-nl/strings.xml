@@ -293,4 +293,9 @@
     <string name="run_stats_speed">Herkenningssnelheid: %1$.2f× realtime</string>
     <string name="run_stats_speed_estimated">Geschatte snelheid: %1$.2f× realtime</string>
     <string name="run_stats_audio_estimated">Verwerkte audio (geschat): %1$s / %2$s</string>
+    <string name="recording_paused">Opname gepauzeerd</string>
+    <string name="action_pause_recording">Pauzeren</string>
+    <string name="action_resume_recording">Hervatten</string>
+    <string name="record_pause_hint">Tijdens de pauze wordt geen audio toegevoegd.</string>
+    <string name="record_state_failed">Kon de opnamestatus niet wijzigen.</string>
 </resources>

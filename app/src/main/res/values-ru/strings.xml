@@ -317,4 +317,9 @@
     <string name="pause_media_on_recording_sub">Запрашивать приостановку воспроизведения во время записи. Некоторые проигрыватели или версии Android могут не поддерживать это.</string>
     <string name="keyboard_select_final_title">Выделять результат диктовки</string>
     <string name="keyboard_select_final_sub">После остановки голосовой клавиатуры выделяется только текст завершённой диктовки, если он не был изменён.</string>
+    <string name="recording_paused">Запись приостановлена</string>
+    <string name="action_pause_recording">Пауза</string>
+    <string name="action_resume_recording">Продолжить</string>
+    <string name="record_pause_hint">Во время паузы звук не добавляется.</string>
+    <string name="record_state_failed">Не удалось изменить состояние записи.</string>
 </resources>

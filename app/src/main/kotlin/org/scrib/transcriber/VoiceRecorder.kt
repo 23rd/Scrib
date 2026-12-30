@@ -40,6 +40,29 @@ class VoiceRecorder(private val context: Context) {
         recorder = fresh
     }
 
+    fun pause(): Boolean {
+        val current = recorder ?: return false
+        return try {
+            current.pause()
+            releaseFocus()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun resume(): Boolean {
+        val current = recorder ?: return false
+        focus = RecordingAudioFocus.acquire(context)
+        return try {
+            current.resume()
+            true
+        } catch (e: Exception) {
+            releaseFocus()
+            false
+        }
+    }
+
     // Loudest sample since the previous call, 0..1 — the level meter's only input.
     fun level(): Float {
         val current = recorder ?: return 0f

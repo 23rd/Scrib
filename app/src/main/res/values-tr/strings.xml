@@ -293,4 +293,9 @@
     <string name="run_stats_speed">Tanıma hızı: %1$.2f× gerçek zamanlı</string>
     <string name="run_stats_speed_estimated">Tahmini hız: %1$.2f× gerçek zamanlı</string>
     <string name="run_stats_audio_estimated">İşlenen ses (tahmini): %1$s / %2$s</string>
+    <string name="recording_paused">Kayıt duraklatıldı</string>
+    <string name="action_pause_recording">Duraklat</string>
+    <string name="action_resume_recording">Devam et</string>
+    <string name="record_pause_hint">Duraklatıldığında ses eklenmez.</string>
+    <string name="record_state_failed">Kayıt durumu değiştirilemedi.</string>
 </resources>

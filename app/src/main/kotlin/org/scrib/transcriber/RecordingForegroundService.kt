@@ -31,9 +31,11 @@ class RecordingForegroundService : Service() {
     private var inForeground = false
     private var reserved = false
 
-    private class Take(val startedAt: Long, val name: String, val model: String?) {
+    private class Take(startedAt: Long, val name: String, val model: String?) {
+        val clock = RecordingClock(startedAt)
         var stream: AudioStream? = null
         var capture: MicrophoneStream? = null
+        var resumeRequested = false
         var stopping = false
         var interrupted = false
         var text = ""
@@ -47,6 +49,8 @@ class RecordingForegroundService : Service() {
         when (intent?.action) {
             START -> if (take == null) begin()
             STOP -> finish()
+            PAUSE -> setTakePaused(true)
+            RESUME -> setTakePaused(false)
             else -> if (take == null) shutDown()
         }
         return START_NOT_STICKY
@@ -82,21 +86,8 @@ class RecordingForegroundService : Service() {
             val stream = TranscriptionEngine.get(this).openRecordingStream(request, report(current))
             current.stream = stream
             stream.reportTimestamps = true
-            val capture = MicrophoneStream(
-                this,
-                stream,
-                onLevel = { level -> current.level = level },
-                onFailure = { main.post {
-                    if (take === current && !current.stopping) {
-                        current.interrupted = true
-                        finish()
-                    }
-                } },
-                onClosed = { stream.endOfStream() }
-            )
-            current.capture = capture
             stream.start()
-            check(capture.start())
+            check(startCapture(current))
             poll(current)
         } catch (e: Exception) {
             abort()
@@ -104,13 +95,84 @@ class RecordingForegroundService : Service() {
         }
     }
 
+    // Each pause closes the physical microphone, not the transcription stream. A new
+    // capture can start only after the old reader has released the device and drained.
+    private fun startCapture(current: Take): Boolean {
+        val stream = current.stream ?: return false
+        check(current.capture == null)
+        current.level = 0f
+        lateinit var capture: MicrophoneStream
+        capture = MicrophoneStream(
+            this, stream,
+            onLevel = { level -> current.level = level },
+            onFailure = { main.post {
+                if (take === current && current.capture === capture &&
+                    !current.stopping && !current.clock.paused) {
+                    current.interrupted = true
+                    finish()
+                }
+            } },
+            onClosed = { main.post {
+                if (take === current && current.capture === capture) {
+                    current.capture = null
+                    if (current.stopping) stream.endOfStream()
+                    else if (current.resumeRequested) resumeCapture(current)
+                }
+            } }
+        )
+        current.capture = capture
+        if (capture.start()) return true
+        current.capture = null
+        return false
+    }
+
+    private fun setTakePaused(paused: Boolean) {
+        val current = take ?: return
+        if (current.stopping || current.clock.paused == paused) return
+        if (paused) {
+            current.clock.pause(SystemClock.elapsedRealtime())
+            current.capture?.stop()
+            publishPause(current)
+        } else if (current.capture != null) {
+            // AudioStream.write can still be draining a previously captured chunk.
+            current.resumeRequested = true
+            publishPause(current)
+        } else {
+            resumeCapture(current)
+        }
+    }
+
+    private fun resumeCapture(current: Take) {
+        current.resumeRequested = false
+        if (startCapture(current)) {
+            current.clock.resume(SystemClock.elapsedRealtime())
+        } else {
+            Toast.makeText(this, R.string.record_state_failed, Toast.LENGTH_SHORT).show()
+        }
+        publishPause(current)
+    }
+
+    private fun publishPause(current: Take) {
+        mutableState.value = mutableState.value?.copy(
+            paused = current.clock.paused,
+            resuming = current.resumeRequested,
+            elapsedMs = current.clock.elapsed(SystemClock.elapsedRealtime()),
+            levels = emptyList()
+        )
+        getSystemService(NotificationManager::class.java).notify(
+            ID, notification(false, current.clock.paused, current.resumeRequested)
+        )
+    }
+
     private fun poll(current: Take) {
         if (take !== current || current.stopping) return
         val previous = mutableState.value ?: return
-        mutableState.value = previous.copy(
-            elapsedMs = SystemClock.elapsedRealtime() - current.startedAt,
-            levels = (previous.levels + current.level).takeLast(28)
-        )
+        if (!current.clock.paused) {
+            mutableState.value = previous.copy(
+                elapsedMs = current.clock.elapsed(SystemClock.elapsedRealtime()),
+                levels = (previous.levels + current.level).takeLast(28)
+            )
+        }
         main.postDelayed({ poll(current) }, 100L)
     }
 
@@ -118,11 +180,17 @@ class RecordingForegroundService : Service() {
         val current = take ?: return
         if (current.stopping) return
         current.stopping = true
+        current.resumeRequested = false
+        val now = SystemClock.elapsedRealtime()
+        current.clock.pause(now)
         mutableState.value = mutableState.value?.copy(
-            elapsedMs = SystemClock.elapsedRealtime() - current.startedAt,
-            finishing = true
+            elapsedMs = current.clock.elapsed(now),
+            finishing = true, paused = false, resuming = false
         )
-        current.capture?.stop()
+        // Stopping a paused take still seals the same stream. If its reader is
+        // closing, that callback will deliver end-of-stream after the last chunk.
+        val capture = current.capture
+        if (capture == null) current.stream?.endOfStream() else capture.stop()
         getSystemService(NotificationManager::class.java).notify(ID, notification(true))
     }
 
@@ -170,7 +238,7 @@ class RecordingForegroundService : Service() {
         current.capture?.stop()
         take = null
         main.removeCallbacksAndMessages(null)
-        val elapsed = mutableState.value?.elapsedMs ?: 0L
+        val elapsed = current.clock.elapsed(SystemClock.elapsedRealtime())
         mutableState.value = null
         TranscriptionRun.publishLiveRecording(
             this,
@@ -236,7 +304,9 @@ class RecordingForegroundService : Service() {
         instance = this
     }
 
-    private fun notification(finishing: Boolean): Notification {
+    private fun notification(
+        finishing: Boolean, paused: Boolean = false, resuming: Boolean = false
+    ): Notification {
         val open = PendingIntent.getActivity(
             this, ID, Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -244,12 +314,25 @@ class RecordingForegroundService : Service() {
         )
         val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(getString(if (finishing) R.string.notif_transcribing else R.string.recording))
+            .setContentTitle(getString(when {
+                finishing -> R.string.notif_transcribing
+                paused -> R.string.recording_paused
+                else -> R.string.recording
+            }))
             .setContentIntent(open)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
         if (!finishing) {
+            if (!resuming) {
+                val toggle = PendingIntent.getService(
+                    this, ID, Intent(this, RecordingForegroundService::class.java)
+                        .setAction(if (paused) RESUME else PAUSE),
+                    PendingIntent.FLAG_IMMUTABLE
+                )
+                val label = if (paused) R.string.action_resume_recording else R.string.action_pause_recording
+                builder.addAction(Notification.Action.Builder(null, getString(label), toggle).build())
+            }
             val stop = PendingIntent.getService(
                 this, ID, Intent(this, RecordingForegroundService::class.java).setAction(STOP),
                 PendingIntent.FLAG_IMMUTABLE
@@ -264,6 +347,8 @@ class RecordingForegroundService : Service() {
         private const val CHANNEL = "live_recording"
         private const val START = "org.scrib.transcriber.START_RECORDING"
         private const val STOP = "org.scrib.transcriber.STOP_RECORDING"
+        private const val PAUSE = "org.scrib.transcriber.PAUSE_RECORDING"
+        private const val RESUME = "org.scrib.transcriber.RESUME_RECORDING"
         private val mutableState = MutableStateFlow<RecordingUi?>(null)
         val state: StateFlow<RecordingUi?> = mutableState
         private var instance: RecordingForegroundService? = null
@@ -281,6 +366,7 @@ class RecordingForegroundService : Service() {
             }
         }
 
+        fun setPaused(paused: Boolean) { instance?.setTakePaused(paused) }
         fun stop() { instance?.finish() }
         fun cancel() { instance?.abort() }
     }

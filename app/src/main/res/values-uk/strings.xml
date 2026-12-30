@@ -294,4 +294,9 @@
     <string name="run_stats_speed_estimated">Приблизна швидкість: %1$.2f× реального часу</string>
     <string name="run_stats_audio_estimated">Оброблено аудіо (приблизно): %1$s / %2$s</string>
     <string name="run_stats_millis">%1$d мс</string>
+    <string name="recording_paused">Запис призупинено</string>
+    <string name="action_pause_recording">Пауза</string>
+    <string name="action_resume_recording">Продовжити</string>
+    <string name="record_pause_hint">Під час паузи звук не додається.</string>
+    <string name="record_state_failed">Не вдалося змінити стан запису.</string>
 </resources>

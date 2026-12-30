@@ -293,4 +293,9 @@
     <string name="run_stats_speed">Velocità di riconoscimento: %1$.2f× tempo reale</string>
     <string name="run_stats_speed_estimated">Velocità stimata: %1$.2f× tempo reale</string>
     <string name="run_stats_audio_estimated">Audio elaborato (stimato): %1$s / %2$s</string>
+    <string name="recording_paused">Registrazione in pausa</string>
+    <string name="action_pause_recording">Pausa</string>
+    <string name="action_resume_recording">Riprendi</string>
+    <string name="record_pause_hint">Durante la pausa non viene aggiunto audio.</string>
+    <string name="record_state_failed">Impossibile modificare lo stato della registrazione.</string>
 </resources>

@@ -151,6 +151,7 @@ internal fun ScribScreen(
     onEndpointChanged: () -> Unit,
     recording: RecordingUi?,
     onStartRecording: () -> Unit,
+    onSetRecordingPaused: (Boolean) -> Unit,
     onStopRecording: () -> Unit,
     onCancelRecording: () -> Unit,
     transcription: TranscribeUi?,
@@ -447,7 +448,10 @@ internal fun ScribScreen(
         )
     }
     recording?.let { r ->
-        RecordingDialog(r, remoteHost = state.remoteHost, onStop = onStopRecording, onCancel = onCancelRecording)
+        RecordingDialog(
+            r, remoteHost = state.remoteHost, onSetPaused = onSetRecordingPaused,
+            onStop = onStopRecording, onCancel = onCancelRecording
+        )
     }
     denoiseUri?.takeIf { pendingSource == null && exportToken == null }?.let { uri ->
         val name = remember(uri) { queryDisplayName(context, uri) }
@@ -1865,12 +1869,19 @@ private fun RecordButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun RecordingDialog(r: RecordingUi, remoteHost: String?, onStop: () -> Unit, onCancel: () -> Unit) {
+private fun RecordingDialog(
+    r: RecordingUi, remoteHost: String?, onSetPaused: (Boolean) -> Unit,
+    onStop: () -> Unit, onCancel: () -> Unit
+) {
     val cs = MaterialTheme.colorScheme
     AlertDialog(
-        // Neither a tap outside nor Back may drop a take by accident: the two buttons are the way out.
+        // Neither a tap outside nor Back may drop a take by accident.
         onDismissRequest = {},
-        title = { Text(stringResource(if (r.finishing) R.string.notif_transcribing else R.string.recording)) },
+        title = { Text(stringResource(when {
+            r.finishing -> R.string.notif_transcribing
+            r.paused -> R.string.recording_paused
+            else -> R.string.recording
+        })) },
         text = {
             Column {
                 Text(
@@ -1881,10 +1892,21 @@ private fun RecordingDialog(r: RecordingUi, remoteHost: String?, onStop: () -> U
                 LevelMeter(r.levels)
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    if (remoteHost != null) stringResource(R.string.record_hint_remote, remoteHost)
+                    if (r.paused) stringResource(R.string.record_pause_hint)
+                    else if (remoteHost != null) stringResource(R.string.record_hint_remote, remoteHost)
                     else stringResource(if (r.live) R.string.record_hint_background else R.string.record_hint),
                     fontSize = 12.5.sp, color = cs.onSurfaceVariant, lineHeight = 17.sp
                 )
+                if (!r.finishing) {
+                    Spacer(Modifier.height(12.dp))
+                    TactileOutlinedButton(
+                        onClick = { onSetPaused(!r.paused) },
+                        modifier = Modifier.fillMaxWidth().testTag("scrib/record/pause"),
+                        enabled = !r.resuming
+                    ) {
+                        Text(stringResource(if (r.paused) R.string.action_resume_recording else R.string.action_pause_recording))
+                    }
+                }
                 if (r.text.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))
                     Text(r.text.takeLast(800), maxLines = 8, overflow = TextOverflow.Ellipsis)

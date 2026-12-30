@@ -81,7 +81,9 @@ data class RecordingUi(
     val levels: List<Float>,
     val text: String = "",
     val finishing: Boolean = false,
-    val live: Boolean = false
+    val live: Boolean = false,
+    val paused: Boolean = false,
+    val resuming: Boolean = false
 )
 
 data class TranscribeUi(
@@ -648,6 +650,7 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
 
     private var recordJob: Job? = null
     private var recordFile: File? = null
+    private var recordClock: RecordingClock? = null
 
     fun startRecording() {
         if (_recording.value != null || RecordingForegroundService.state.value != null ||
@@ -667,18 +670,39 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
         }
         recordFile = file
         _recording.value = RecordingUi(0, emptyList())
-        val startedAt = SystemClock.elapsedRealtime()
+        val clock = RecordingClock(SystemClock.elapsedRealtime())
+        recordClock = clock
         recordJob = viewModelScope.launch {
             while (true) {
                 delay(LEVEL_INTERVAL_MS)
-                val level = recorder.level()
                 val current = _recording.value ?: break
+                if (current.paused) continue
                 _recording.value = current.copy(
-                    elapsedMs = SystemClock.elapsedRealtime() - startedAt,
-                    levels = (current.levels + level).takeLast(LEVEL_HISTORY)
+                    elapsedMs = clock.elapsed(SystemClock.elapsedRealtime()),
+                    levels = (current.levels + recorder.level()).takeLast(LEVEL_HISTORY)
                 )
             }
         }
+    }
+
+    fun setRecordingPaused(paused: Boolean) {
+        if (RecordingForegroundService.state.value != null) {
+            RecordingForegroundService.setPaused(paused)
+            return
+        }
+        val current = _recording.value ?: return
+        val clock = recordClock ?: return
+        if (current.paused == paused) return
+        val changed = if (paused) recorder.pause() else recorder.resume()
+        if (!changed) {
+            toast(R.string.record_state_failed)
+            return
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (paused) clock.pause(now) else clock.resume(now)
+        _recording.value = current.copy(
+            paused = paused, elapsedMs = clock.elapsed(now), levels = emptyList()
+        )
     }
 
     // Stopping hands the take straight to transcription — that is the only reason it was recorded.
@@ -716,6 +740,7 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
     private fun endRecording(): File? {
         recordJob?.cancel()
         recordJob = null
+        recordClock = null
         _recording.value = null
         val file = recordFile
         recordFile = null

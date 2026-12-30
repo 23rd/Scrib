@@ -380,4 +380,9 @@
     <string name="dict_numbers_body">Manual keyboard dictation only. Formats numbers, decimals, percentages and common times after Stop; other languages and automatic listening are unchanged.</string>
     <string name="pause_media_on_recording">Pause media while recording</string>
     <string name="pause_media_on_recording_sub">Ask Android to pause other media during recording. Some players or Android versions may not support this.</string>
+    <string name="recording_paused">Recording paused</string>
+    <string name="action_pause_recording">Pause</string>
+    <string name="action_resume_recording">Resume</string>
+    <string name="record_pause_hint">No audio is added while paused.</string>
+    <string name="record_state_failed">Couldn\'t change the recording state.</string>
 </resources>
