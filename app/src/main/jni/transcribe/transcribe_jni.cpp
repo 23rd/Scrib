@@ -201,7 +201,7 @@ JNIEXPORT jstring JNICALL
 Java_org_scrib_transcriber_TranscribeLib_00024Companion_nativeInit(JNIEnv *env, jclass) {
     load_cpu_backend();
     char info[256];
-    snprintf(info, sizeof(info), "transcribe.cpp %s (%s), %d backend(s)",
+    snprintf(info, sizeof(info), "transcribe.cpp %s (%s), %zu backend(s)",
              transcribe_version(), transcribe_version_commit(), ggml_backend_reg_count());
     return env->NewStringUTF(info);
 }
@@ -285,13 +285,16 @@ Java_org_scrib_transcriber_TranscribeLib_00024Companion_nativeModelUsesVad(JNIEn
 }
 
 JNIEXPORT jlong JNICALL
-Java_org_scrib_transcriber_TranscribeLib_00024Companion_nativeModelLoad(JNIEnv *env, jobject, jstring path) {
+Java_org_scrib_transcriber_TranscribeLib_00024Companion_nativeModelLoad(JNIEnv *env, jobject, jstring path,
+                                                         jboolean noMmap) {
     load_cpu_backend();
     const std::string file = to_std(env, path);
     transcribe_model *model = nullptr;
     transcribe_model_load_params params;
     transcribe_model_load_params_init(&params);
     params.backend = TRANSCRIBE_BACKEND_CPU;
+    // Do not map model files that can be rewritten outside the app.
+    params.no_mmap = noMmap == JNI_TRUE;
     const transcribe_status status = transcribe_model_load_file(file.c_str(), &params, &model);
     if (status != TRANSCRIBE_OK) {
         throw_status(env, "load model", status);
@@ -459,8 +462,11 @@ Java_org_scrib_transcriber_TranscribeLib_00024Companion_nativeRun(JNIEnv *env, j
         return TRANSCRIBE_ERR_INVALID_ARG;
     }
     transcribe_set_abort_callback(live->session, abort_reached, reinterpret_cast<void *>(flagPtr));
+    // fill_run_params borrows the strings; keep their storage alive through transcribe_run.
+    const std::string lang = to_std_or_empty(env, language);
+    const std::string text_prompt = to_std_or_empty(env, prompt);
     transcribe_run_params params;
-    fill_run_params(held, &params, to_std_or_empty(env, language), to_std_or_empty(env, prompt), task);
+    fill_run_params(held, &params, lang, text_prompt, task);
     return static_cast<jint>(transcribe_run(live->session, pcm, sampleCount, &params));
 }
 
@@ -647,8 +653,11 @@ Java_org_scrib_transcriber_TranscribeLib_00024Companion_nativeStreamBegin(JNIEnv
         return TRANSCRIBE_ERR_INVALID_ARG;
     }
     transcribe_set_abort_callback(live->session, abort_reached, reinterpret_cast<void *>(flagPtr));
+    // stream_begin copies the borrowed strings into session-owned storage.
+    const std::string lang = to_std_or_empty(env, language);
+    const std::string text_prompt = to_std_or_empty(env, prompt);
     transcribe_run_params run;
-    fill_run_params(held, &run, to_std_or_empty(env, language), to_std_or_empty(env, prompt), task);
+    fill_run_params(held, &run, lang, text_prompt, task);
     transcribe_stream_params stream;
     transcribe_stream_params_init(&stream);
     return static_cast<jint>(transcribe_stream_begin(live->session, &run, &stream));

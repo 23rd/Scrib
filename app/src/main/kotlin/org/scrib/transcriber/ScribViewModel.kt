@@ -465,7 +465,13 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
         statusMsg = str(R.string.status_importing); statusError = false; push()
         viewModelScope.launch {
             try {
-                val name = withContext(Dispatchers.IO) { ModelManager.importFromUri(ctx, uri, suggestedName) }
+                val name = withContext(Dispatchers.IO) {
+                    val imported = ModelManager.importFromUri(ctx, uri, suggestedName)
+                    // An existing take can finish using the old inode. Future takes should
+                    // not keep the previously loaded weights after replacing the active file.
+                    if (ModelManager.activeFileName(ctx) == imported) TranscriptionEngine.releaseAll(ctx)
+                    imported
+                }
                 statusMsg = str(R.string.status_imported, name); statusError = false
             } catch (e: Throwable) {
                 statusMsg = str(R.string.status_import_failed, e.message ?: ""); statusError = true

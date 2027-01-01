@@ -40,7 +40,7 @@ class LocalModelsPluginImpl : LocalModelsPlugin {
                 check(text.isNotBlank()) { "No speech recognized" }
                 return SelfTestResult(context.getString(R.string.status_selftest_ok, text), false)
             }
-            val model = TranscribeModel.load(active.path)
+            val model = TranscribeModel.load(active)
             try {
                 val session = model.openSession(CpuConfig.preferredThreadCount)
                 try {
