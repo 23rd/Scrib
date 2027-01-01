@@ -1,0 +1,2 @@
+• Added GigaAM v4 (Russian and English) and Cohere Transcribe 2 Nano with transcribe.cpp 0.6.0.
+• Fixed model file replacement and language hint handling.

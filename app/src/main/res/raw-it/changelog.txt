@@ -1,3 +1,7 @@
+# 0.50
+• Aggiunti GigaAM v4 (russo e inglese) e Cohere Transcribe 2 Nano con transcribe.cpp 0.6.0.
+• Corretta la sostituzione dei modelli e la gestione delle indicazioni di lingua.
+
 # 0.49
 • Limita il riconoscimento TinyASR a inglese, russo o ucraino oppure mantieni il rilevamento automatico della lingua.
 
