@@ -1,0 +1,1 @@
+• Ogranicz rozpoznawanie TinyASR do angielskiego, rosyjskiego lub ukraińskiego albo zachowaj automatyczne wykrywanie języka.

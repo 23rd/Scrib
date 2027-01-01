@@ -1,3 +1,6 @@
+# 0.49
+• TinyASR-Erkennung auf Englisch, Russisch oder Ukrainisch beschränken oder die automatische Spracherkennung beibehalten.
+
 # 0.48
 • Pausiere eine Aufnahme in der App und setze sie fort, ohne die Pausenzeit zum Audio hinzuzufügen. Live-Aufnahmen lassen sich auch über die Benachrichtigung pausieren und fortsetzen.
 

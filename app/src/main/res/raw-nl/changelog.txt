@@ -1,3 +1,6 @@
+# 0.49
+• Beperk TinyASR-herkenning tot Engels, Russisch of Oekraïens, of behoud automatische taaldetectie.
+
 # 0.48
 • Pauzeer en hervat een opname in de app zonder de pauzetijd aan de audio toe te voegen. Live-opnamen kunnen ook vanuit de melding worden gepauzeerd en hervat.
 

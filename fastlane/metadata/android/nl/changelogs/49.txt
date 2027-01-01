@@ -1,0 +1,1 @@
+• Beperk TinyASR-herkenning tot Engels, Russisch of Oekraïens, of behoud automatische taaldetectie.

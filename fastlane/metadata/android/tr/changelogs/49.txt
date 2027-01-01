@@ -1,0 +1,1 @@
+• TinyASR tanımayı İngilizce, Rusça veya Ukraynaca ile sınırlayın ya da otomatik dil algılamayı koruyun.

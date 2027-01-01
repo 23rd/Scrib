@@ -1,0 +1,1 @@
+• Restrict TinyASR recognition to English, Russian or Ukrainian, or keep automatic language detection.

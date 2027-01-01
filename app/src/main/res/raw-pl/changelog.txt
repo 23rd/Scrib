@@ -1,3 +1,6 @@
+# 0.49
+• Ogranicz rozpoznawanie TinyASR do angielskiego, rosyjskiego lub ukraińskiego albo zachowaj automatyczne wykrywanie języka.
+
 # 0.48
 • Wstrzymuj i wznawiaj nagrywanie w aplikacji bez dodawania czasu pauzy do dźwięku. Nagrywanie na żywo można też wstrzymać i wznowić z powiadomienia.
 

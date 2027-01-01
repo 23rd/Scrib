@@ -1,3 +1,6 @@
+# 0.49
+• Restrinja o reconhecimento do TinyASR a inglês, russo ou ucraniano, ou mantenha a deteção automática do idioma.
+
 # 0.48
 • Pausa e retoma gravações na aplicação sem adicionar o tempo de pausa ao áudio. Também podes pausar e retomar gravações em tempo real através da notificação.
 
