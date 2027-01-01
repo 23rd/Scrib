@@ -216,6 +216,8 @@
     <string name="lang_dialog_hint">One multilingual model covers ~99 languages — this picks a good size and downloads it.</string>
     <string name="lang_auto">Auto-detect</string>
     <string name="lang_auto_sub">Detect the language of each clip</string>
+    <string name="tinyasr_language">TinyASR language</string>
+    <string name="tinyasr_language_hint">Automatic follows existing language hints, or detects the language when no hint is given. A fixed language takes priority and applies to new recognition sessions.</string>
 
     <string name="hf_dialog_title">Model from HuggingFace</string>
     <string name="hf_dialog_body">Paste a direct link to a model file: a legacy Whisper .bin, or a .gguf of any family the engine reads.</string>
@@ -385,4 +387,5 @@
     <string name="action_resume_recording">Resume</string>
     <string name="record_pause_hint">No audio is added while paused.</string>
     <string name="record_state_failed">Couldn\'t change the recording state.</string>
+    <string name="tinyasr_language_invalid">Invalid selection</string>
 </resources>

@@ -55,15 +55,21 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
         }
     }
 
+    override fun effectiveLanguageHint(hint: String?): String? =
+        ModelManager.tinyAsrLanguage(app).resolve(hint)
+
     override fun openStream(
         request: StreamRequest?,
         callback: ITranscriptionCallback,
         applyWordReplacements: Boolean,
-    ): AudioStream =
-        AudioStream(request, callback) { samples, count, language, _, cancellation ->
+    ): AudioStream {
+        // Snapshot once: changing the preference mid-session must not switch the language.
+        val languageRestriction = ModelManager.tinyAsrLanguage(app)
+        return AudioStream(request, callback, resolveInitialLanguage = languageRestriction::resolve) { samples, count, language, _, cancellation ->
+            val recognitionLanguage = languageRestriction.recognitionHint(language)
             val (segments, detected) = synchronized(lock) {
                 val handle = requireModel(cancellation)
-                recognize(handle, samples, count, language, cancellation, 0L, {})
+                recognize(handle, samples, count, recognitionLanguage, cancellation, 0L, {})
             }
             val text = segments.joinToString(" ") { it.text }
             TranscribedSegment(
@@ -71,6 +77,7 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
                 detected
             )
         }
+    }
 
     override fun transcribeToSegments(
         audio: ParcelFileDescriptor,
@@ -83,6 +90,7 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
         denoise: Boolean
     ): List<TranscriptSegment> {
         try {
+            val effectiveLanguage = ModelManager.tinyAsrLanguage(app).recognitionHint(languageHint)
             checkCancellation(cancellation)
             val decodeStarted = SystemClock.elapsedRealtime()
             AudioDecoder.decodeToPcm16kMono(audio, cancellation, app.cacheDir, range).use { pcm ->
@@ -123,7 +131,7 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
                             val slice = window.slice()
                             val baseMs = offset + start.toLong() * 1000 / RATE
                             val windowSamples = end - start
-                            val (segments, _) = recognize(handle, slice, windowSamples, languageHint, cancellation, baseMs,
+                            val (segments, _) = recognize(handle, slice, windowSamples, effectiveLanguage, cancellation, baseMs,
                                 onProgress = { progress ->
                                     val percent = ((start + windowSamples * progress).toDouble() * 100 / pcm.sampleCount)
                                         .toInt().coerceIn(0, 99)
@@ -187,6 +195,11 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
         val reader = TinyAsrNative.open(handle, samples, count, requested)
         check(reader != 0L) { "Could not start tinyasr recognition" }
         try {
+            // The native API ignores unknown codes. Verify the selected language rather than
+            // silently accepting a different one if the model and catalog ever disagree.
+            if (requested != null) {
+                check(TinyAsrNative.language(reader) == requested) { "TinyASR could not select $requested" }
+            }
             val output = mutableListOf<TranscriptSegment>()
             while (true) {
                 checkCancellation(cancellation)
@@ -266,8 +279,10 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
         contractVersion = TranscriptionEngine.CONTRACT_VERSION
         engineId = "tinyasr"
         engineVersion = "3"
-        supportedLanguages = TinyAsrAssets.languages.toTypedArray()
-        autoDetectLanguage = true
+        val restriction = ModelManager.tinyAsrLanguage(app)
+        supportedLanguages = if (restriction == TinyAsrLanguage.Invalid) emptyArray()
+            else restriction.code?.let { arrayOf(it) } ?: TinyAsrAssets.languages.toTypedArray()
+        autoDetectLanguage = restriction == TinyAsrLanguage.Auto
         cancellable = true
         modelReady = TinyAsrAssets.ready(app)
         streaming = true

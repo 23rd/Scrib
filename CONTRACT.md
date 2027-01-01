@@ -134,7 +134,8 @@ of this document throws `RemoteException` for the unknown method.
 - `TranscriptionRequest.mimeType` — e.g. `audio/ogg`, `video/mp4`. May be null; the service should
   then detect the format itself.
 - `TranscriptionRequest.languageHint` — ISO 639-1 code (`ru`, `en`). **Empty or null means
-  auto-detect.**
+  auto-detect**, unless the user has configured a fixed language for TinyASR. The model-specific
+  restriction then applies to every recognition request and the capabilities list reflects it.
 - `TranscriptionRequest.startMs` — start of a time range to transcribe, in milliseconds from the
   beginning of the audio; **0 means the beginning**. Ignored unless `endMs` is positive.
 - `TranscriptionRequest.endMs` — end of the time range, exclusive, in the same scale; **0 means the

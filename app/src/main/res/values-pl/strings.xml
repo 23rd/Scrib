@@ -298,4 +298,7 @@
     <string name="action_resume_recording">Wznów</string>
     <string name="record_pause_hint">Podczas pauzy dźwięk nie jest dodawany.</string>
     <string name="record_state_failed">Nie udało się zmienić stanu nagrywania.</string>
+    <string name="tinyasr_language">Język TinyASR</string>
+    <string name="tinyasr_language_hint">Tryb automatyczny uwzględnia istniejące wskazówki językowe lub wykrywa język, gdy ich brak. Ustalony język ma pierwszeństwo i obowiązuje w nowych sesjach rozpoznawania.</string>
+    <string name="tinyasr_language_invalid">Nieprawidłowy wybór</string>
 </resources>

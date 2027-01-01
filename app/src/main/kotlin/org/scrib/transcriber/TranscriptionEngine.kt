@@ -50,6 +50,10 @@ interface TranscriptionEngine {
         denoise: Boolean = false
     ): List<TranscriptSegment>
 
+    // A model-specific language restriction may override a caller's hint. The keyboard uses
+    // the same effective hint for its language-dependent number formatting.
+    fun effectiveLanguageHint(hint: String?): String? = hint
+
     // The caller starts the returned stream and feeds it PCM as it is captured.
     // The in-app numeric keyboard uses the raw result; external callers keep their usual behavior.
     fun openStream(

@@ -4,6 +4,25 @@ import android.content.Context
 import java.io.File
 import java.security.MessageDigest
 
+/** Model-specific restriction. Auto preserves language hints from existing callers. */
+enum class TinyAsrLanguage(val code: String?) {
+    Auto(null), English("en"), Russian("ru"), Ukrainian("uk"), Invalid(null);
+
+    fun resolve(hint: String?): String? = code ?: hint
+
+    fun recognitionHint(hint: String?): String? {
+        check(this != Invalid) { "Invalid TinyASR language setting" }
+        return resolve(hint)
+    }
+
+    companion object {
+        val choices = entries.filter { it != Invalid }
+
+        fun fromStored(code: String?): TinyAsrLanguage =
+            choices.firstOrNull { it.code == code } ?: Invalid
+    }
+}
+
 /** Recognition and VAD weights from the same immutable upstream revision as the native engine. */
 internal object TinyAsrAssets {
     private const val BASE = "https://raw.githubusercontent.com/dkaraush/tinyasr/" +

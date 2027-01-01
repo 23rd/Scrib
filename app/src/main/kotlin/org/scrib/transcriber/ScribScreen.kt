@@ -134,6 +134,7 @@ internal fun ScribScreen(
     onBenchmarkFile: (Uri, String?) -> Unit,
     onCancelBenchmark: () -> Unit,
     onPickLanguage: (LanguageOption?) -> Unit,
+    onTinyAsrLanguage: (TinyAsrLanguage) -> Unit,
     onSkipSilence: (Boolean) -> Unit,
     onLiveStats: (Boolean) -> Unit,
     onTranscribeAfterStop: (Boolean) -> Unit,
@@ -371,6 +372,7 @@ internal fun ScribScreen(
                     onEndpointChanged = onEndpointChanged,
                     onImportSherpa = onImportSherpa,
                     onPickLanguage = { showLanguages = true },
+                    onTinyAsrLanguage = onTinyAsrLanguage,
                     onAddCustom = { showAdd = true },
                     onImportBin = { picker.launch(arrayOf("*/*")) },
                     onImportExternal = { externalPicker.launch(arrayOf("*/*")) },
@@ -1159,6 +1161,7 @@ private fun SettingsTab(
     onEndpointChanged: () -> Unit,
     onImportSherpa: (String, String, List<String>?, Map<String, Uri>, (Throwable?) -> Unit) -> Unit,
     onPickLanguage: () -> Unit,
+    onTinyAsrLanguage: (TinyAsrLanguage) -> Unit,
     onAddCustom: () -> Unit,
     onImportBin: () -> Unit,
     onImportExternal: () -> Unit,
@@ -1211,6 +1214,15 @@ private fun SettingsTab(
                 )
             }
             item { LanguageEntry(onPickLanguage) }
+            if (BuildConfig.TINY_ASR) {
+                item {
+                    TinyAsrLanguageEntry(
+                        language = state.tinyAsrLanguage,
+                        enabled = !state.benchmarkBatch.running,
+                        onPick = onTinyAsrLanguage
+                    )
+                }
+            }
             item { ModelCatalogFilters(modelFilter, onModelFilter) }
             if (modelFilter == ModelCatalogFilter.All) {
                 item { StandardHeader(expanded = modelsExpanded, onToggle = onToggleStandard) }
@@ -2581,6 +2593,64 @@ private fun LanguageEntry(onClick: () -> Unit) {
             Spacer(Modifier.width(16.dp))
             Text("›", fontSize = 22.sp, color = cs.onSurfaceVariant)
         }
+    }
+}
+
+@Composable
+private fun TinyAsrLanguageEntry(
+    language: TinyAsrLanguage,
+    enabled: Boolean,
+    onPick: (TinyAsrLanguage) -> Unit
+) {
+    val cs = MaterialTheme.colorScheme
+    var show by rememberSaveable { mutableStateOf(false) }
+    fun nameRes(option: TinyAsrLanguage): Int = when (option) {
+        TinyAsrLanguage.Auto -> R.string.lang_auto
+        TinyAsrLanguage.English -> R.string.lang_english
+        TinyAsrLanguage.Russian -> R.string.lang_russian
+        TinyAsrLanguage.Ukrainian -> R.string.lang_ukrainian
+        TinyAsrLanguage.Invalid -> R.string.tinyasr_language_invalid
+    }
+    Surface(
+        color = cs.surfaceContainer, shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)
+            .clickableRow(RoundedCornerShape(16.dp)) { if (enabled) show = true }
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.tinyasr_language), fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                    color = if (enabled) cs.onSurface else cs.onSurfaceVariant)
+                Text(stringResource(nameRes(language)), fontSize = 12.sp, color = cs.onSurfaceVariant)
+            }
+            Spacer(Modifier.width(16.dp))
+            Text("›", fontSize = 22.sp, color = cs.onSurfaceVariant)
+        }
+    }
+    if (show && enabled) {
+        AlertDialog(
+            onDismissRequest = { show = false },
+            title = { Text(stringResource(R.string.tinyasr_language)) },
+            text = {
+                Column(Modifier.selectableGroup()) {
+                    Text(stringResource(R.string.tinyasr_language_hint), color = cs.onSurfaceVariant, fontSize = 12.5.sp)
+                    TinyAsrLanguage.choices.forEach { option ->
+                        Row(
+                            Modifier.fillMaxWidth().selectable(
+                                selected = language == option,
+                                onClick = { onPick(option); show = false },
+                                role = Role.RadioButton
+                            ).padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = language == option, onClick = null)
+                            Spacer(Modifier.width(10.dp))
+                            Text(stringResource(nameRes(option)), fontSize = 15.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TactileTextButton(onClick = { show = false }) { Text(stringResource(R.string.action_close)) } }
+        )
     }
 }
 

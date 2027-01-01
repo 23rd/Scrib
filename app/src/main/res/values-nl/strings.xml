@@ -298,4 +298,7 @@
     <string name="action_resume_recording">Hervatten</string>
     <string name="record_pause_hint">Tijdens de pauze wordt geen audio toegevoegd.</string>
     <string name="record_state_failed">Kon de opnamestatus niet wijzigen.</string>
+    <string name="tinyasr_language">TinyASR-taal</string>
+    <string name="tinyasr_language_hint">Automatisch volgt bestaande taalaanwijzingen of detecteert de taal als er geen aanwijzing is. Een vaste taal heeft voorrang en geldt voor nieuwe herkenningssessies.</string>
+    <string name="tinyasr_language_invalid">Ongeldige selectie</string>
 </resources>

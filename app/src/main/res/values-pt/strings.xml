@@ -298,4 +298,7 @@
     <string name="action_resume_recording">Retomar</string>
     <string name="record_pause_hint">Nenhum áudio é adicionado durante a pausa.</string>
     <string name="record_state_failed">Não foi possível alterar o estado da gravação.</string>
+    <string name="tinyasr_language">Idioma do TinyASR</string>
+    <string name="tinyasr_language_hint">O modo automático segue as indicações de idioma existentes ou deteta o idioma se não houver nenhuma. Um idioma fixo tem prioridade e aplica-se às novas sessões de reconhecimento.</string>
+    <string name="tinyasr_language_invalid">Seleção inválida</string>
 </resources>

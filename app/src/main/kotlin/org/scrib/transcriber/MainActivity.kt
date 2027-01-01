@@ -77,6 +77,7 @@ class MainActivity : ComponentActivity() {
                         onBenchmarkFile = vm::benchmarkFile,
                         onCancelBenchmark = vm::cancelBenchmark,
                         onPickLanguage = vm::setupForLanguage,
+                        onTinyAsrLanguage = vm::setTinyAsrLanguage,
                         onSkipSilence = vm::setSkipSilence,
                         onLiveStats = vm::setLiveStats,
                         onTranscribeAfterStop = vm::setTranscribeAfterStop,

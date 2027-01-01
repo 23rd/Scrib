@@ -249,8 +249,6 @@ class ScribInputMethodService : InputMethodService() {
         val request = StreamRequest()
         request.sampleRate = MicrophoneStream.SAMPLE_RATE
         request.channels = 1
-        val digitLanguage = if (digits) ModelManager.language(this) else null
-        if (digits) request.languageHint = digitLanguage
         val engine = if (automatic) {
             TranscriptionEngine.forAutomaticKeyboard(this) ?: return
         } else {
@@ -262,7 +260,8 @@ class ScribInputMethodService : InputMethodService() {
             return
         }
         lateinit var audio: AudioStream
-        val selectedLanguage = ModelManager.language(this)
+        val selectedLanguage = engine.effectiveLanguageHint(ModelManager.language(this))
+        if (digits) request.languageHint = selectedLanguage
         val formatNumbers = !digits && !automatic && Dictionary.numberNormalizationEnabled(this) &&
             (selectedLanguage.isNullOrEmpty() || selectedLanguage == "auto" ||
                 NumberNormalization.isEnglish(selectedLanguage))
@@ -357,7 +356,7 @@ class ScribInputMethodService : InputMethodService() {
         val token = CancellationToken()
         batchCancellation = token
         val id = session
-        val hint = ModelManager.language(this)
+        val hint = engine.effectiveLanguageHint(ModelManager.language(this))
         val request = TranscriptionRequest().apply { languageHint = hint }
         // File callbacks do not report detected language, so format only an explicit English hint.
         val formatNumbers = !automaticTake && Dictionary.numberNormalizationEnabled(this) &&

@@ -19,6 +19,7 @@ object ModelManager {
     private const val KEY_TRANSCRIBE_AFTER_STOP = "transcribeAfterStop"
     private const val KEY_PAUSE_MEDIA_ON_RECORDING = "pauseMediaOnRecording"
     private const val KEY_LANGUAGE = "language"
+    private const val KEY_TINY_ASR_LANGUAGE = "tinyAsrLanguage"
     private const val KEY_PINNED = "pinnedModels"
     private const val KEY_KEYBOARD_STATS = "keyboardStats"
     private const val KEY_KEYBOARD_KEEP_OPEN = "keyboardKeepOpen"
@@ -451,6 +452,17 @@ object ModelManager {
     fun setLanguage(context: Context, code: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(KEY_LANGUAGE, code).apply()
+    }
+
+    fun tinyAsrLanguage(context: Context): TinyAsrLanguage =
+        TinyAsrLanguage.fromStored(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TINY_ASR_LANGUAGE, null)
+        )
+
+    fun setTinyAsrLanguage(context: Context, language: TinyAsrLanguage) {
+        require(language != TinyAsrLanguage.Invalid)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_TINY_ASR_LANGUAGE, language.code).apply()
     }
 
     fun clearLanguage(context: Context) {

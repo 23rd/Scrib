@@ -298,4 +298,7 @@
     <string name="action_resume_recording">Devam et</string>
     <string name="record_pause_hint">Duraklatıldığında ses eklenmez.</string>
     <string name="record_state_failed">Kayıt durumu değiştirilemedi.</string>
+    <string name="tinyasr_language">TinyASR dili</string>
+    <string name="tinyasr_language_hint">Otomatik mod mevcut dil ipuçlarını kullanır veya ipucu yoksa dili algılar. Sabit dil önceliklidir ve yeni tanıma oturumlarında uygulanır.</string>
+    <string name="tinyasr_language_invalid">Geçersiz seçim</string>
 </resources>

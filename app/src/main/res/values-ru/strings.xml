@@ -322,4 +322,7 @@
     <string name="action_resume_recording">Продолжить</string>
     <string name="record_pause_hint">Во время паузы звук не добавляется.</string>
     <string name="record_state_failed">Не удалось изменить состояние записи.</string>
+    <string name="tinyasr_language">Язык TinyASR</string>
+    <string name="tinyasr_language_hint">Автоматический режим учитывает имеющиеся языковые подсказки или определяет язык самостоятельно, если подсказок нет. Фиксированный язык имеет приоритет и применяется в новых сеансах распознавания.</string>
+    <string name="tinyasr_language_invalid">Недопустимый язык</string>
 </resources>
