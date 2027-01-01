@@ -78,8 +78,28 @@ object ModelCatalog {
         gguf("moonshine-streaming-tiny-gguf", "Moonshine Tiny Live", "moonshine-streaming-tiny-Q8_0.gguf", 50_500_000, false, 2),
         gguf("parakeet-tdt_ctc-110m-gguf", "Parakeet English", "parakeet-tdt_ctc-110m-Q4_K_M.gguf", 90_000_000, false, 2, recommended = true),
         gguf("canary-180m-flash-gguf", "Canary Flash", "canary-180m-flash-Q4_K_M.gguf", 139_200_000, true, 3),
+        WhisperModel(
+            id = "gigaam-v4-e2e-rnnt-gguf",
+            displayName = "GigaAM v4",
+            fileName = "gigaam-v4-e2e-rnnt-Q4_K_M.gguf",
+            url = GGUF + "gigaam-v4-e2e-rnnt-gguf/resolve/442d9ac7b0e71f6db48ad8021600a51bf48509c8/" +
+                "gigaam-v4-e2e-rnnt-Q4_K_M.gguf",
+            approxBytes = 143_673_344L, multilingual = true, tier = 3,
+            license = "MIT",
+            sha256 = "69720d3f4f3b9e92babc29afb4c556569095b31c4581a696804dd236d4d26fbc"
+        ),
         gguf("SenseVoiceSmall-gguf", "SenseVoice Small", "SenseVoiceSmall-Q4_K_M.gguf", 145_700_000, true, 3),
         gguf("gigaam-v3-ctc-gguf", "GigaAM v3", "gigaam-v3-ctc-Q4_K_M.gguf", 182_200_000, false, 4),
+        WhisperModel(
+            id = "cohere-transcribe-2.0-nano-gguf",
+            displayName = "Cohere Transcribe 2 Nano",
+            fileName = "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+            url = GGUF + "cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/" +
+                "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+            approxBytes = 334_728_224L, multilingual = true, tier = 4,
+            license = "Apache 2.0",
+            sha256 = "96685bb54510d43e6cd7c729d02931a232466721cc4de3cec5d5d4f3438bcf81"
+        ),
         gguf("parakeet-tdt-0.6b-v3-gguf", "Parakeet Multilingual", "parakeet-tdt-0.6b-v3-Q4_K_M.gguf", 485_400_000, true, 4),
         gguf("nemotron-3.5-asr-streaming-0.6b-gguf", "Nemotron Streaming", "nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf", 495_800_000, true, 5)
     ) + listOfNotNull(
@@ -99,6 +119,7 @@ object ModelCatalog {
         if (name.contains(".en-") || name.contains(".en.") || name.endsWith(".en.bin")) {
             return true
         }
+        if (name.contains("gigaam-v4")) return false
         // A gguf file carries the quant in its name rather than a language marker, so the families
         // that only ever transcribe English are recognised by what they are called.
         return name.contains("moonshine") || name.contains("gigaam") || name.contains("110m") ||
