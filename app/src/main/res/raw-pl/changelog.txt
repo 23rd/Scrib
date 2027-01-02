@@ -1,3 +1,6 @@
+# 0.51
+• W kompilacjach z TinyASR dodano pakiet do pobrania dla hindi, marathi i urdu z osobnym wyborem języka. Wybierz język mowy; automatyczne wykrywanie jest dostępne tylko dla angielskiego, rosyjskiego i ukraińskiego.
+
 # 0.50
 • Dodano GigaAM v4 (rosyjski i angielski) oraz Cohere Transcribe 2 Nano z transcribe.cpp 0.6.0.
 • Naprawiono zastępowanie modeli i obsługę wskazówek językowych.

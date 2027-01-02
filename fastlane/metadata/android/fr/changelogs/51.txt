@@ -1,0 +1,1 @@
+• Dans les versions avec TinyASR, ajout d’un pack téléchargeable pour le hindi, le marathi et l’ourdou avec sa propre sélection de langue. Choisissez la langue parlée ; la détection automatique est disponible uniquement pour l’anglais, le russe et l’ukrainien.

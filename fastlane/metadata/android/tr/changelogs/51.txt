@@ -1,0 +1,1 @@
+• TinyASR içeren derlemelere ayrı dil seçimiyle indirilebilir Hintçe, Marathice ve Urduca paketi eklendi. Konuşulan dili seçin; otomatik algılama yalnızca İngilizce, Rusça ve Ukraynaca için kullanılabilir.

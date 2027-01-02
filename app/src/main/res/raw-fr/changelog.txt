@@ -1,3 +1,6 @@
+# 0.51
+• Dans les versions avec TinyASR, ajout d’un pack téléchargeable pour le hindi, le marathi et l’ourdou avec sa propre sélection de langue. Choisissez la langue parlée ; la détection automatique est disponible uniquement pour l’anglais, le russe et l’ukrainien.
+
 # 0.50
 • Ajout de GigaAM v4 (russe et anglais) et de Cohere Transcribe 2 Nano avec transcribe.cpp 0.6.0.
 • Correction du remplacement des modèles et du traitement des indications de langue.

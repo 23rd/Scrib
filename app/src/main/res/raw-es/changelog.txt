@@ -1,3 +1,6 @@
+# 0.51
+• En las compilaciones con TinyASR se añadió un paquete descargable para hindi, maratí y urdu con su propia selección de idioma. Elige el idioma hablado; la detección automática solo está disponible para inglés, ruso y ucraniano.
+
 # 0.50
 • Se añadieron GigaAM v4 (ruso e inglés) y Cohere Transcribe 2 Nano con transcribe.cpp 0.6.0.
 • Se corrigió la sustitución de modelos y el tratamiento de las indicaciones de idioma.

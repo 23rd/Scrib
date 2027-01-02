@@ -1,0 +1,1 @@
+• Added a downloadable Hindi, Marathi and Urdu TinyASR pack with its own language selection in builds with TinyASR. Choose a spoken language; automatic detection is available for English, Russian and Ukrainian only.

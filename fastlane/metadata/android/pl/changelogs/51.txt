@@ -1,0 +1,1 @@
+• W kompilacjach z TinyASR dodano pakiet do pobrania dla hindi, marathi i urdu z osobnym wyborem języka. Wybierz język mowy; automatyczne wykrywanie jest dostępne tylko dla angielskiego, rosyjskiego i ukraińskiego.

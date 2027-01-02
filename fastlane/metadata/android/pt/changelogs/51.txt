@@ -1,0 +1,1 @@
+• Nas compilações com TinyASR, foi adicionado um pacote para download de híndi, marata e urdu com seleção de idioma própria. Escolhe o idioma falado; a deteção automática está disponível apenas para inglês, russo e ucraniano.

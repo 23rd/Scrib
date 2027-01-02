@@ -1,3 +1,6 @@
+# 0.51
+• Added a downloadable Hindi, Marathi and Urdu TinyASR pack with its own language selection in builds with TinyASR. Choose a spoken language; automatic detection is available for English, Russian and Ukrainian only.
+
 # 0.50
 • Added GigaAM v4 (Russian and English) and Cohere Transcribe 2 Nano with transcribe.cpp 0.6.0.
 • Fixed model file replacement and language hint handling.

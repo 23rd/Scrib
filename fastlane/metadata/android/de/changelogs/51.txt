@@ -1,0 +1,1 @@
+• In Builds mit TinyASR wurde ein herunterladbares Paket für Hindi, Marathi und Urdu mit eigener Sprachauswahl hinzugefügt. Wähle die gesprochene Sprache; automatische Erkennung ist nur für Englisch, Russisch und Ukrainisch verfügbar.
