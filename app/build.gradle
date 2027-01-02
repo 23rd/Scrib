@@ -146,6 +146,7 @@ android {
                 // whisper.cpp, its JNI wrapper and the wav the self test runs on.
                 kotlin.srcDirs += 'src/local/kotlin'
                 assets.srcDirs += 'src/local/assets'
+                if (tinyAsr) assets.srcDirs += 'src/tinyasr/assets'
             }
             if (max || remote) {
                 // The remote endpoints: OpenAI-compatible servers and Cloudflare Workers AI.

@@ -134,7 +134,7 @@ internal fun ScribScreen(
     onBenchmarkFile: (Uri, String?) -> Unit,
     onCancelBenchmark: () -> Unit,
     onPickLanguage: (LanguageOption?) -> Unit,
-    onTinyAsrLanguage: (TinyAsrLanguage) -> Unit,
+    onTinyAsrLanguage: (String, TinyAsrLanguage) -> Unit,
     onSkipSilence: (Boolean) -> Unit,
     onLiveStats: (Boolean) -> Unit,
     onTranscribeAfterStop: (Boolean) -> Unit,
@@ -1161,7 +1161,7 @@ private fun SettingsTab(
     onEndpointChanged: () -> Unit,
     onImportSherpa: (String, String, List<String>?, Map<String, Uri>, (Throwable?) -> Unit) -> Unit,
     onPickLanguage: () -> Unit,
-    onTinyAsrLanguage: (TinyAsrLanguage) -> Unit,
+    onTinyAsrLanguage: (String, TinyAsrLanguage) -> Unit,
     onAddCustom: () -> Unit,
     onImportBin: () -> Unit,
     onImportExternal: () -> Unit,
@@ -1218,8 +1218,9 @@ private fun SettingsTab(
                 item {
                     TinyAsrLanguageEntry(
                         language = state.tinyAsrLanguage,
+                        modelName = state.tinyAsrModelName,
                         enabled = !state.benchmarkBatch.running,
-                        onPick = onTinyAsrLanguage
+                        onPick = { onTinyAsrLanguage(state.tinyAsrModelName, it) }
                     )
                 }
             }
@@ -2599,16 +2600,21 @@ private fun LanguageEntry(onClick: () -> Unit) {
 @Composable
 private fun TinyAsrLanguageEntry(
     language: TinyAsrLanguage,
+    modelName: String,
     enabled: Boolean,
     onPick: (TinyAsrLanguage) -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
-    var show by rememberSaveable { mutableStateOf(false) }
+    val pack = TinyAsrAssets.pack(modelName) ?: return
+    var show by rememberSaveable(modelName) { mutableStateOf(false) }
     fun nameRes(option: TinyAsrLanguage): Int = when (option) {
         TinyAsrLanguage.Auto -> R.string.lang_auto
         TinyAsrLanguage.English -> R.string.lang_english
         TinyAsrLanguage.Russian -> R.string.lang_russian
         TinyAsrLanguage.Ukrainian -> R.string.lang_ukrainian
+        TinyAsrLanguage.Hindi -> R.string.lang_hindi
+        TinyAsrLanguage.Marathi -> R.string.lang_marathi
+        TinyAsrLanguage.Urdu -> R.string.lang_urdu
         TinyAsrLanguage.Invalid -> R.string.tinyasr_language_invalid
     }
     Surface(
@@ -2620,7 +2626,7 @@ private fun TinyAsrLanguageEntry(
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.tinyasr_language), fontSize = 14.sp, fontWeight = FontWeight.Bold,
                     color = if (enabled) cs.onSurface else cs.onSurfaceVariant)
-                Text(stringResource(nameRes(language)), fontSize = 12.sp, color = cs.onSurfaceVariant)
+                Text(pack.displayName + " · " + stringResource(nameRes(language)), fontSize = 12.sp, color = cs.onSurfaceVariant)
             }
             Spacer(Modifier.width(16.dp))
             Text("›", fontSize = 22.sp, color = cs.onSurfaceVariant)
@@ -2632,8 +2638,8 @@ private fun TinyAsrLanguageEntry(
             title = { Text(stringResource(R.string.tinyasr_language)) },
             text = {
                 Column(Modifier.selectableGroup()) {
-                    Text(stringResource(R.string.tinyasr_language_hint), color = cs.onSurfaceVariant, fontSize = 12.5.sp)
-                    TinyAsrLanguage.choices.forEach { option ->
+                    Text(stringResource(if (pack.allowsAuto) R.string.tinyasr_language_hint else R.string.tinyasr_language_manual_hint), color = cs.onSurfaceVariant, fontSize = 12.5.sp)
+                    pack.languageChoices.forEach { option ->
                         Row(
                             Modifier.fillMaxWidth().selectable(
                                 selected = language == option,

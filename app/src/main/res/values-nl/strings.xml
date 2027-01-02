@@ -201,6 +201,8 @@
     <string name="lang_japanese">Japans</string>
     <string name="lang_korean">Koreaans</string>
     <string name="lang_hindi">Hindi</string>
+    <string name="lang_marathi">Marathi</string>
+    <string name="lang_urdu">Urdu</string>
     <string name="note_english_base">Alleen Engels · Base</string>
     <string name="note_multi_base">Meertalig · Base</string>
     <string name="note_multi_small">Meertalig · Small — nauwkeuriger</string>
@@ -300,5 +302,6 @@
     <string name="record_state_failed">Kon de opnamestatus niet wijzigen.</string>
     <string name="tinyasr_language">TinyASR-taal</string>
     <string name="tinyasr_language_hint">Automatisch volgt bestaande taalaanwijzingen of detecteert de taal als er geen aanwijzing is. Een vaste taal heeft voorrang en geldt voor nieuwe herkenningssessies.</string>
+    <string name="tinyasr_language_manual_hint">Kies de gesproken taal voor nieuwe herkenningssessies. Automatische detectie is niet beschikbaar voor dit pakket.</string>
     <string name="tinyasr_language_invalid">Ongeldige selectie</string>
 </resources>

@@ -65,13 +65,12 @@ object ModelManager {
         file.exists() && file.length() > minSize
 
     fun fileFor(context: Context, fileName: String): File =
-        if (TinyAsrAssets.isSelectedName(fileName)) TinyAsrAssets.file(context, TinyAsrAssets.weights)
-        else File(modelsDir(context), fileName)
+        TinyAsrAssets.selectedPack(fileName)?.let { TinyAsrAssets.file(context, it.weights) }
+            ?: File(modelsDir(context), fileName)
 
-    private fun isInstalledName(context: Context, fileName: String): Boolean = when (fileName) {
-        TinyAsrAssets.MODEL_NAME -> TinyAsrAssets.ready(context)
-        else -> valid(fileFor(context, fileName))
-    }
+    private fun isInstalledName(context: Context, fileName: String): Boolean =
+        TinyAsrAssets.pack(fileName)?.let { TinyAsrAssets.ready(context, it) }
+            ?: valid(fileFor(context, fileName))
 
     fun isInstalled(context: Context, model: WhisperModel): Boolean = isInstalledName(context, model.fileName)
 
@@ -86,7 +85,7 @@ object ModelManager {
             }
             ?.map { it.name }
             ?: emptyList()).let {
-                if (TinyAsrAssets.ready(context)) it + TinyAsrAssets.MODEL_NAME else it
+                it + TinyAsrAssets.packs.filter { pack -> TinyAsrAssets.ready(context, pack) }.map { pack -> pack.modelName }
             }.sorted()
 
     fun installedCustomFileNames(context: Context): List<String> =
@@ -299,7 +298,8 @@ object ModelManager {
             clearExternalModel(context)
             return
         }
-        if (TinyAsrAssets.isSelectedName(fileName)) TinyAsrAssets.delete(context)
+        val pack = TinyAsrAssets.selectedPack(fileName)
+        if (pack != null) TinyAsrAssets.delete(context, pack)
         else fileFor(context, fileName).delete()
         clearActiveSelection(context, fileName)
     }
@@ -311,9 +311,10 @@ object ModelManager {
         onProgress: (downloaded: Long, total: Long) -> Unit,
         isCancelled: () -> Boolean
     ): File {
-        if (TinyAsrAssets.isSelectedName(model.fileName)) {
+        val pack = TinyAsrAssets.selectedPack(model.fileName)
+        if (pack != null) {
             val hadActiveModel = activeFileName(context) != null
-            val downloaded = TinyAsrAssets.download(context, onProgress, isCancelled)
+            val downloaded = TinyAsrAssets.download(context, pack, onProgress, isCancelled)
             if (!hadActiveModel && !isCancelled()) setActive(context, model.fileName)
             return downloaded
         }
@@ -459,15 +460,23 @@ object ModelManager {
             .putString(KEY_LANGUAGE, code).apply()
     }
 
-    fun tinyAsrLanguage(context: Context): TinyAsrLanguage =
-        TinyAsrLanguage.fromStored(
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TINY_ASR_LANGUAGE, null)
-        )
+    internal fun tinyAsrLanguageKey(modelName: String): String =
+        if (modelName == TinyAsrAssets.MODEL_NAME) KEY_TINY_ASR_LANGUAGE
+        else "$KEY_TINY_ASR_LANGUAGE:$modelName"
 
-    fun setTinyAsrLanguage(context: Context, language: TinyAsrLanguage) {
-        require(language != TinyAsrLanguage.Invalid)
+    fun tinyAsrLanguage(context: Context, modelName: String): TinyAsrLanguage {
+        val pack = TinyAsrAssets.pack(modelName) ?: return TinyAsrLanguage.Invalid
+        return pack.fromStored(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(tinyAsrLanguageKey(modelName), null)
+        )
+    }
+
+    fun setTinyAsrLanguage(context: Context, modelName: String, language: TinyAsrLanguage) {
+        val pack = requireNotNull(TinyAsrAssets.selectedPack(modelName))
+        require(language in pack.languageChoices)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_TINY_ASR_LANGUAGE, language.code).apply()
+            .putString(tinyAsrLanguageKey(modelName), language.code).apply()
     }
 
     fun clearLanguage(context: Context) {

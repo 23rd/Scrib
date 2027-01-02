@@ -201,6 +201,8 @@
     <string name="lang_japanese">Японська</string>
     <string name="lang_korean">Корейська</string>
     <string name="lang_hindi">Гінді</string>
+    <string name="lang_marathi">Маратхі</string>
+    <string name="lang_urdu">Урду</string>
     <string name="note_english_base">Лише англійська · Base</string>
     <string name="note_multi_base">Багатомовна · Base</string>
     <string name="note_multi_small">Багатомовна · Small — точніше</string>
@@ -301,5 +303,6 @@
     <string name="record_state_failed">Не вдалося змінити стан запису.</string>
     <string name="tinyasr_language">Мова TinyASR</string>
     <string name="tinyasr_language_hint">Автоматичний режим враховує наявні мовні підказки або визначає мову самостійно, якщо підказок немає. Фіксована мова має пріоритет і застосовується до нових сеансів розпізнавання.</string>
+    <string name="tinyasr_language_manual_hint">Виберіть мову мовлення для нових сеансів розпізнавання. Автоматичне визначення мови недоступне для цього набору.</string>
     <string name="tinyasr_language_invalid">Неприпустима мова</string>
 </resources>

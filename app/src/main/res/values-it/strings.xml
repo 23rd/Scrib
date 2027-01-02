@@ -201,6 +201,8 @@
     <string name="lang_japanese">Giapponese</string>
     <string name="lang_korean">Coreano</string>
     <string name="lang_hindi">Hindi</string>
+    <string name="lang_marathi">Marathi</string>
+    <string name="lang_urdu">Urdu</string>
     <string name="note_english_base">Solo inglese · Base</string>
     <string name="note_multi_base">Multilingue · Base</string>
     <string name="note_multi_small">Multilingue · Small — più preciso</string>
@@ -300,5 +302,6 @@
     <string name="record_state_failed">Impossibile modificare lo stato della registrazione.</string>
     <string name="tinyasr_language">Lingua di TinyASR</string>
     <string name="tinyasr_language_hint">Il modo automatico segue le indicazioni di lingua esistenti o rileva la lingua in loro assenza. Una lingua fissa ha la precedenza e si applica alle nuove sessioni di riconoscimento.</string>
+    <string name="tinyasr_language_manual_hint">Scegli la lingua parlata per le nuove sessioni di riconoscimento. Il rilevamento automatico non è disponibile per questo pacchetto.</string>
     <string name="tinyasr_language_invalid">Selezione non valida</string>
 </resources>

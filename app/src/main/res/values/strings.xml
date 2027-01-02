@@ -218,6 +218,7 @@
     <string name="lang_auto_sub">Detect the language of each clip</string>
     <string name="tinyasr_language">TinyASR language</string>
     <string name="tinyasr_language_hint">Automatic follows existing language hints, or detects the language when no hint is given. A fixed language takes priority and applies to new recognition sessions.</string>
+    <string name="tinyasr_language_manual_hint">Choose the spoken language for new recognition sessions. Automatic detection is not available for this pack.</string>
 
     <string name="hf_dialog_title">Model from HuggingFace</string>
     <string name="hf_dialog_body">Paste a direct link to a model file: a legacy Whisper .bin, or a .gguf of any family the engine reads.</string>
@@ -239,6 +240,8 @@
     <string name="lang_japanese">Japanese</string>
     <string name="lang_korean">Korean</string>
     <string name="lang_hindi">Hindi</string>
+    <string name="lang_marathi">Marathi</string>
+    <string name="lang_urdu">Urdu</string>
 
     <string name="note_english_base">English-only · Base</string>
     <string name="note_multi_base">Multilingual · Base</string>

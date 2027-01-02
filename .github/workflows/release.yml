@@ -163,7 +163,7 @@ jobs:
 
           Three separate apps with three separate application ids. They install side by side and none of them replaces another.
 
-          **Scrib** — the lean build. Runs Whisper, Parakeet, SenseVoice, and the downloadable tinyasr model for English, Russian, and Ukrainian entirely on device.
+          **Scrib** — the lean build. Runs Whisper, Parakeet, SenseVoice, and the downloadable tinyasr packs for English/Russian/Ukrainian and Hindi/Marathi/Urdu entirely on device (choose the spoken language for the latter pack).
 
           **Scrib Max** — the extended build, and by far the largest download of the three. Whisper plus every model family sherpa-onnx adds on top — SenseVoice, Canary, streaming Zipformer, Parakeet, Moonshine — and custom OpenAI-compatible endpoints.
 

@@ -12,13 +12,20 @@ else ()
     message(FATAL_ERROR "Unsupported tinyasr Android ABI: ${ANDROID_ABI}")
 endif ()
 
+set(tinyasr_rustflags "-Crelocation-model=pic")
+# NDK r21+ enables NEON by default, and all Android devices shipped with
+# API 21 or later have it. The Rust ARMv7 target does not enable it by default.
+if (ANDROID_ABI STREQUAL "armeabi-v7a")
+    string(APPEND tinyasr_rustflags " -Ctarget-feature=+neon")
+endif ()
+
 set(vendor "${CMAKE_CURRENT_SOURCE_DIR}/vendor")
 set(cargo_dir "${CMAKE_CURRENT_BINARY_DIR}/cargo")
 set(archive "${cargo_dir}/${rust_target}/release/libtinyasr.a")
 file(GLOB_RECURSE rust_sources CONFIGURE_DEPENDS "${vendor}/src/*.rs")
 add_custom_command(OUTPUT "${archive}"
     COMMAND "${CMAKE_COMMAND}" -E env "CARGO_TARGET_DIR=${cargo_dir}"
-        "RUSTFLAGS=-Crelocation-model=pic"
+        "RUSTFLAGS=${tinyasr_rustflags}"
         "${CARGO_EXECUTABLE}" build --release --offline --locked --features c-api --target "${rust_target}"
     WORKING_DIRECTORY "${vendor}"
     DEPENDS ${rust_sources} "${vendor}/Cargo.toml" "${vendor}/Cargo.lock"

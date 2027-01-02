@@ -16,18 +16,42 @@ import kotlin.math.roundToLong
 internal object TinyAsrNative {
     init { System.loadLibrary("scrib_tinyasr") }
 
-    external fun load(weights: String, weightsBytes: Int, vad: String, vadBytes: Int, threads: Int): Long
+    external fun load(weights: String, weightsBytes: Int, vad: String, vadBytes: Int, lid: ByteArray?, threads: Int): Long
     external fun free(model: Long)
-    external fun open(model: Long, samples: ByteBuffer, count: Int, language: String?): Long
+    external fun open(model: Long, samples: ByteBuffer, count: Int, language: String?, candidates: String): Long
     external fun next(file: Long): ByteArray?
     external fun progress(file: Long): Float
     external fun language(file: Long): String?
     external fun close(file: Long)
 }
 
-internal class TinyAsrTranscriptionEngine(private val app: Context) : TranscriptionEngine {
-    private val lock = Any()
-    private var model = 0L
+// Shared across pack-specific engines: at most one native model is retained. The immutable
+// pack on each engine/stream keeps a model change in Settings from altering an existing take.
+internal class TinyAsrModelCache {
+    val lock = Any()
+    var model = 0L
+        private set
+    var loadedPack: TinyAsrAssets.Pack? = null
+        private set
+
+    fun replace(pack: TinyAsrAssets.Pack, handle: Long) = synchronized(lock) {
+        release()
+        model = handle
+        loadedPack = pack
+    }
+
+    fun release() = synchronized(lock) {
+        if (model != 0L) TinyAsrNative.free(model)
+        model = 0L
+        loadedPack = null
+    }
+}
+
+internal class TinyAsrTranscriptionEngine(
+    private val app: Context,
+    val pack: TinyAsrAssets.Pack,
+    private val cache: TinyAsrModelCache
+) : TranscriptionEngine {
 
     override fun transcribe(
         audio: ParcelFileDescriptor,
@@ -56,7 +80,7 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
     }
 
     override fun effectiveLanguageHint(hint: String?): String? =
-        ModelManager.tinyAsrLanguage(app).resolve(hint)
+        ModelManager.tinyAsrLanguage(app, pack.modelName).resolve(hint)
 
     override fun openStream(
         request: StreamRequest?,
@@ -64,10 +88,10 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
         applyWordReplacements: Boolean,
     ): AudioStream {
         // Snapshot once: changing the preference mid-session must not switch the language.
-        val languageRestriction = ModelManager.tinyAsrLanguage(app)
+        val languageRestriction = ModelManager.tinyAsrLanguage(app, pack.modelName)
         return AudioStream(request, callback, resolveInitialLanguage = languageRestriction::resolve) { samples, count, language, _, cancellation ->
             val recognitionLanguage = languageRestriction.recognitionHint(language)
-            val (segments, detected) = synchronized(lock) {
+            val (segments, detected) = synchronized(cache.lock) {
                 val handle = requireModel(cancellation)
                 recognize(handle, samples, count, recognitionLanguage, cancellation, 0L, {})
             }
@@ -90,7 +114,7 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
         denoise: Boolean
     ): List<TranscriptSegment> {
         try {
-            val effectiveLanguage = ModelManager.tinyAsrLanguage(app).recognitionHint(languageHint)
+            val effectiveLanguage = ModelManager.tinyAsrLanguage(app, pack.modelName).recognitionHint(languageHint)
             checkCancellation(cancellation)
             val decodeStarted = SystemClock.elapsedRealtime()
             AudioDecoder.decodeToPcm16kMono(audio, cancellation, app.cacheDir, range).use { pcm ->
@@ -103,9 +127,9 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
                 val partial = StringBuilder()
                 var nextPercent = 0
                 onMetrics(TranscriptionMetrics(audioDurationMs = duration, decodeMs = decodeMs, recognitionInProgress = false))
-                synchronized(lock) {
+                synchronized(cache.lock) {
                     checkCancellation(cancellation)
-                    val cold = model == 0L
+                    val cold = cache.loadedPack != pack
                     val beforeLoad = if (cold) processMemory(app).pssMb else 0
                     val startedLoad = SystemClock.elapsedRealtime()
                     val handle = requireModel(cancellation)
@@ -191,12 +215,13 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
         offsetMs: Long, onProgress: (Float) -> Unit, onSegment: (TranscriptSegment) -> Unit = {}
     ): Pair<List<TranscriptSegment>, String?> {
         checkCancellation(cancellation)
-        val requested = language?.lowercase()?.substringBefore('-')?.takeIf { it in TinyAsrAssets.languages }
-        val reader = TinyAsrNative.open(handle, samples, count, requested)
+        val requested = pack.nativeCode(language)
+        check(pack.allowsAuto || requested != null) { "Choose a TinyASR language" }
+        val reader = TinyAsrNative.open(handle, samples, count, requested, pack.nativeCandidates)
         check(reader != 0L) { "Could not start tinyasr recognition" }
         try {
-            // The native API ignores unknown codes. Verify the selected language rather than
-            // silently accepting a different one if the model and catalog ever disagree.
+            // API 10 requires a single native code; verify the selection and preserve the
+            // public base language tag for existing stream lock semantics.
             if (requested != null) {
                 check(TinyAsrNative.language(reader) == requested) { "TinyASR could not select $requested" }
             }
@@ -227,27 +252,29 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
                 onProgress(TinyAsrNative.progress(reader).coerceIn(0f, 1f))
             }
             checkCancellation(cancellation)
-            return output to TinyAsrNative.language(reader)
+            val detected = TinyAsrNative.language(reader)
+            check(detected == null || detected in pack.nativeCandidates.split(",")) { "Unexpected TinyASR language: $detected" }
+            return output to detected?.substringBefore('-')
         } finally {
             TinyAsrNative.close(reader)
         }
     }
 
     fun verifySample(): String {
-        val samples = app.assets.open("jfk.wav").use { WavDecoder.decode(it) }
+        val samples = app.assets.open(pack.sampleName).use { WavDecoder.decode(it) }
         val cancellation = CancellationToken()
-        return synchronized(lock) {
+        return synchronized(cache.lock) {
             val handle = requireModel(cancellation)
-            val (segments, _) = recognize(handle, pcmBuffer(samples), samples.size, "en", cancellation, 0L, {})
+            val (segments, _) = recognize(handle, pcmBuffer(samples), samples.size, pack.sampleLanguage, cancellation, 0L, {})
             segments.joinToString(" ") { it.text }
         }
     }
 
     private fun requireModel(cancellation: CancellationToken): Long {
         checkCancellation(cancellation)
-        if (model != 0L) return model
-        val weights = TinyAsrAssets.weights
-        val vad = TinyAsrAssets.vad
+        if (cache.loadedPack == pack && cache.model != 0L) return cache.model
+        val weights = pack.weights
+        val vad = pack.vad
         val weightsFile = TinyAsrAssets.file(app, weights)
         val vadFile = TinyAsrAssets.file(app, vad)
         try {
@@ -260,31 +287,29 @@ internal class TinyAsrTranscriptionEngine(private val app: Context) : Transcript
             throw CancelledException()
         }
         checkCancellation(cancellation)
-        model = TinyAsrNative.load(
+        cache.release()
+        val handle = TinyAsrNative.load(
             weightsFile.absolutePath, weights.unpackedBytes, vadFile.absolutePath, vad.unpackedBytes,
+            if (pack.allowsAuto) TinyAsrAssets.loadLid(app) else null,
             CpuConfig.preferredThreadCount.coerceIn(1, 4)
         )
-        check(model != 0L) { "Could not load tinyasr model" }
-        return model
+        check(handle != 0L) { "Could not load tinyasr model" }
+        cache.replace(pack, handle)
+        return handle
     }
 
-    override fun releaseModel() = synchronized(lock) {
-        if (model != 0L) {
-            TinyAsrNative.free(model)
-            model = 0L
-        }
-    }
+    override fun releaseModel() = cache.release()
 
     override fun capabilities() = TranscriberCapabilities().apply {
         contractVersion = TranscriptionEngine.CONTRACT_VERSION
         engineId = "tinyasr"
-        engineVersion = "3"
-        val restriction = ModelManager.tinyAsrLanguage(app)
+        engineVersion = "10"
+        val restriction = ModelManager.tinyAsrLanguage(app, pack.modelName)
         supportedLanguages = if (restriction == TinyAsrLanguage.Invalid) emptyArray()
-            else restriction.code?.let { arrayOf(it) } ?: TinyAsrAssets.languages.toTypedArray()
+            else restriction.code?.let { arrayOf(it) } ?: pack.languages.toTypedArray()
         autoDetectLanguage = restriction == TinyAsrLanguage.Auto
         cancellable = true
-        modelReady = TinyAsrAssets.ready(app)
+        modelReady = TinyAsrAssets.ready(app, pack)
         streaming = true
     }
 

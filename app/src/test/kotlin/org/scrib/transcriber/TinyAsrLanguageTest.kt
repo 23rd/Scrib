@@ -25,20 +25,49 @@ class TinyAsrLanguageTest {
     }
 
     @Test fun codesRoundTripAndMissingPreferenceIsAutomatic() {
-        for (language in TinyAsrLanguage.choices) {
-            assertEquals(language, TinyAsrLanguage.fromStored(language.code))
+        for (pack in TinyAsrAssets.packs) {
+            for (language in pack.languageChoices) {
+                assertEquals(language, pack.fromStored(language.code))
+            }
+            assertEquals(pack.defaultLanguage, pack.fromStored(null))
         }
-        assertEquals(TinyAsrLanguage.Auto, TinyAsrLanguage.fromStored(null))
-        assertEquals(setOf("en", "ru", "uk"), TinyAsrLanguage.choices.mapNotNull { it.code }.toSet())
+        assertEquals(setOf("en", "ru", "uk"), TinyAsrAssets.legacy.languageChoices.mapNotNull { it.code }.toSet())
+        assertEquals(setOf("hi", "mr", "ur"), TinyAsrAssets.indic.languageChoices.mapNotNull { it.code }.toSet())
+    }
+
+    @Test fun indicRequiresExplicitLanguageAndNativeScripts() {
+        val pack = TinyAsrAssets.indic
+        assertEquals(false, pack.allowsAuto)
+        assertEquals(TinyAsrLanguage.Hindi, pack.fromStored(null))
+        assertEquals(listOf(TinyAsrLanguage.Hindi, TinyAsrLanguage.Marathi, TinyAsrLanguage.Urdu), pack.languageChoices)
+        assertEquals(TinyAsrLanguage.Invalid, pack.fromStored("auto"))
+        assertEquals(TinyAsrLanguage.Invalid, pack.fromStored("en"))
+        assertEquals("hi-Deva", pack.nativeCode("hi"))
+        assertEquals("mr-Deva", pack.nativeCode("mr-IN"))
+        assertEquals("ur", pack.nativeCode("ur"))
+        assertNull(pack.nativeCode("ru"))
+        assertEquals(true, TinyAsrAssets.legacy.allowsAuto)
     }
 
     @Test fun invalidExplicitRestrictionDoesNotFallBackToAuto() {
         for (value in listOf("", "auto", "unknown", "fr", "EN")) {
-            val invalid = TinyAsrLanguage.fromStored(value)
+            val invalid = TinyAsrLanguage.fromStored(value, TinyAsrAssets.legacy.languages)
             assertEquals(TinyAsrLanguage.Invalid, invalid)
             assertThrows(IllegalStateException::class.java) { invalid.recognitionHint(null) }
             assertThrows(IllegalStateException::class.java) { invalid.recognitionHint("en") }
         }
+    }
+
+    @Test fun restrictionsAndAssetsAreIndependentAcrossPacks() {
+        assertEquals(TinyAsrLanguage.Invalid, TinyAsrLanguage.fromStored("hi", TinyAsrAssets.legacy.languages))
+        assertEquals(TinyAsrLanguage.Invalid, TinyAsrLanguage.fromStored("ru", TinyAsrAssets.indic.languages))
+        assertEquals("en-ru-uk.tzf.gz", TinyAsrAssets.legacy.weights.storageName)
+        assertEquals("silero_vad.onnx.gz", TinyAsrAssets.legacy.vad.storageName)
+        assertEquals("hi-mr-ur/hi-mr-ur.tzf.gz", TinyAsrAssets.indic.weights.storageName)
+        assertEquals("hi-mr-ur/silero_vad.onnx.gz", TinyAsrAssets.indic.vad.storageName)
+        assertEquals(2, TinyAsrAssets.packs.map { it.catalogEntry.id }.toSet().size)
+        assertEquals("tinyAsrLanguage", ModelManager.tinyAsrLanguageKey(TinyAsrAssets.MODEL_NAME))
+        assertEquals("tinyAsrLanguage:tinyasr-hi-mr-ur.tzf.gz", ModelManager.tinyAsrLanguageKey(TinyAsrAssets.INDIC_MODEL_NAME))
     }
 
     @Test fun anExistingRecognitionRetainsItsCapturedRestriction() {

@@ -103,9 +103,18 @@ library, so no NDK, no submodule and no AAR.
 ```
 
 The GitHub Scrib and Scrib Max builds include the optional [tinyasr][] engine.
-Its English, Russian, and Ukrainian model appears under Models: Scrib downloads
-and verifies the model and its companion speech detector (about 35 MB total)
-only when you ask. The audio never leaves the phone.
+Its English/Russian/Ukrainian and Hindi/Marathi/Urdu packs appear under Models.
+Scrib downloads and verifies each model and its companion speech detector
+(about 35 MB per pack) only when you ask. The selected pack has its own language
+restriction. The Hindi/Marathi/Urdu pack requires a fixed spoken language
+(Hindi is the visible default); automatic detection is available for
+English/Russian/Ukrainian only. The audio never leaves the phone.
+
+The Hindi self-test uses [Google FLEURS](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd)
+(Conneau et al., 2022), Hindi validation row 0, utterance 1602, licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The only change
+is conversion to 16 kHz mono PCM; attribution is also bundled with the clip.
+This sample is included only in TinyASR-enabled builds.
 
 To build with this engine, install Rust 1.96.1 with the Android standard
 library for each requested ABI and pass `-PwithTinyAsr`:
@@ -116,7 +125,9 @@ RUSTUP_TOOLCHAIN=1.96.1 ./gradlew :app:assembleRelease -PwithTinyAsr
 ```
 
 Builds without the flag do not offer this model. The vendored runtime is built
-offline from GPL-3.0-or-later sources; weights are not shipped in the APK.
+offline from Apache-2.0 sources. ASR weights are not shipped in the APK; the
+small TinyLID model used by the legacy pack is bundled to keep automatic
+detection available offline.
 `-Pabis=` picks
 the architectures to compile and `-PabiSplits` adds one apk per architecture next
 to the universal one; the release workflow passes both.

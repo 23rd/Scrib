@@ -1,0 +1,6 @@
+TinyASR Hindi self-test audio: Google FLEURS (Few-shot Learning Evaluation of Universal Representations of Speech), Conneau et al., 2022.
+Dataset: https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd
+Sample: Hindi (hi_in), validation row 0, utterance id 1602.
+License: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Original WAV SHA-256: eaf505bbf7f4ce5543af9242678b0a992f11d933a4878685b7bbfd817c4e422d
+Modified only by conversion to 16 kHz mono signed 16-bit PCM WAV.

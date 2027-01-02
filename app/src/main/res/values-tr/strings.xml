@@ -201,6 +201,8 @@
     <string name="lang_japanese">Japonca</string>
     <string name="lang_korean">Korece</string>
     <string name="lang_hindi">Hintçe</string>
+    <string name="lang_marathi">Marathice</string>
+    <string name="lang_urdu">Urduca</string>
     <string name="note_english_base">Yalnızca İngilizce · Base</string>
     <string name="note_multi_base">Çok dilli · Base</string>
     <string name="note_multi_small">Çok dilli · Small — daha doğru</string>
@@ -300,5 +302,6 @@
     <string name="record_state_failed">Kayıt durumu değiştirilemedi.</string>
     <string name="tinyasr_language">TinyASR dili</string>
     <string name="tinyasr_language_hint">Otomatik mod mevcut dil ipuçlarını kullanır veya ipucu yoksa dili algılar. Sabit dil önceliklidir ve yeni tanıma oturumlarında uygulanır.</string>
+    <string name="tinyasr_language_manual_hint">Yeni tanıma oturumları için konuşulan dili seçin. Bu pakette otomatik dil algılama kullanılamaz.</string>
     <string name="tinyasr_language_invalid">Geçersiz seçim</string>
 </resources>

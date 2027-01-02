@@ -72,7 +72,8 @@ data class ScribUiState(
     val history: List<TranscriptHistory.Entry>,
     val pinnedIds: Set<String>,
     val remoteHost: String?,
-    val tinyAsrLanguage: TinyAsrLanguage = TinyAsrLanguage.Auto
+    val tinyAsrLanguage: TinyAsrLanguage = TinyAsrLanguage.Auto,
+    val tinyAsrModelName: String = TinyAsrAssets.MODEL_NAME
 )
 
 // A take in progress: how long it has been running and the recent microphone levels the meter
@@ -210,6 +211,7 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         val activeFriendly = ModelManager.activeDisplayName(ctx)
+        val tinyAsrModelName = TinyAsrAssets.selectedPack(active)?.modelName ?: TinyAsrAssets.MODEL_NAME
         val sherpaRows = (SherpaPlugins.plugin?.modelRows(ctx, active) ?: emptyList())
             .map { if (it.id in pinnedIds) it.copy(pinned = true) else it }
         val endpointReady = EndpointPlugins.plugin?.isActive(ctx) == true
@@ -237,7 +239,8 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
             benchmarkModelCount = if (BuildConfig.LOCAL_MODELS) installed.size + sherpaRows.size else 0,
             history = history(),
             pinnedIds = pinnedIds,
-            tinyAsrLanguage = ModelManager.tinyAsrLanguage(ctx),
+            tinyAsrLanguage = ModelManager.tinyAsrLanguage(ctx, tinyAsrModelName),
+            tinyAsrModelName = tinyAsrModelName,
             remoteHost = EndpointPlugins.plugin
                 ?.takeIf { it.isActive(ctx) }
                 ?.host(ctx)
@@ -399,9 +402,9 @@ class ScribViewModel(app: Application) : AndroidViewModel(app) {
         push()
     }
 
-    fun setTinyAsrLanguage(language: TinyAsrLanguage) {
+    fun setTinyAsrLanguage(modelName: String, language: TinyAsrLanguage) {
         if (!BuildConfig.TINY_ASR || BenchmarkBatchGate.isActive) return
-        ModelManager.setTinyAsrLanguage(ctx, language)
+        ModelManager.setTinyAsrLanguage(ctx, modelName, language)
         push()
     }
 

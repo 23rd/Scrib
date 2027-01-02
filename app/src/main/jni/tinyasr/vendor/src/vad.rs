@@ -1,4 +1,4 @@
-//! Silero VAD v5 (16 kHz branch of silero_vad.onnx): speech probability per 512-sample chunk.
+//! Silero VAD v5 / v6 (16 kHz branch of silero_vad.onnx): speech probability per 512-sample chunk.
 //!
 //! STFT as a convolution (256-sample window, hop 128) -> magnitude -> 4 convolutions (k=3) with ReLU -> LSTM cell
 //! (128) -> ReLU -> linear -> sigmoid. The model sees 64 samples of the previous chunk before each chunk.
@@ -53,24 +53,30 @@ impl Default for VadState {
 }
 
 impl Vad {
+    #[cold]
     pub fn from_onnx(b: &[u8]) -> Result<Vad, &'static str> {
         let g = Graph::parse(b)?;
-        // weights of the 16 kHz branch (sr == 16000 is the `then` branch of the first If)
+        // weights of the 16 kHz branch: v6 prefixes them with "16k/", v5 with "If_0_then_branch__Inline_0__"
+        let pfx = if g.tensor("16k/stft.forward_basis_buffer").is_ok() {
+            "16k/"
+        } else {
+            "If_0_then_branch__Inline_0__"
+        };
         let w = |name: &str| -> Result<Vec<f32>, &'static str> {
-            let mut key = alloc::string::String::from("If_0_then_branch__Inline_0__");
+            let mut key = alloc::string::String::from(pfx);
             key.push_str(name);
-            Ok(g.tensor(&key).map_err(|_| "silero_vad.onnx: weights not found (Silero VAD v5 expected)")?.f32s())
+            Ok(g.tensor(&key).map_err(|_| "silero_vad.onnx: weights not found (Silero VAD v5 or v6 expected)")?.f32s())
         };
         // a weight of exactly n values
         let wn = |name: &str, n: usize| -> Result<Vec<f32>, &'static str> {
             let v = w(name)?;
-            if v.len() == n { Ok(v) } else { Err("silero_vad.onnx: a weight has an unexpected size (Silero VAD v5 expected)") }
+            if v.len() == n { Ok(v) } else { Err("silero_vad.onnx: a weight has an unexpected size (Silero VAD v5 or v6 expected)") }
         };
         let basis = wn("stft.forward_basis_buffer", 258 * 256)?;
         let mut convs = Vec::new();
         for (i, (cin, cout, stride)) in [(129, 128, 1), (128, 64, 2), (64, 64, 2), (64, 128, 1)].into_iter().enumerate() {
-            let wt = wn(&alloc::format!("encoder.{i}.reparam_conv.weight"), cout * cin * 3)?;
-            convs.push(Conv { w: Packed::from_rows(&wt, cout, cin * 3), b: wn(&alloc::format!("encoder.{i}.reparam_conv.bias"), cout)?, stride });
+            let wt = wn(&crate::compat::cat_idx("encoder.", i, ".reparam_conv.weight"), cout * cin * 3)?;
+            convs.push(Conv { w: Packed::from_rows(&wt, cout, cin * 3), b: wn(&crate::compat::cat_idx("encoder.", i, ".reparam_conv.bias"), cout)?, stride });
         }
         let (bi, bh) = (wn("decoder.rnn.bias_ih", 4 * H)?, wn("decoder.rnn.bias_hh", 4 * H)?);
         Ok(Vad {

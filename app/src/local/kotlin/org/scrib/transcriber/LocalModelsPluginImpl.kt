@@ -9,34 +9,36 @@ class LocalModelsPluginImpl : LocalModelsPlugin {
 
     @Volatile
     private var tinyAsr: TinyAsrTranscriptionEngine? = null
+    private val tinyAsrCache = TinyAsrModelCache()
 
     @Synchronized
     override fun engine(context: Context): TranscriptionEngine {
-        if (TinyAsrAssets.isSelectedName(ModelManager.activeFileName(context))) {
-            return tinyAsrEngine(context)
+        TinyAsrAssets.selectedPack(ModelManager.activeFileName(context))?.let {
+            return tinyAsrEngine(context, it)
         }
         return engine ?: GgmlTranscriptionEngine(context.applicationContext).also { engine = it }
     }
 
     @Synchronized
-    private fun tinyAsrEngine(context: Context): TinyAsrTranscriptionEngine =
-        tinyAsr ?: TinyAsrTranscriptionEngine(context.applicationContext).also { tinyAsr = it }
+    private fun tinyAsrEngine(context: Context, pack: TinyAsrAssets.Pack): TinyAsrTranscriptionEngine =
+        tinyAsr?.takeIf { it.pack == pack }
+            ?: TinyAsrTranscriptionEngine(context.applicationContext, pack, tinyAsrCache).also { tinyAsr = it }
 
     override fun releaseModels() {
         engine?.releaseModel()
-        tinyAsr?.releaseModel()
+        tinyAsrCache.release()
     }
 
     override fun usesVadModel(modelPath: String): Boolean =
-        !(BuildConfig.TINY_ASR && modelPath.endsWith("/tinyasr/" + TinyAsrAssets.weights.name)) &&
+        !(BuildConfig.TINY_ASR && TinyAsrAssets.packs.any { modelPath.endsWith("/tinyasr/" + it.weights.storageName) }) &&
             TranscribeModel.usesVad(modelPath)
 
     override fun selfTest(context: Context): SelfTestResult {
         val active = ModelManager.openActiveModel(context)
             ?: return SelfTestResult(context.getString(R.string.status_selftest_needs_model), true)
         return try {
-            if (TinyAsrAssets.isSelectedName(ModelManager.activeFileName(context))) {
-                val text = tinyAsrEngine(context).verifySample()
+            TinyAsrAssets.selectedPack(ModelManager.activeFileName(context))?.let { pack ->
+                val text = tinyAsrEngine(context, pack).verifySample()
                 check(text.isNotBlank()) { "No speech recognized" }
                 return SelfTestResult(context.getString(R.string.status_selftest_ok, text), false)
             }

@@ -103,9 +103,8 @@ object ModelCatalog {
         gguf("parakeet-tdt-0.6b-v3-gguf", "Parakeet Multilingual", "parakeet-tdt-0.6b-v3-Q4_K_M.gguf", 485_400_000, true, 4),
         gguf("nemotron-3.5-asr-streaming-0.6b-gguf", "Nemotron Streaming", "nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf", 495_800_000, true, 5)
     ) + listOfNotNull(
-        fritter.takeIf { BuildConfig.COMMUNITY_MODELS },
-        TinyAsrAssets.catalogEntry.takeIf { BuildConfig.TINY_ASR }
-    )
+        fritter.takeIf { BuildConfig.COMMUNITY_MODELS }
+    ) + if (BuildConfig.TINY_ASR) TinyAsrAssets.packs.map { it.catalogEntry } else emptyList()
 
     val PARAKEET_LANGUAGES: List<String> = listOf(
         "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hr", "hu", "it",
